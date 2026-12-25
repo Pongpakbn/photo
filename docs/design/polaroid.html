@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html><html lang=th><meta charset=utf-8><title>สมุดรายปี</title><style>
+@font-face{font-family:an;font-weight:400;src:url(fonts/anuphan-latin-400-normal.woff2)}@font-face{font-family:an;font-weight:400;src:url(fonts/anuphan-thai-400-normal.woff2)}@font-face{font-family:an;font-weight:600;src:url(fonts/anuphan-latin-600-normal.woff2)}@font-face{font-family:an;font-weight:600;src:url(fonts/anuphan-thai-600-normal.woff2)}@font-face{font-family:ch;font-weight:400;src:url(fonts/chonburi-latin-400-normal.woff2)}@font-face{font-family:ch;font-weight:400;src:url(fonts/chonburi-thai-400-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 an,sans-serif;color:#302e27;background:#eee6d7;--g:#20574e;--e:cubic-bezier(.2,.75,.25,1)}
+body:before,body:after,.light{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body:before{background:radial-gradient(ellipse at 36% 28%,#fffbedbf,transparent 70%),linear-gradient(115deg,#98745133,transparent 42%,#89644122)}
+body:after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='155' height='155'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.25' d='M0 0H155V155H0z'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+.light{filter:blur(12px);background:linear-gradient(124deg,transparent 59%,#8d6a4033 59% 62%,transparent 62% 74%,#99794b33 74% 77%,transparent 77%),linear-gradient(18deg,transparent 65%,#79634524 65% 69%,transparent 69%);clip-path:polygon(53% 0,100% 0,100% 100%,32% 100%)}
+.eve{background:#dfc8ab}.eve:before{background:radial-gradient(ellipse at 38% 14%,#fff6d8,#fff1d777 42%,#88604835)}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px}button{cursor:pointer;border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:9px}button:hover{color:#94351e}:focus-visible{outline:3px solid #00619b;outline-offset:3px}svg,img{display:block;width:100%;height:100%;object-fit:cover}.ic{width:21px;height:21px}
+header,.row,nav{display:flex;align-items:center;gap:22px}header{height:10vh;margin:0 5%;border-bottom:1px solid #57463138}nav{margin-left:auto}.brand{font:25px/1.5 ch;color:var(--g)}.brand svg{width:38px;height:38px}kbd{font:13px an;border:1px solid #58493566;padding:2px 6px;border-radius:4px}.solid{background:var(--g);color:white;padding:0 19px;border-radius:6px;font-weight:600}.solid:hover{color:white;background:#123d37}
+.hero{height:48vh;display:flex;align-items:center;justify-content:center;gap:7vw;padding-top:1vh}.print{display:block;background:#fffdf5;padding:9px 9px 0;color:#332e26;position:relative;transform:rotate(var(--r,-3deg));box-shadow:0 1px 2px #351e1555,2px 6px 8px #49321e38,6px 16px 21px -8px #50321f50;transition:transform .35s var(--e);width:100%}.print:hover,.print:focus-visible{transform:translateY(-8px) rotate(0) scale(1.04);z-index:3}.hero .print{width:48vh;padding:13px 13px 0}.hero .print img,.hero .print svg{height:29vh}.cap{display:flex;align-items:center;justify-content:space-between;height:6vh;padding:0 6px;font-weight:600}.pin{position:absolute;top:-7px;left:47%;width:22px;height:22px;background:radial-gradient(circle at 32% 25%,#ffb19a,#cd402d 36%,#821c11 80%);border-radius:50%;box-shadow:1px 4px #7f271a,3px 8px 5px #38180877}
+h1,h2,p{margin:0}h1{font:3.8vw/1.5 ch;color:var(--g)}article{position:relative}.hero p{font-size:20px;margin:5px 0 18px}.link{border-bottom:1px solid;font-weight:600;gap:22px;color:var(--g)}.rays,.curve{position:absolute;width:62px;height:58px;right:-50px;top:-23px}.curve{width:95px;height:65px;left:-118px;top:auto;bottom:-7px}
+.section{margin:0 6%;gap:16px;height:6vh}.section h2{font-size:23px}small{font-size:14px;color:#594d3c}.wire{position:relative;display:flex;justify-content:space-between;padding:0 6%;margin:3vh 0 0;align-items:flex-start}.rope{position:absolute;width:100%;height:4vh;top:-2vh;left:0;filter:drop-shadow(1px 5px 2px #43291455)}.hanger{width:17.7%;position:relative;margin-top:var(--y);text-align:center}.hanger:before{content:"";position:absolute;z-index:5;pointer-events:none;top:-21px;left:calc(50% - 6px);width:12px;height:39px;border-radius:2px;transform:rotate(var(--clip));background:linear-gradient(#0000 39%,#63503a 40% 44%,#d3bb94 45% 48%,#71583c 49% 52%,transparent 53%),linear-gradient(90deg,#935f34,#e2b57b 17%,#f1cb95 66%,#b27a44 85%,#84502d);box-shadow:2px 3px 4px #26150760}
+.years .print svg{height:17vh}.years b{display:block;font:bold 3.7vh/6vh Georgia;letter-spacing:1px}
+.intro{margin:3vh 6% 5vh}.intro h1{font-size:40px}.intro p{max-width:58vw;white-space:pre-wrap;overflow-wrap:anywhere;max-height:16vh;overflow:auto}.grid{margin-bottom:7vh}.grid .hanger{width:14.8%}.grid .print svg,.grid img{height:16vh}.grid .tall svg{height:21vh}.grid .cap{height:44px;font-size:15px;display:block;line-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fold:after{content:"";position:absolute;right:0;bottom:0;border:10px solid #d1bea1;border-right-color:#8f816e;border-bottom-color:#8f816e}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}.empty{height:calc(16vh + 53px);border:1px dashed #73604b99;width:100%;flex-direction:column}.places button{padding:0 5px;font-size:14px;overflow-wrap:anywhere;gap:0}
+.viewer{display:flex;justify-content:center;align-items:center;gap:4vw;perspective:1600px;margin-top:3vh}.card{position:relative;width:min(72vw,101vh);height:72vh;transform-style:preserve-3d;transition:transform .6s var(--e)}.portrait{width:41vh}.turned{transform:rotateY(180deg)}.face{position:absolute;inset:0;background:#fffdf6;padding:16px;backface-visibility:hidden;box-shadow:0 14px 35px #39261140;display:flex;flex-direction:column;gap:12px}.face svg,.face img{flex:1;min-height:0;object-fit:contain}.back{transform:rotateY(180deg);padding:24px}.back textarea{flex:1;min-height:0;background:repeating-linear-gradient(transparent 0 35px,#98785755 35px 36px);line-height:36px;padding:0;border:0;font-size:19px}.center{justify-content:center;margin-top:2vh;flex-wrap:wrap}.sq{width:46px}.between{justify-content:space-between;flex-wrap:wrap;gap:6px}.danger{color:#922d1f;text-decoration:underline}
+form,dialog{background:#fffcf3;padding:32px;box-shadow:0 12px 36px #35231230;border:none;color:inherit}form{display:grid;grid-template-columns:40% 55%;gap:5%;margin:0 8%}label{display:block;margin-bottom:15px;flex:1}input,select,textarea{display:block;width:100%;padding:8px;border:1px solid #827969;background:#fffefa;resize:none}.draft,.hit{display:flex;align-items:center;gap:16px;border-bottom:1px solid #78695444;padding:12px 0;width:100%;text-align:left;justify-content:start}.draft svg,.draft img{width:120px;height:108px}.draft div,.hit div{flex:1;overflow-wrap:anywhere}dialog{width:680px;max-height:80vh}dialog::backdrop{background:#19191180}#results{max-height:52vh;overflow:auto;margin-top:16px}.hit svg,.hit img{width:80px;height:60px}.hit:hover,.active{background:#eee6d6}mark{background:#ffda8d}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><body><div class=light></div><header></header><main></main><dialog><div class="row between"><h2>ค้นหาข้ามปี</h2><button class=sq onclick="dlg.close()" aria-label="ปิด">✕</button></div><input id=q placeholder="ชื่อสถานที่ เดือน ปี หรือคำที่จำได้" aria-label="ค้นหา"><div id=results></div></dialog><script>
+let uid=0
+function art(i=0){
+let seed=i*17+53,r=()=>((seed=seed*16807%2147483647)/2147483647),many=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join(''),id='v'+(++uid),k=i%6,
+[sky,haze,sea,deep,far,ink,leaf]=[
+['5097bf','ffe5c1','96c3cd','396988','637fa0','26384a','efadb0'],
+['cc6554','ffcf7b','f6a264','46657a','b86b5c','222c40','824445'],
+['72c1cc','fff7da','55d5ce','0a788a','478b91','113d41','378561'],
+['7585ad','ffbb93','d87c76','424576','856589','2c2343','c9533a'],
+['98b9bc','ffe8b9','97b7a0','325a58','72948b','193935','c58028'],
+['22527c','ecaf99','8e96ad','213552','525579','13223a','39516a']][k].map(x=>'#'+x),
+p=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>',box=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>',dot=(x,y,a,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+a+'" fill="'+c+'"/>',line=(d,w,c=ink)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none"/>',grad=(s,a,b)=>'<linearGradient id="'+id+s+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>',url=s=>'url(#'+id+s+')',sun=k==1?590:450+r()*220;
+return '<svg aria-hidden="true" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slice"><defs>'+grad('s',sky,haze)+grad('w',sea,deep)+grad('m',deep,far)+'<filter id="'+id+'n"><feTurbulence type="fractalNoise" baseFrequency=".46" numOctaves="3" stitchTiles="stitch"/></filter></defs><g '+(i>=6?'transform="translate(900 0) scale(-1 1)"':'')+'>'+box(0,0,900,560,url('s'))+dot(sun,k==1?216:142,k==1?60:38,'#fff5cc')+
+'<g opacity=".45">'+many(25,()=>{let x=r()*1000-100,y=r()*240;return p('M'+x+' '+y+'q50 -5 88 -4t110 5z',haze)})+'</g>'+
+(k==0?p('M50 346 Q292 269 406 108L472 109Q596 264 856 346Z',url('m'))+p('M291 228Q361 174 406 108L472 109Q520 176 589 226L503 177L521 208L460 153L464 185L439 149L386 210L413 155L354 208L370 182Z','#fff6ed')+p('M450 115L476 157L473 138L578 243L510 203Z','#acc3d3'):'')+
+many(3,j=>p('M0 390 L'+many(91,t=>t*10+' '+(247+j*35+Math.sin(t*.13+i+j*2)*29+Math.cos(t*.28+j)*9+r()*9+Math.sin(t*.035)*39)+' ')+' V395H0Z',[far,deep,ink][j]))+
+box(0,365,900,195,url('w'))+many(180,()=>{let y=r()*190;return box(r()*900,y+366,4+r()*80,r()*2,haze+'66')+box(sun+(r()-.5)*(60+y),y+366,r()*36,1.8,'#fff4bb99')})+
+(i==0||i==3?'<g transform="translate(175 90)">'+box(-4,-55,8,135,ink)+many(9,j=>box(-10,j*6-36,20,3,ink))+many(5,j=>'<g transform="translate(0 '+(j*68)+') scale('+(1+j*.1)+')">'+box(-52,40,104,61,'#b33c26')+box(-43,55,86,22,ink)+many(6,t=>box(-41+t*15,55,5,25,'#feaa69'))+p('M-102 42Q-44 43 0 0Q38 41 102 42L85 54H-85Z',ink)+line('M-93 49H93',4,'#e95a35')+box(-75,79,150,6,'#902d20')+'</g>')+'</g>':'')+
+(i==1||i==5? p('M0 462L900 395V560H0Z',ink)+many(4,j=>line('M-10 '+(10+j*23)+'Q440 '+(204+j*17)+' 910 '+(100+j*15),2))+many(3,j=>'<g transform="translate('+(136+j*353)+' '+(j*40)+')">'+box(-5,13,10,451,ink)+box(-52,41,104,6,ink)+box(-35,72,70,5,ink)+line('M-48 42L0 88L48 42',4)+'</g>')+'<g transform="translate(39 312) rotate(-4)">'+many(3,j=>'<g transform="translate('+j*268+' 0)">'+box(0,0,262,129,ink)+box(3,7,256,98,'#f6c080')+box(3,71,256,31,'#c14b2b')+many(8,t=>box(9+t*31,18,25,t%4?40:79,ink)+box(12+t*31,22,19,29,k==5?'#ffdc89':'#71514b'))+box(1,106,260,6,'#af4629')+'</g>')+'</g>':'')+
+(i==2||i==4?many(5,j=>'<g transform="translate('+(270+j*123)+' '+(395+r()*110)+') scale('+(r()+.45)+')">'+p('M-50 0L60 -6L34 11H-34Z',ink)+p('M0 -5V-83L39 -10Z','#fff5d9')+'</g>')+line('M50 580Q165 380 144 170',21)+many(14,j=>'<g transform="translate(144 170) rotate('+j*26+')">'+p('M0 0Q90 -56 194 30Q85 -18 0 8',j%2?ink:leaf)+'</g>'):'')+
+(i==6||i==9?'<g transform="translate(455 150)">'+box(-114,30,24,290,'#af301d')+box(90,30,24,290,'#af301d')+box(-154,83,308,17,'#c34523')+box(-182,23,364,23,'#ca472a')+p('M-203 0Q0 31 203 0L184 26Q0 53 -184 26Z',ink)+box(-15,40,30,47,ink)+'</g>':'')+
+(i==7||i==11?many(27,j=>{let h=60+r()*230;return box(34*j,420-h,38,h,ink)+many(12,t=>box(j*34+6+(t%3)*9,432-h+Math.floor(t/3)*16,5,8,r()>.5?haze:deep))})+line('M365 400L448 42L524 400M395 295L501 377M493 295L384 377M419 170L473 170',11,'#de5930')+box(398,207,100,26,ink):'')+
+(i==8?'<g transform="translate(328 242) scale(2)">'+p('M-80 80L98 69L70 96H-55Z',ink)+p('M0 65V-92L80 60Z','#fff8de')+p('M-9 65L-9 -62L-62 67Z','#ef804f')+'</g>':'')+
+(i==10?many(23,j=>{let x=r()*890;return line('M'+x+' 560l'+(r()*160-80)+' -580',r()*22+9,ink)+many(12,()=>dot(x+r()*140-70,r()*180,r()*52,leaf))}):'')+
+many(60,()=>{let x=r()*920;return dot(x,580-95*Math.pow(Math.abs(x-450)/450,3)+r()*35,25+r()*45,ink)})+
+(k==0||k==3?line('M930 12Q807 93 610 79M780 69L677 3M900 42L789 186',12)+many(430,()=>{let x=r()*320;return dot(910-x,66+Math.sin(x/43)*36+(r()-.5)*(210-x*.52),r()*12,[leaf,'#fff0df',leaf,k==0?'#cc7883':'#ea863b'][Math.floor(r()*4)])}):'')+
+many(5,j=>line('M'+(330+j*29)+' '+(96+Math.sin(j)*25+i*4)+'q8 -1 12 6q3 -8 11 -9',2))+'</g><rect width="100%" height="100%" filter="'+url('n')+'" opacity=".15" style="mix-blend-mode:overlay"/></svg>'
+}
+const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),now=new Date(),years=[2026,2025,2024,2023,2022],months='มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' '),short='ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' '),names='ฟูจิ กระบี่ เกียวโต เชียงใหม่ โตเกียว ภูเก็ต น่าน โอซาก้า กาญจนบุรี หัวหิน โกเบ ฮาโกเนะ'.split(' '),colors='bf4a35 138979 b47119 56804c 515993'.split(' '),caps='ฟูจิยามเช้า ทางกลับที่พัก เรือริมฝั่ง ก่อนฟ้ามืด ล่องน้ำ สายไฟกับฟ้า เสาแดง เมืองสีส้ม เรือใบในอ่าว ยามเย็น ทางเข้าป่า ไฟในเมือง'.split(' '),db=[]
+let Y=2026,P=0,I=0,M=0,R='',ret='year',timer,dirty=false,fail=false,draft=[],dark=now.getHours()<7||now.getHours()>=18
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),btn=(t,a,c='',label='')=>'<button type=button class="'+c+'" onclick="'+a+'" '+(label?'aria-label="'+label+'" title="'+label+'"':'')+'>'+t+'</button>',ic=d=>'<svg class=ic viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+d+'"/></svg>',left=ic('M15 5l-7 7 7 7'),right=ic('M9 5l7 7-7 7'),plus=ic('M12 4v16M4 12h16'),dot=p=>'<i class=dot style="--c:'+p.c+'"></i>',pic=x=>x.src?'<img src="'+x.src+'" alt="">':art(x.i).replace('0 0 900 560',x.tall?'260 0 380 560':'0 0 900 560'),read=k=>{try{return localStorage.getItem(k)}catch{return null}}
+years.forEach((y,b)=>[0,1,1,3,4,6,7,9,10,11].forEach((m,j)=>{
+let id=db.length,n=(j+b*3)%12,i=[0,2,6,4,7,8,10,5,1,3,9,11][n],p={id,y,m,n:names[n],c:'#'+colors[n%5],story:['ตื่นตีห้า เดินเลียบทะเลสาบตอนที่หมอกยังไม่จาง พอลมหยุดพัดก็เห็นยอดฟูจิชัดทั้งบนฟ้าและในน้ำ','ฝนตกทั้งเช้า พอบ่ายฟ้าเปิดเลยได้ลงเรือไปดูน้ำใสที่เกาะ','เดินผ่านเสาแดงไปเรื่อย ๆ จนได้ยินแค่เสียงเท้าตัวเอง','แวะพักที่ร้านกาแฟเล็ก ๆ ก่อนขึ้นดอย'][n]||'กลับมาอีกครั้งในฤดูที่ต่างออกไป คราวนี้เดินช้าลง แวะดูแสงเย็นจนฟ้ามืด'}
+p.a=Array.from({length:12},(_,k)=>{let key='wall-'+id+'-'+k,h=(i+k)%12;return {key,i:h,tall:[1,4,6,9].includes(k),cap:caps[h],gps:k%3!=1&&!read(key+'gps'),d:new Date(y,m,5+k,7+k,k?15:8),note:read(key)??(k==0?'เช้าวันนี้ลมเย็นมาก ยังจำกลิ่นกาแฟในมือได้':k==4?'ฝนตกเบา ๆ ตลอดทาง':'')}});db.push(p)
+}))
+let special=db.find(p=>p.y===2025&&p.m===11)
+special.n='ฟูจิ';special.a[0].i=0;special.a[0].cap=caps[0];special.a[0].d=new Date(2025,11,25,7,8);special.story=db[0].story
+function memory(t){
+let y=t.getFullYear(),m=t.getMonth(),d=t.getDate(),pool=[[],[],[]]
+for(let p of db)for(let x of p.a){let a=x.d;if(!a){if(new Date(p.y,p.m+1,1)<=t)pool[2].push([p,x]);continue}
+let delta=Math.min(...[-1,0,1].map(z=>{let dt=new Date(y+z,a.getMonth(),a.getDate());return dt.getMonth()==a.getMonth()?Math.abs(dt-new Date(y,m,d))/86400000:Infinity}))
+let rank=a.getFullYear()<y&&delta<=3?+!!delta:t-a>30*86400000?2:-1;if(rank>=0)pool[rank].push([p,x])}
+let r=pool.findIndex(a=>a.length);if(r<0)return '';let [p,x]=pool[r][(y*372+m*31+d)%pool[r].length],age=y-p.y,action="openPic("+p.id+","+p.a.indexOf(x)+")"
+return '<section class=hero>'+btn('<i class=pin></i>'+pic(x)+'<span class=cap><span>'+dot(p)+esc(p.n)+'</span><small>'+(x.d?.getDate()??"")+' '+short[p.m]+' '+p.y+'</small></span>',action,'print')+'<article><svg class=rays viewBox="0 0 65 60"><path d="M8 28L13 7M21 34L40 14M28 46L54 41" fill="none" stroke="#b04b2c" stroke-width="4" stroke-linecap="round"/></svg><h1>วันนี้ในสมุด</h1><p>'+(r==2?'เปิดเจอจากเล่ม '+p.y:(r?'ช่วงนี้':'วันนี้')+'เมื่อ'+(age==1?'':' '+age+' ')+'ปีก่อน')+' · '+esc(p.n)+'</p>'+btn('หยิบรูปมาดู'+ic('M3 12h18m-7-7 7 7-7 7'),action,'link')+'<svg class=curve viewBox="0 0 100 65"><path d="M94 43Q35 64 11 10M7 32L10 8 34 16" stroke="#524738" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg></article></section>'}
+function wire(items,c='grid'){return '<div class="wire '+c+'"><svg class=rope preserveAspectRatio=none viewBox="0 0 1000 40"><path d="M0 0Q500 76 1000 0" stroke="#765539" fill="none" stroke-width="3"/><path d="M0 0Q500 76 1000 0" stroke="#d5b989" fill="none" stroke-dasharray="3 2"/></svg>'+items.map((v,j)=>{let x=.125+.75*j/(items.length-1||1);return '<div class=hanger style="--r:'+[-3,2,-1.5,3,-2,2][j]+'deg;--clip:'+(j%2?-7:6)+'deg;--y:'+(15.2*x*(1-x)-2)+'vh">'+v+'</div>'}).join('')+'</div>'}
+function rows(a){let s="";for(let i=0;i<a.length;i+=6)s+=wire(a.slice(i,i+6));return s}
+function head(){document.body.classList.toggle('eve',dark);$('header').innerHTML=btn('<svg viewBox="0 0 40 40"><g transform="rotate(-12 20 20)"><rect x="3" y="6" width="25" height="29" rx="2" fill="currentColor"/></g><g transform="rotate(9 20 20)"><rect x="10" y="4" width="26" height="31" rx="2" fill="#fff9e9" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M13 26V16l6-5 7 9 4-4 3 4v6Z"/><circle cx="29" cy="10" r="3" fill="#bf482d"/></g></svg>สมุดรายปี',"go('home')",'brand')+(R=='home'?'':btn(left+({year:'เลือกปี',place:Y,photo:esc(db[P].n),'photo-back':'หน้ารูป',add:'ยกเลิก'})[R],'back()'))+'<nav>'+btn(ic(dark?'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z':'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'),'dark=!dark;head()','sq','เปลี่ยนแสงบนผนัง')+(R=='add'?'':btn(ic('M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6')+'ค้นหา <kbd>Ctrl K</kbd>','search()')+btn(plus+'เพิ่มสถานที่','add(0)','solid'))+'</nav>'}
+function render(){
+head();let p=db[P]
+if(R=='home')main.innerHTML=memory(now)+'<div class="section row"><h2>เลือกปี</h2><small>5 ปี</small></div>'+wire(years.map((y,j)=>btn(art([2,3,10,1,6][j])+'<b>'+y+'</b>',"Y="+y+";go('year')",'print')),'years')
+if(R=='year')main.innerHTML='<div class="intro row">'+btn(left,'Y--;go(\'year\')','sq','ปีก่อน')+'<h1>'+Y+'</h1>'+btn(right,'Y++;go(\'year\')','sq','ปีถัดไป')+'</div>'+rows(months.map((m,j)=>{let a=db.filter(p=>p.y==Y&&p.m==j);return a.length?btn(pic(a[0].a[0])+'<span class=cap>'+m+'</span>','place('+a[0].id+')','print')+'<div class=places>'+a.map(p=>btn(dot(p)+esc(p.n),'place('+p.id+')')).join('')+'</div>':btn(plus+m,'add('+j+')','empty')}))
+if(R=='place')main.innerHTML='<div class="intro row"><div><small>'+months[p.m]+' '+Y+' · '+p.a.length+' รูป</small><h1>'+dot(p)+esc(p.n)+'</h1></div><p>'+esc(p.story)+'</p></div>'+rows(p.a.map((x,j)=>btn(pic(x)+'<span class=cap>'+esc(x.cap||'รูปที่ '+(j+1))+'</span>','openPic('+P+','+j+')','print '+(x.note?'fold ':'')+(x.tall?'tall':''))))
+if(R.startsWith('photo'))viewer()
+if(R=='add')formView()
+scrollTo(0,0)
+}
+const current=()=>db[P].a[I]
+function go(r,replace=false){
+if(!save())return
+let flip=R.startsWith('photo')&&r.startsWith('photo')&&R!=r&&$('.card')?.dataset.key==current().key
+R=r;history[replace?'replaceState':'pushState']({Y,P,I,ret},'',location.pathname+(R.startsWith('photo')?'?photo='+P+'-'+I:'')+'#'+r)
+if(flip){head();turn()}else render()
+}
+function place(id){P=id;I=0;Y=db[P].y;go('place')}
+function openPic(id,j){if(!save())return;P=id;Y=db[P].y;I=j;go('photo');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('.card').animate([{transform:'translateY(-6vh) rotate(-4deg) scale(.68)',opacity:.3},{transform:'none',opacity:1}],{duration:380,easing:'ease-out'})}
+function step(n){openPic(P,(I+n+db[P].a.length)%db[P].a.length)}
+function back(){go(({year:'home',place:'year',photo:'place','photo-back':'photo',add:ret})[R]||'home',R=='photo-back')}
+function route(){if(!save()){history.replaceState({Y,P,I,ret},"",location.pathname+"?photo="+P+"-"+I+"#photo-back");return}let s=history.state;if(s&&db[s.P])({Y,P,I,ret}=s)
+R=location.hash.slice(1)||'home';let id=new URLSearchParams(location.search).get('photo')
+if(id&&(!location.hash||R.startsWith('photo'))){if(!location.hash)R='photo'};if(id&&R.startsWith('photo')){let [a,b]=id.split('-').map(Number);if(db[a]?.a[b]){P=a;I=b;Y=db[P].y}else R='home'}
+if(!['home','place','year','add','photo','photo-back'].includes(R))R='home'
+render()}
+onpopstate=route
+function viewer(){let x=current(),d=x.d,time=d&&!(d.getHours()==12&&!d.getMinutes()&&!d.getSeconds())?' · '+d.toTimeString().slice(0,5)+' น.':''
+main.innerHTML='<section class=viewer>'+btn(left,'step(-1)','sq','รูปก่อนหน้า')+'<div data-key="'+x.key+'" class="card '+(x.tall?'portrait':'')+'"><div class="face front">'+pic(x).replace('xMidYMid slice','xMidYMid meet')+'<div class="row between"><b>'+dot(db[P])+esc(x.cap)+'</b><small>'+(I+1)+' / '+db[P].a.length+'</small></div></div><div class="face back"><b>'+(d?d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear()+time:'ไม่ทราบวันถ่าย')+'</b><textarea id=note maxlength=1000 aria-label="โน้ตหลังรูป" placeholder="เขียนไว้หลังรูป…">'+esc(x.note)+'</textarea><div class="row between"><span id=msg role=status>บันทึกแล้ว</span><small id=count>'+x.note.length+' / 1,000</small></div></div></div>'+btn(right,'step(1)','sq','รูปถัดไป')+'</section><div class="row center" id=tools></div>'
+$('#note').oninput=()=>{dirty=true;$('#count').textContent=$('#note').value.length+' / 1,000';$('#msg').textContent='กำลังบันทึก…';clearTimeout(timer);timer=setTimeout(save,600)}
+turn()}
+function turn(){let b=R=='photo-back',x=current();$('.card').classList.toggle('turned',b);$('.front').inert=b;$('.back').inert=!b
+$('#tools').innerHTML=btn(ic('M3 9a9 9 0 1 1 1 9M3 3v6h6')+(b?'ดูหน้ารูป':'ดูหลังรูป'),"go('"+(b?'photo':'photo-back')+"',true)",'solid')+(b?btn('จำลองบันทึกไม่สำเร็จ','fail=true;dirty=true;save()','danger'):x.gps?'มีตำแหน่งแล้ว'+btn('ลบตำแหน่ง','removeGPS()','danger'):'รูปนี้ไม่มีตำแหน่ง')
+if(b)$('#note').focus();else $('#tools button').focus({preventScroll:true})}
+function removeGPS(){current().gps=false;try{localStorage.setItem(current().key+'gps','1')}catch{}turn()}
+function save(){clearTimeout(timer);if(!dirty)return true;let x=current();try{if(fail)throw Error();localStorage.setItem(x.key,$('#note').value);x.note=$('#note').value;dirty=false;$('#msg').textContent='บันทึกแล้ว';return true}catch{$('#msg').innerHTML='บันทึกไม่สำเร็จ '+btn('ลองอีกครั้ง','fail=false;save()','danger');return false}}
+onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
+function add(m){if(!save())return;M=m;ret=R;draft=[];go('add')}
+async function metadata(file){
+try{
+let v=new DataView(await file.arrayBuffer()),le=false,u=i=>v.getUint16(i,le),l=i=>v.getUint32(i,le)
+if(u(0)!=0xffd8)return {}
+let b=2
+while(u(b)!=65505||v.getUint32(b+4)!=0x45786966){if(u(b)==0xffda)return {};b+=2+u(b+2)}
+b+=10;le=u(b)==0x4949
+function field(off,id){if(!off)return;let n=u(b+off);for(let k=0;k<n;k++){let z=b+off+2+12*k;if(u(z)==id)return z+8}}
+let root=l(b+4),pointer=(o,k)=>{let t=field(o,k);return t?l(t):0},gps=pointer(root,34853),ex=pointer(root,34665),date=pointer(ex,36867),info={}
+if(date){let a=String.fromCharCode(...new Uint8Array(v.buffer,b+date,19)).match(/\d+/g)?.map(Number);if(a?.length==6){a[1]--;let d=new Date(...a);if(isFinite(d))info.d=d}}
+if(gps){
+function coord(k){let h=field(gps,k),a=pointer(gps,k+1);if(!h||!a)return NaN;let dir=String.fromCharCode(v.getUint8(h));if(!(k==1?'NS':'EW').includes(dir))return NaN
+return [0,1,2].reduce((s,j)=>s+l(b+a+j*8)/l(b+a+j*8+4)/60**j,0)*('SW'.includes(dir)?-1:1)}
+let lat=coord(1),lng=coord(3)
+if(Math.abs(lat)<=90&&Math.abs(lng)<=180&&(lat||lng))info.gps={lat:+lat.toFixed(5),lng:+lng.toFixed(5)}
+}
+return info
+}catch{return {}}
+}
+function formView(){if(!draft.length)draft=[{i:2,gps:true,cap:''},{i:4,gps:false,cap:''}]
+main.innerHTML='<div class="intro row"><h1>เพิ่มสถานที่</h1></div><form><div><div class=row><label>ปี<select name=y>'+[...new Set([Y,...years])].map(y=>'<option>'+y+'</option>').join('')+'</select></label><label>เดือน<select name=m>'+months.map((m,j)=>'<option value='+j+(M==j?' selected':'')+'>'+m+'</option>').join('')+'</select></label></div><label>ชื่อสถานที่<input required maxlength=14 name=n placeholder="ไม่เกิน 14 ตัวอักษร"></label><label>สีประจำที่<input type=color name=c value="#bd513b"></label><label>เรื่องเล่า<textarea name=s maxlength=500 rows=4 placeholder="ไม่เกิน 500 ตัวอักษร"></textarea></label><button class=solid>แขวนบนผนัง</button></div><div><label>เพิ่มรูป<input type=file accept="image/*" multiple id=files></label><small>สองรูปแรกเป็นตัวอย่างพร้อมสถานะตำแหน่งจำลอง</small><div id=list></div></div></form>'
+$('#files').onchange=async e=>{let batch=draft,files=[...e.target.files];for(let f of files){let info=await metadata(f);if(batch!==draft||R!="add")return;draft.push({src:URL.createObjectURL(f),cap:'',...info});draw()}}
+$('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),id=db.length;Y=+f.get('y');db.push({id,y:Y,m:+f.get('m'),n:f.get('n'),c:f.get('c'),story:f.get('s'),a:draft.map((x,j)=>({...x,note:'',key:'new'+Date.now()+'-'+j}))});draft=[];place(id)};draw()}
+function draw(){$('#list').innerHTML=draft.map((x,j)=>'<div class=draft>'+pic(x)+'<div><input maxlength=60 aria-label="คำบรรยายรูป '+(j+1)+'" placeholder="คำบรรยายรูป" value="'+esc(x.cap)+'" oninput="draft['+j+'].cap=this.value"><div class="row between">'+(x.gps?'มีตำแหน่งแล้ว'+btn('ลบตำแหน่ง','draft['+j+'].gps=false;draw()','danger'):'รูปนี้ไม่มีตำแหน่ง')+btn('เอาออก','draft.splice('+j+',1);draw()')+'</div></div></div>').join('');$('form .solid').disabled=!draft.length}
+let sel=-1
+function search(){if(R=='add'||!save())return;dlg.showModal();q.value='';results.innerHTML='';q.focus();sel=-1}
+q.oninput=()=>{sel=-1;let words=q.value.trim().toLowerCase().split(/\s+/),hits=[];results.innerHTML='';if(!words[0])return
+let match=t=>words.every(w=>t.toLowerCase().includes(w))
+for(let p of db){let meta=p.n+' '+months[p.m]+' '+short[p.m]+' '+p.y
+if(match(meta))hits.push([0,p,-1,p.story]);else if(match(meta+' '+p.story))hits.push([1,p,-1,p.story])
+p.a.forEach((x,j)=>{if(match(meta+' '+x.cap+' '+x.note))hits.push([2,p,j,match(meta+' '+x.cap)?x.cap:x.note])})}
+hits.sort(([a,p],[b,t])=>a-b||t.y-p.y||t.m-p.m)
+function hi(t){let a=t.toLowerCase(),idx=Math.max(0,...words.map(w=>a.indexOf(w))),s=Math.max(0,idx-28),out=s?'…':'';for(let i=s;i<Math.min(t.length,s+88);){let w=words.find(w=>a.startsWith(w,i));if(w){out+='<mark>'+esc(t.slice(i,i+w.length))+'</mark>';i+=w.length}else out+=esc(t[i++])}return out+(t.length>s+88?'…':'')}
+results.innerHTML=(!hits.length?'ไม่พบผลการค้นหา':hits.length>30?'แสดง 30 จาก '+hits.length+' รายการ':'')+hits.slice(0,30).map(([r,p,j,t])=>btn(pic(p.a[Math.max(j,0)])+'<div><b>'+hi(p.n+' · '+months[p.m]+' '+p.y)+'</b><br>'+hi(t)+'</div>',"dlg.close();"+(j<0?'place('+p.id+')':'openPic('+p.id+','+j+')'),'hit')).join('')}
+onkeydown=e=>{let k=e.key;if(dlg.open){let a=[...results.querySelectorAll('button')];if(a.length&&['ArrowDown','ArrowUp'].includes(k)){e.preventDefault();a[sel]?.classList.remove('active');sel=(sel+(k=='ArrowDown'?1:sel<0?0:-1)+a.length)%a.length;a[sel].classList.add('active');a[sel].scrollIntoView({block:'nearest'})}if(k=='Enter'&&e.target==q)a[Math.max(0,sel)]?.click();return}
+if((e.ctrlKey||e.metaKey)&&k.toLowerCase()=='k'&&R!='add'&&e.target!=$('#note')){e.preventDefault();search()}
+if(k=='Escape'&&R!='home')back()
+if(R.startsWith('photo')&&e.target!=$('#note')&&['ArrowLeft','ArrowRight'].includes(k))step(k=='ArrowLeft'?-1:1)}
+route()
+</script></body></html>
+
