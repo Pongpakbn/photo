@@ -35,14 +35,32 @@ export default function FlipPages({ view, perView, renderPage, className = '' }:
         </div>
       ))}
       {isTurning && (
-        <Leaf
-          key={`${shown}-${view}`}
-          perView={perView}
-          isForward={isForward}
-          front={perView === 2 ? page(shown, isForward ? 1 : 0) : page(isForward ? shown : view, 0)}
-          back={perView === 2 ? page(view, isForward ? 0 : 1) : null}
-          onDone={() => setShown(view)}
-        />
+        <>
+          {/* เงาตกกระทบบนหน้าข้างใต้ขณะที่แผ่นกระดาษกำลังโค้งข้ามสัน */}
+          {perView === 2 && (
+            <motion.div
+              key={`cast-${shown}-${view}`}
+              aria-hidden
+              className={`pointer-events-none absolute inset-y-0 z-10 w-1/2 ${isForward ? 'left-0' : 'right-0'}`}
+              style={{
+                background: isForward
+                  ? 'linear-gradient(270deg, rgb(28 22 14 / 0.24), rgb(28 22 14 / 0.06) 38%, transparent 78%)'
+                  : 'linear-gradient(90deg, rgb(28 22 14 / 0.24), rgb(28 22 14 / 0.06) 38%, transparent 78%)',
+              }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 0.9, 0] }}
+              transition={TURN}
+            />
+          )}
+          <Leaf
+            key={`${shown}-${view}`}
+            perView={perView}
+            isForward={isForward}
+            front={perView === 2 ? page(shown, isForward ? 1 : 0) : page(isForward ? shown : view, 0)}
+            back={perView === 2 ? page(view, isForward ? 0 : 1) : null}
+            onDone={() => setShown(view)}
+          />
+        </>
       )}
     </div>
   )
@@ -77,19 +95,45 @@ function Leaf({ perView, isForward, front, back, onDone }: LeafProps) {
       transition={TURN}
       onAnimationComplete={onDone}
     >
-      <Face gutter={frontGutter} shade={[0, 0.3]}>{front}</Face>
-      <Face gutter={backGutter} shade={[0.3, 0]} isBack>{back}</Face>
+      <Face gutter={frontGutter} shade={[0, 0.28]} sheen={[0, 0.22, 0]}>{front}</Face>
+      <Face gutter={backGutter} shade={[0.28, 0]} sheen={[0, 0.18, 0]} isBack>{back}</Face>
     </motion.div>
   )
 }
 
-function Face({ children, gutter, shade, isBack = false }: { children: ReactNode; gutter: string; shade: number[]; isBack?: boolean }) {
+function Face({
+  children,
+  gutter,
+  shade,
+  sheen,
+  isBack = false,
+}: {
+  children: ReactNode
+  gutter: string
+  shade: number[]
+  sheen: number[]
+  isBack?: boolean
+}) {
   return (
-    <div className={`paper absolute inset-0 overflow-hidden backface-hidden ${isBack ? '[transform:rotateY(180deg)]' : ''}`}>
+    <div
+      className={`paper absolute inset-0 overflow-hidden border-black/10 backface-hidden ${
+        isBack ? 'border-l [transform:rotateY(180deg)]' : 'border-r'
+      }`}
+    >
       <div className={`${gutter} absolute inset-0`} />
       <div className="relative h-full">{children}</div>
+      {/* แสงเหลือบพาดผ่านกระดาษหนาตอนโค้งรับแสง */}
       <motion.div
-        className="pointer-events-none absolute inset-0 bg-black"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: 'linear-gradient(105deg, transparent 22%, rgb(255 253 247 / 0.7) 50%, transparent 78%)',
+        }}
+        initial={{ opacity: sheen[0] }}
+        animate={{ opacity: sheen }}
+        transition={TURN}
+      />
+      <motion.div
+        className="pointer-events-none absolute inset-0 bg-[#1e1b17]"
         initial={{ opacity: shade[0] }}
         animate={{ opacity: shade[1] }}
         transition={TURN}

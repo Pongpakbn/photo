@@ -7,29 +7,35 @@ type CoverProps = {
   photoUrl?: string
 }
 
-// สมุดแปะรูป: ปกสีเรียบ รูปขอบขาวแปะเอียง ชื่อเขียนใต้รูป
+// สมุดปกผ้าลินินแปะรูป: ปกผ้ามีร่องสัน รูปขอบขาวมุกแปะเอียง ชื่อเขียนใต้รูป
 export default function Cover({ name, date, color, photoUrl }: CoverProps) {
   const letters = countLetters(name)
 
   return (
     <div className="@container w-full">
       <div className="relative aspect-[3/4] w-full">
-        {/* ปึกกระดาษโผล่ด้านขวาและล่าง */}
-        <div aria-hidden className="absolute inset-y-[2cqw] right-[-2cqw] left-[6cqw] rounded-r-[6cqw] border border-line bg-paper" />
-        <div className="absolute inset-0 rounded-[6cqw] p-[8cqw]" style={{ backgroundColor: color }}>
-          <div className="flex h-full -rotate-2 flex-col gap-[2cqw] bg-white p-[4cqw] pb-[3cqw] text-center text-ink shadow-[0_2cqw_5cqw_rgba(0,0,0,.22)]">
-            <div className="min-h-0 flex-1">
+        {/* ปึกกระดาษงาช้างโผล่ด้านขวา */}
+        <div
+          aria-hidden
+          className="paper absolute inset-y-[2cqw] right-[-2.5cqw] left-[6cqw] rounded-r-[6cqw] border border-line shadow-[inset_-2cqw_0_3cqw_-1cqw_rgba(30,24,16,0.18)]"
+        />
+        <div
+          className="cloth-cover absolute inset-0 rounded-l-[2.5cqw] rounded-r-[6cqw] p-[7.5cqw] pl-[10cqw]"
+          style={{ backgroundColor: color }}
+        >
+          <div className="photo-print flex h-full -rotate-2 flex-col gap-[2cqw] p-[4cqw] pb-[3.2cqw] text-center text-ink">
+            <div className="min-h-0 flex-1 overflow-hidden bg-desk">
               {photoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- สเปกให้ใช้ <img> เพราะรูปจริงเป็น blob: URL
                 <img src={photoUrl} alt="" className="h-full w-full object-cover" />
               ) : (
-                <div className="h-full w-full opacity-25" style={{ backgroundColor: color }} />
+                <div className="h-full w-full opacity-20" style={{ backgroundColor: color }} />
               )}
             </div>
-            <div className="font-display leading-[1.5] whitespace-nowrap" style={{ fontSize: `${Math.min(17, 92 / letters)}cqw` }}>
+            <div className="font-display leading-[1.45] whitespace-nowrap" style={{ fontSize: `${Math.min(17, 92 / letters)}cqw` }}>
               {name}
             </div>
-            <div className="text-[6.4cqw] leading-[1.3] text-muted">{date}</div>
+            <div className="text-[6.2cqw] leading-[1.3] tracking-[0.03em] text-muted">{date}</div>
           </div>
         </div>
       </div>

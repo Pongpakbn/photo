@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #1f1c18;
-  --color-muted: #5b544a;
-  --color-line: #d8d8d8;
-  --color-field: #8a8070;
-  --color-paper: #ffffff;
+  --color-desk: #f3efe7;
+  --color-ink: #1e1b17;
+  --color-muted: #655d52;
+  --color-line: #ddd6ca;
+  --color-field: #999082;
+  --color-paper: #fcfaf5;
   --font-sans: "IBM Plex Sans Thai", sans-serif;
   --font-display: "Chonburi", serif;
 }
 
 body {
-  background: #fff;
+  background: var(--color-desk);
   color: var(--color-ink);
 }
 
@@ -23,30 +24,116 @@ body {
   }
 }
 
-/* เงาโค้งของหน้ากระดาษตรงสัน เป็น utility เพื่อใช้กับ md: ได้ */
+/* เงาโค้งของหน้ากระดาษตรงสัน (มีทั้งร่องเงาลึกและสันแสงบางๆ เหมือนกระดาษหนาโค้งลงสัน) */
 @utility gutter-left {
-  background-image: linear-gradient(270deg, rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.04) 18px, transparent 60px);
+  background-image: linear-gradient(
+    270deg,
+    rgb(28 22 14 / 0.2) 0px,
+    rgb(28 22 14 / 0.08) 12px,
+    rgb(255 255 255 / 0.25) 24px,
+    rgb(28 22 14 / 0.025) 44px,
+    transparent 76px
+  );
 }
 @utility gutter-right {
-  background-image: linear-gradient(90deg, rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.04) 18px, transparent 60px);
+  background-image: linear-gradient(
+    90deg,
+    rgb(28 22 14 / 0.2) 0px,
+    rgb(28 22 14 / 0.08) 12px,
+    rgb(255 255 255 / 0.25) 24px,
+    rgb(28 22 14 / 0.025) 44px,
+    transparent 76px
+  );
 }
 
 @layer components {
-  .paper {
-    background: var(--color-paper);
+  /* พื้นโต๊ะแกลเลอรีโทนอุ่น รับสีปกผ่านตัวแปร --ambient มาเจือบางๆ */
+  .desk {
+    background-color: var(--color-desk);
+    background-image:
+      radial-gradient(
+        ellipse 88% 62% at 50% -4%,
+        color-mix(in srgb, var(--ambient, #c9bca7) 10%, #fbf8f1) 0%,
+        color-mix(in srgb, var(--ambient, #c9bca7) 4%, #f3efe7) 48%,
+        #ebe4d8 100%
+      );
   }
 
-  /* ขอบกระดาษซ้อนกันของเล่มที่กางอยู่ */
+  /* กระดาษคอตตอนงาช้างพร้อมลายเส้นใยละเอียด (inline SVG, ไม่ดึงไฟล์ภายนอก) */
+  .paper {
+    background-color: var(--color-paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  }
+
+  /* ปกผ้าลินิน: ลายทอละเอียด + แสงเฉียงนุ่ม + ร่องพับสันหนังสือแบบปั๊มจม */
+  .cloth-cover {
+    background-image:
+      linear-gradient(135deg, rgb(255 255 255 / 0.16) 0%, transparent 42%, rgb(0 0 0 / 0.16) 100%),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.04) 0 1px, transparent 1px 3px);
+    box-shadow:
+      inset 1px 1px 0 rgb(255 255 255 / 0.2),
+      inset -1px -1px 0 rgb(0 0 0 / 0.18),
+      inset 14px 0 0 rgb(0 0 0 / 0.1),
+      inset 15px 0 0 rgb(255 255 255 / 0.16),
+      inset 17px 0 0 rgb(0 0 0 / 0.14);
+  }
+
+  /* ปกผ้าลินินสำหรับเล่มกาง (ไม่มีร่องสันฝั่งซ้ายเพราะสันอยู่ตรงกลาง) */
+  .cloth-board {
+    background-image:
+      linear-gradient(135deg, rgb(255 255 255 / 0.14) 0%, transparent 46%, rgb(0 0 0 / 0.16) 100%),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.04) 0 1px, transparent 1px 3px);
+    box-shadow:
+      inset 1px 1px 0 rgb(255 255 255 / 0.22),
+      inset -1px -1px 0 rgb(0 0 0 / 0.2),
+      0 30px 56px -22px rgb(28 22 14 / 0.44),
+      0 10px 22px -8px rgb(28 22 14 / 0.2),
+      0 2px 5px rgb(28 22 14 / 0.12);
+  }
+
+  /* ขอบปึกกระดาษซ้อนกันทั้งด้านล่างและขอบซ้ายขวาของเล่มที่กาง */
   .page-edges {
     box-shadow:
-      0 2px 0 #fff, 0 3px 0 #cfcfcf, 0 5px 0 #fff, 0 6px 0 #cfcfcf, 0 8px 0 #fff;
+      0 1px 0 #f8f4ec,
+      0 2px 0 #d8d0c3,
+      0 4px 0 #f5f0e7,
+      0 5px 0 #d2c8b9,
+      0 7px 0 #f1ebe0,
+      0 8px 0 #c9beae,
+      -2px 2px 0 #e7e0d4,
+      2px 2px 0 #e7e0d4,
+      -4px 4px 0 #d6cdc0,
+      4px 4px 0 #d6cdc0;
+  }
+
+  /* รูปอัดกรอบขาวมุกลอยบนกระดาษงาช้าง */
+  .photo-print {
+    background-color: #ffffff;
+    box-shadow:
+      0 0 0 1px rgb(30 27 23 / 0.07),
+      0 12px 24px -10px rgb(30 24 16 / 0.34),
+      0 3px 7px -2px rgb(30 24 16 / 0.16);
+  }
+
+  /* ริบบิ้นคั่นหนังสือผ้าซาตินโผล่ใต้ร่องสัน */
+  .ribbon-bookmark {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    background-image: linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.24) 0%,
+      rgb(255 255 255 / 0.22) 32%,
+      transparent 55%,
+      rgb(0 0 0 / 0.26) 100%
+    );
   }
 
   .turn-button {
-    @apply inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-3 font-medium md:px-4 transition-colors hover:bg-ink/8 aria-disabled:opacity-30 aria-disabled:hover:bg-transparent;
+    @apply inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-line/90 bg-paper/85 px-3.5 font-medium text-ink shadow-[0_1px_2px_rgba(30,27,23,0.06)] backdrop-blur-xs transition-colors hover:border-ink/30 hover:bg-paper aria-disabled:opacity-35 aria-disabled:shadow-none aria-disabled:hover:border-line/90 aria-disabled:hover:bg-paper/85 md:px-4;
   }
   .text-link {
-    @apply inline-flex min-h-11 items-center gap-1.5 text-[17px] underline-offset-4 hover:underline;
+    @apply inline-flex min-h-11 items-center gap-1.5 text-[16px] text-ink/85 underline-offset-4 transition-colors hover:text-ink hover:underline md:text-[17px];
   }
 }
 
@@ -54,8 +141,9 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .fan,
   .lift,
-  .hardback-cover {
-    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  .hardback-cover,
+  .photo-print-hover {
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
   }
   /* --i คือลำดับเล่มในกอง เล่มลึกกางออกมากกว่า */
   .stack:is(:hover, :focus-visible) .fan {
@@ -66,5 +154,27 @@ body {
   }
   .hardback:is(:hover, :focus-visible) .hardback-cover {
     transform: rotateY(-24deg);
+  }
+  .hardback .cover-sheen {
+    transition: opacity 0.45s ease, transform 0.55s ease;
+    opacity: 0;
+    transform: translateX(-35%) skewX(-18deg);
+  }
+  .hardback:is(:hover, :focus-visible) .cover-sheen {
+    opacity: 1;
+    transform: translateX(30%) skewX(-18deg);
+  }
+  .photo-print-hover:is(:hover, :focus-within) {
+    transform: translateY(-4px) rotate(0deg) scale(1.02);
+  }
+  /* มุมกระดาษแง้มเวลาชี้ขอบล่างขวา/ซ้ายของเล่ม */
+  .corner-curl {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    opacity: 0.42;
+    transform: scale(0.72);
+  }
+  .corner-hit:is(:hover, :focus-visible) .corner-curl {
+    opacity: 1;
+    transform: scale(1);
   }
 }

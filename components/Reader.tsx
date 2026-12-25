@@ -3,11 +3,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import BookShell from '@/components/BookShell'
 import FlipPages from '@/components/FlipPages'
 import PhotoLightbox from '@/components/PhotoLightbox'
-import ReaderPage, { type ReaderPhoto } from '@/components/ReaderPage'
+import ReaderPage, { ColophonPage, type ReaderPhoto } from '@/components/ReaderPage'
 import { layoutPages } from '@/lib/layout-pages'
 import { getPlace, type PlaceWithPhotos } from '@/lib/store'
 import { MONTH_NAMES } from '@/lib/thai-date'
@@ -77,7 +77,10 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
   }
 
   return (
-    <main className="flex min-h-dvh flex-col gap-4 overflow-x-clip px-3 pt-3 pb-6 md:px-14 md:pt-6">
+    <main
+      className="desk flex min-h-dvh flex-col gap-4 overflow-x-clip px-3 pt-3 pb-6 md:px-14 md:pt-6"
+      style={{ '--ambient': place.color } as CSSProperties}
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-4">
         <Link href={`/${place.year}?m=${place.month}`} className="text-link">
           <span aria-hidden>‹</span> กลับไป{MONTH_NAMES[place.month - 1]}
@@ -85,9 +88,15 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
         <Link href={`/add?id=${place.id}`} className="text-link">แก้ไขเล่มนี้</Link>
       </div>
 
-      <BookShell color={place.color}>
+      <BookShell
+        color={place.color}
+        canPrev={!isFirst}
+        canNext={!isLast}
+        onPrev={() => turn(-1)}
+        onNext={() => turn(1)}
+      >
         <div
-          className="h-[calc(100dvh-200px)] min-h-[480px] touch-pan-y select-none md:min-h-[560px]"
+          className="h-[calc(100dvh-204px)] min-h-[480px] touch-pan-y select-none md:min-h-[560px]"
           onPointerDown={(event) => {
             didSwipe.current = false
             swipeStart.current = { x: event.clientX, y: event.clientY }
@@ -100,12 +109,27 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
             view={view}
             perView={perView}
             className="h-full"
-            renderPage={(index) => pages[index] && <ReaderPage page={pages[index]} place={place} onOpenPhoto={openPhoto} />}
+            renderPage={(index) => {
+              if (pages[index]) {
+                return (
+                  <ReaderPage
+                    page={pages[index]}
+                    place={place}
+                    pageNumber={index + 1}
+                    isLeftPage={perView === 2 ? index % 2 === 0 : true}
+                    onOpenPhoto={openPhoto}
+                  />
+                )
+              }
+              // หน้าขวาที่เหลือเมื่อจำนวนหน้าเป็นเลขคี่: แสดงหน้าปิดเล่มแทนหน้าว่าง
+              if (perView === 2 && index === pages.length) return <ColophonPage place={place} />
+              return null
+            }}
           />
         </div>
       </BookShell>
 
-      <nav aria-label="พลิกหน้า" className="flex items-center justify-center gap-2 text-[17px] md:gap-6">
+      <nav aria-label="พลิกหน้า" className="flex items-center justify-center gap-2 pt-2 text-[17px] md:gap-6">
         <button type="button" onClick={() => turn(-1)} aria-disabled={isFirst} className="turn-button">
           <span aria-hidden>‹</span> ก่อนหน้า
         </button>

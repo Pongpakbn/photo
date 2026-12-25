@@ -8,7 +8,6 @@ import { MonthPicker, YearPicker } from '@/components/DatePicker'
 import PhotoDetail from '@/components/PhotoDetail'
 import PhotoGrid from '@/components/PhotoGrid'
 import { MAX_NAME_LETTERS, MAX_NAME_UNITS } from '@/lib/backup-format'
-import { paler } from '@/lib/color'
 import { COVER_COLORS } from '@/lib/cover-colors'
 import { newId } from '@/lib/id'
 import { earliestTakenAt, movePhoto, sortPhotos } from '@/lib/sort'
@@ -159,13 +158,18 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
         addFiles(event.dataTransfer.files)
       }}
     >
-      <div className="flex items-center justify-center p-10 lg:sticky lg:top-0 lg:h-dvh lg:w-[42%]" style={{ background: paler(color, 14) }}>
-        <div className="w-full max-w-[220px] drop-shadow-xl lg:max-w-[330px]">
+      <div
+        className="flex items-center justify-center p-10 lg:sticky lg:top-0 lg:h-dvh lg:w-[42%]"
+        style={{
+          background: `radial-gradient(circle at 50% 42%, color-mix(in srgb, ${color} 15%, #faf6ee) 0%, color-mix(in srgb, ${color} 7%, #ebe4d7) 100%)`,
+        }}
+      >
+        <div className="w-full max-w-[220px] drop-shadow-[0_24px_30px_rgba(30,22,12,0.32)] lg:max-w-[330px]">
           <Cover name={name || 'ชื่อที่'} date={coverDate(photos.map((photo) => photo.takenAt), year, month)} color={color} photoUrl={cover?.url} />
         </div>
       </div>
 
-      <form onSubmit={save} className="flex min-w-0 flex-1 flex-col gap-6 px-4 py-10 text-[17px] md:px-[72px]">
+      <form onSubmit={save} className="paper flex min-w-0 flex-1 flex-col gap-6 px-4 py-10 text-[17px] md:px-[72px]">
         <h1 className="font-display text-[40px] leading-[1.3]">{place ? 'แก้ไขสถานที่' : 'เพิ่มสถานที่'}</h1>
 
         <label className="flex max-w-[420px] flex-col gap-1.5 font-medium">

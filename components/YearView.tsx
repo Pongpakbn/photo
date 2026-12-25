@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { motion } from 'motion/react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import BookShell from '@/components/BookShell'
 import FlipPages from '@/components/FlipPages'
 import MonthRows, { CLOSE_FADE_SECONDS, PREVIEW_COUNT } from '@/components/MonthRows'
@@ -120,22 +120,37 @@ function YearBoard({ year, color, places }: { year: number; color: string; place
 
   // คอม: หน้าละ 2 เดือนเรียงลงมา มือถือ: หน้าเดียว 4 เดือนแบบ 2×2
   function renderMonths(pageIndex: number, isTurning: boolean) {
+    const spreadIndex = Math.floor((pageIndex * monthsPerPage) / MONTHS_PER_SPREAD)
+    const isLeftPage = perView === 2 && pageIndex % 2 === 0
     return (
-      <div className={`grid h-full content-evenly items-center gap-y-6 py-6 ${perView === 2 ? 'grid-cols-1' : 'grid-cols-2'}`}>
-        {Array.from({ length: monthsPerPage }, (_, index) => {
-          const month = pageIndex * monthsPerPage + index + 1
-          return (
-            <div key={month} data-month={month} className={`relative flex justify-center ${month === lastMonth ? 'z-10' : ''}`}>
-              <MonthStack year={year} month={month} places={placesOf(month)} openMonth={shownMonth} canFly={!isTurning} />
-            </div>
-          )
-        })}
+      <div className="relative flex h-full flex-col">
+        <div
+          aria-hidden
+          className={`pointer-events-none flex items-center px-6 pt-4 text-[12px] tracking-[0.16em] text-muted/70 ${
+            isLeftPage ? 'justify-start' : 'justify-end'
+          }`}
+        >
+          <span>{isLeftPage ? `บันทึกประจำปี ${year}` : SPREAD_LABELS[spreadIndex]}</span>
+        </div>
+        <div className={`grid flex-1 content-evenly items-center gap-y-6 py-4 ${perView === 2 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+          {Array.from({ length: monthsPerPage }, (_, index) => {
+            const month = pageIndex * monthsPerPage + index + 1
+            return (
+              <div key={month} data-month={month} className={`relative flex justify-center ${month === lastMonth ? 'z-10' : ''}`}>
+                <MonthStack year={year} month={month} places={placesOf(month)} openMonth={shownMonth} canFly={!isTurning} />
+              </div>
+            )
+          })}
+        </div>
       </div>
     )
   }
 
   return (
-    <main className="relative isolate min-h-dvh overflow-x-clip">
+    <main
+      className="desk relative isolate min-h-dvh overflow-x-clip"
+      style={{ '--ambient': isOpen ? '#c9bca7' : color } as CSSProperties}
+    >
       <div
         inert={isOpen}
         className={`flex flex-col gap-4 px-3 py-4 md:px-14 md:py-6 ${isOpen ? 'pointer-events-none absolute inset-0 overflow-hidden' : 'min-h-dvh'}`}
@@ -153,7 +168,15 @@ function YearBoard({ year, color, places }: { year: number; color: string; place
           <Link href={`/add?year=${year}`} className="text-link">เพิ่มสถานที่</Link>
         </motion.header>
 
-        <BookShell color={color} isHidden={isOpen} className="flex-1">
+        <BookShell
+          color={color}
+          isHidden={isOpen}
+          canPrev={spread > 0}
+          canNext={spread < SPREAD_LABELS.length - 1}
+          onPrev={() => setSpread((current) => Math.max(0, current - 1))}
+          onNext={() => setSpread((current) => Math.min(SPREAD_LABELS.length - 1, current + 1))}
+          className="flex-1"
+        >
           <div
             className="flex flex-1 flex-col touch-pan-y"
             onPointerDown={(event) => {
@@ -168,7 +191,7 @@ function YearBoard({ year, color, places }: { year: number; color: string; place
 
         <motion.nav
           aria-label="พลิกหน้าเดือน"
-          className="flex items-center justify-center gap-2 text-[17px] md:gap-6"
+          className="flex items-center justify-center gap-2 pt-2 text-[17px] md:gap-6"
           initial={false}
           animate={{ opacity: isOpen ? 0 : 1 }}
           transition={{ duration: 0.15 }}

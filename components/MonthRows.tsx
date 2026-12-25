@@ -62,7 +62,7 @@ function PlaceRow({ place, index, hasFlight, isClosing }: { place: PlaceWithPhot
             <Link
               href={href}
               aria-label={`เปิดอ่าน${place.name} รูปที่ ${order + 1}`}
-              className={`block h-full bg-white p-2 pb-2 shadow-[0_8px_16px_-8px_rgba(50,35,10,.45),0_1px_3px_rgba(50,35,10,.2)] transition-transform hover:-translate-y-1.5 hover:rotate-0 motion-reduce:transition-none ${order % 2 === 0 ? '-rotate-1' : 'rotate-1'}`}
+              className={`photo-print photo-print-hover block h-full p-2 ${order % 2 === 0 ? '-rotate-1' : 'rotate-1'}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- สเปกให้ใช้ <img> เพราะรูปจริงเป็น blob: URL */}
               <img src={urls[photo.id]} alt="" className="h-full w-full object-cover" />
