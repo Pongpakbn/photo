@@ -29,7 +29,7 @@ export default function Reader({ year, placeId }: { year: number; placeId: strin
 
 function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[] }) {
   const pages = layoutPages(photos, place.coverPhotoId)
-  const orderedPhotos = pages.flatMap((page) => (page.kind === 'pair' ? page.photos.map((item) => item.photo) : page.photo ? [page.photo.photo] : []))
+  const orderedPhotos = pages.flatMap((page) => (page.kind === 'photos' ? page.photos.map((item) => item.photo) : page.photo ? [page.photo.photo] : []))
   const perView = usePagesPerView()
   const [pageIndex, setPageIndex] = useState(0)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)

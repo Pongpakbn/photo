@@ -13,7 +13,7 @@ function photosOf(shapes: string): TestPhoto[] {
 }
 
 function itemsOn(page: Page<TestPhoto>): PagePhoto<TestPhoto>[] {
-  if (page.kind === 'pair') return page.photos
+  if (page.kind === 'photos') return page.photos
   return page.photo ? [page.photo] : []
 }
 
@@ -37,15 +37,18 @@ describe('layoutPages', () => {
     expect(itemsOn(pages[1])).toEqual([])
   })
 
-  it('แนวตั้งเต็มหน้า แนวนอนติดกันจับคู่ แนวนอนที่เหลืออยู่เดี่ยว', () => {
-    const pages = layoutPages(photosOf('LLPLLLPL'))
-    expect(kinds(pages)).toEqual(['cover', 'intro', 'full', 'pair', 'single', 'full', 'single'])
+  it('จัดรูปหน้าถัดไปไม่เกิน 4 รูปต่อหน้า', () => {
+    const pages = layoutPages(photosOf('LLPLLLPLPP')) // 10 รูป: ปก 1 + intro 1 + เหลือ 8 (4 + 4)
+    expect(kinds(pages)).toEqual(['cover', 'intro', 'photos', 'photos'])
+    expect(pages.slice(2).map((page) => itemsOn(page).length)).toEqual([4, 4])
   })
 
-  it('รูปจัตุรัสนับเป็นแนวนอน', () => {
-    const square = { id: 's', width: 1, height: 1 }
-    const pages = layoutPages([...photosOf('LL'), square])
-    expect(kinds(pages)).toEqual(['cover', 'intro', 'single'])
+  it('เศษที่เหลืออยู่หน้าสุดท้ายได้ 1 ถึง 3 รูป', () => {
+    const pages = layoutPages(photosOf('LLLLLLL')) // 7 รูป: ปก 1 + intro 1 + เหลือ 5 (4 + 1)
+    expect(pages.slice(2).map((page) => itemsOn(page).length)).toEqual([4, 1])
+
+    const pagesFive = layoutPages(photosOf('LPLLP')) // 5 รูป: ปก 1 + intro 1 + เหลือ 3
+    expect(pagesFive.slice(2).map((page) => itemsOn(page).length)).toEqual([3])
   })
 
   it('รูปปกที่เลือกไว้ขึ้นหน้าแรกและไม่ซ้ำในหน้าอื่น', () => {

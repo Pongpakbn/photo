@@ -1,7 +1,9 @@
 // จัดรูปลงหน้าอ่านเล่ม ทุกรูปปรากฏหนึ่งครั้ง
-// สองหน้าแรกคือรูปปก กับหน้าชื่อเรื่องที่มีรูปเล็กหนึ่งรูป หน้าต่อไปเรียงตามลำดับรูป
+// สองหน้าแรกคือรูปปก กับหน้าชื่อเรื่องที่มีรูปเล็กหนึ่งรูป หน้าต่อไปจัดกลุ่มไม่เกิน 4 รูปต่อหน้า
 import { shortDate } from './thai-date'
 import type { Photo } from './types'
+
+export const MAX_PHOTOS_PER_PAGE = 4
 
 type LayoutPhoto = Pick<Photo, 'id' | 'width' | 'height' | 'takenAt'>
 
@@ -10,14 +12,7 @@ export type PagePhoto<T> = { photo: T; dayLabel?: string }
 export type Page<T> =
   | { kind: 'cover'; photo?: PagePhoto<T> }
   | { kind: 'intro'; photo?: PagePhoto<T> }
-  | { kind: 'full'; photo: PagePhoto<T> } // แนวตั้ง
-  | { kind: 'pair'; photos: [PagePhoto<T>, PagePhoto<T>] } // แนวนอนสองรูปติดกัน
-  | { kind: 'single'; photo: PagePhoto<T> } // แนวนอนเดี่ยว
-
-// รูปจัตุรัสนับเป็นแนวนอน จะได้ไม่ถูกตัดตอนขยายเต็มหน้า
-function isPortrait(photo: LayoutPhoto): boolean {
-  return photo.height > photo.width
-}
+  | { kind: 'photos'; photos: PagePhoto<T>[] } // 1 ถึง 4 รูปต่อหน้า
 
 // ติดวันที่ให้รูปแรกของแต่ละวัน
 function withDayLabels<T extends LayoutPhoto>(photos: T[]): PagePhoto<T>[] {
@@ -32,20 +27,8 @@ function withDayLabels<T extends LayoutPhoto>(photos: T[]): PagePhoto<T>[] {
 
 function layoutRest<T extends LayoutPhoto>(items: PagePhoto<T>[]): Page<T>[] {
   const pages: Page<T>[] = []
-  let index = 0
-  while (index < items.length) {
-    const current = items[index]
-    const next = items[index + 1]
-    if (isPortrait(current.photo)) {
-      pages.push({ kind: 'full', photo: current })
-      index += 1
-    } else if (next && !isPortrait(next.photo)) {
-      pages.push({ kind: 'pair', photos: [current, next] })
-      index += 2
-    } else {
-      pages.push({ kind: 'single', photo: current })
-      index += 1
-    }
+  for (let index = 0; index < items.length; index += MAX_PHOTOS_PER_PAGE) {
+    pages.push({ kind: 'photos', photos: items.slice(index, index + MAX_PHOTOS_PER_PAGE) })
   }
   return pages
 }
