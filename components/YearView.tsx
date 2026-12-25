@@ -130,17 +130,22 @@ function YearBoard({ year, color, places }: { year: number; color: string; place
     const isLeftPage = perView === 2 && pageIndex % 2 === 0
     return (
       <div className="relative flex h-full flex-col">
-        <div
+        <motion.div
           aria-hidden
+          initial={false}
+          animate={{ opacity: isOpen ? 0 : 1 }}
+          transition={{ duration: 0.15 }}
           className={`pointer-events-none flex items-center px-6 pt-4 text-[11px] tracking-[0.18em] text-muted/70 ${
             isLeftPage ? 'justify-start' : 'justify-end'
           }`}
         >
           <span>{isLeftPage ? `บันทึกประจำปี ${year}` : `${SPREAD_ROMAN[spreadIndex]} · ${SPREAD_LABELS[spreadIndex]}`}</span>
-        </div>
+        </motion.div>
         <div
           className={`grid flex-1 items-center px-4 py-2 md:px-7 ${
-            perView === 2 ? 'grid-cols-1 divide-y divide-line/65' : 'grid-cols-2 content-evenly gap-y-5 py-4'
+            perView === 2
+              ? `grid-cols-1 divide-y transition-colors duration-150 ${isOpen ? 'divide-transparent' : 'divide-line/65'}`
+              : 'grid-cols-2 content-evenly gap-y-5 py-4'
           }`}
         >
           {Array.from({ length: monthsPerPage }, (_, index) => {
