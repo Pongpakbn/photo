@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* ลงทะเบียนสีพื้นโต๊ะเป็น typed custom property เพื่อให้สีออร่าเปลี่ยนข้ามแถวได้นุ่มนวล */
+@property --ambient {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c9bca7;
+}
+
 @theme {
   --color-desk: #f3efe7;
   --color-ink: #1e1b17;
@@ -53,10 +60,11 @@ body {
     background-image:
       radial-gradient(
         ellipse 88% 62% at 50% -4%,
-        color-mix(in srgb, var(--ambient, #c9bca7) 10%, #fbf8f1) 0%,
-        color-mix(in srgb, var(--ambient, #c9bca7) 4%, #f3efe7) 48%,
+        color-mix(in srgb, var(--ambient) 10%, #fbf8f1) 0%,
+        color-mix(in srgb, var(--ambient) 4%, #f3efe7) 48%,
         #ebe4d8 100%
       );
+    transition: --ambient 0.55s ease;
   }
 
   /* กระดาษคอตตอนงาช้างพร้อมลายเส้นใยละเอียด (inline SVG, ไม่ดึงไฟล์ภายนอก) */
@@ -176,5 +184,15 @@ body {
   .corner-hit:is(:hover, :focus-visible) .corner-curl {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+/* Contact sheet Focus-Dim: ชี้รูปใดในแถว รูปข้างๆ จะดรอปแสงลงเบาๆ (เฉพาะอุปกรณ์ที่มี hover) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .photo-frame {
+    transition: opacity 0.3s ease;
+  }
+  .photo-strip:has(.photo-frame:hover) .photo-frame:not(:hover) {
+    opacity: 0.6;
   }
 }
