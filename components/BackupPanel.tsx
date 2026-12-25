@@ -91,6 +91,18 @@ export default function BackupPanel({ years, placeCount, photoCount }: BackupPan
     })
   }
 
+  function loadSample() {
+    if (isBusy) return
+    run(async () => {
+      setMessage('กำลังโหลดข้อมูลตัวอย่างพร้อมรูปถ่าย')
+      const response = await fetch('/sample-mock.zip')
+      if (!response.ok) throw new BackupError('ไม่พบไฟล์ตัวอย่างในเครื่อง')
+      const file = new File([await response.blob()], 'sample-mock.zip', { type: 'application/zip' })
+      const { added, updated, skipped } = await importZip(file)
+      return `โหลดข้อมูลตัวอย่างแล้ว เพิ่ม ${added} ที่ แทนที่ ${updated} ที่ ข้าม ${skipped} ที่`
+    })
+  }
+
   const usageLabel = formatMegabytes(usageBytes)
 
   return (
@@ -115,6 +127,7 @@ export default function BackupPanel({ years, placeCount, photoCount }: BackupPan
         )}
         <button type="button" className={BUTTON} onClick={exportBook} aria-disabled={!hasData || isBusy}>ส่งออก</button>
         <button type="button" className={BUTTON} onClick={() => !isBusy && fileInput.current?.click()} aria-disabled={isBusy}>นำเข้า</button>
+        <button type="button" className={BUTTON} onClick={loadSample} aria-disabled={isBusy}>โหลดข้อมูลตัวอย่าง</button>
         <input
           ref={fileInput}
           type="file"
