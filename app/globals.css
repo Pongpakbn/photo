@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #1f1c18;
+  --color-muted: #5b544a;
+  --color-line: #d8d8d8;
+  --color-field: #8a8070;
+  --color-paper: #ffffff;
+  --font-sans: "IBM Plex Sans Thai", sans-serif;
+  --font-display: "Chonburi", serif;
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+}
+
+/* อยู่ใน layer base เพื่อให้ปุ่มพื้นทึบกำหนดสีกรอบเองได้ (กรอบสีเดียวกับตัวหนังสือจะกลืนกับพื้นหลัง) */
+@layer base {
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* เงาโค้งของหน้ากระดาษตรงสัน เป็น utility เพื่อใช้กับ md: ได้ */
+@utility gutter-left {
+  background-image: linear-gradient(270deg, rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.04) 18px, transparent 60px);
+}
+@utility gutter-right {
+  background-image: linear-gradient(90deg, rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.04) 18px, transparent 60px);
+}
+
+@layer components {
+  .paper {
+    background: var(--color-paper);
+  }
+
+  /* ขอบกระดาษซ้อนกันของเล่มที่กางอยู่ */
+  .page-edges {
+    box-shadow:
+      0 2px 0 #fff, 0 3px 0 #cfcfcf, 0 5px 0 #fff, 0 6px 0 #cfcfcf, 0 8px 0 #fff;
+  }
+
+  .turn-button {
+    @apply inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-3 font-medium md:px-4 transition-colors hover:bg-ink/8 aria-disabled:opacity-30 aria-disabled:hover:bg-transparent;
+  }
+  .text-link {
+    @apply inline-flex min-h-11 items-center gap-1.5 text-[17px] underline-offset-4 hover:underline;
+  }
+}
+
+/* ขยับเมื่อชี้หรือโฟกัส ใช้กับชั้นในของปกเท่านั้น จะได้ไม่ชนกับ transform ของ layoutId */
+@media (prefers-reduced-motion: no-preference) {
+  .fan,
+  .lift,
+  .hardback-cover {
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  /* --i คือลำดับเล่มในกอง เล่มลึกกางออกมากกว่า */
+  .stack:is(:hover, :focus-visible) .fan {
+    transform: translate(calc(var(--i) * 8px), calc(var(--i) * -5px - 8px)) rotate(calc(var(--i) * 3.5deg - 1deg));
+  }
+  :is(a:hover, a:focus-visible) > .lift {
+    transform: translateY(-8px) rotate(1.5deg) scale(1.03);
+  }
+  .hardback:is(:hover, :focus-visible) .hardback-cover {
+    transform: rotateY(-24deg);
+  }
+}

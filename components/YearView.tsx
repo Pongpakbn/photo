@@ -1,0 +1,186 @@
+'use client'
+
+import { useLiveQuery } from 'dexie-react-hooks'
+import { motion, MotionConfig } from 'motion/react'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import BookShell from '@/components/BookShell'
+import FlipPages from '@/components/FlipPages'
+import MonthRows, { CLOSE_FADE_SECONDS, PREVIEW_COUNT } from '@/components/MonthRows'
+import MonthStack from '@/components/MonthStack'
+import { coverPhotoOf, ThumbUrlsContext } from '@/components/PlaceCover'
+import { asTextColor } from '@/lib/color'
+import { getYear, getYearColor, type PlaceWithPhotos } from '@/lib/store'
+import { MONTH_NAMES } from '@/lib/thai-date'
+import { usePagesPerView } from '@/lib/use-pages-per-view'
+import { usePhotoUrls } from '@/lib/use-photo-urls'
+
+const MONTHS_PER_SPREAD = 4
+const SPREAD_LABELS = ['ม.ค. ถึง เม.ย.', 'พ.ค. ถึง ส.ค.', 'ก.ย. ถึง ธ.ค.']
+
+function parseMonth(value: string | null): number | null {
+  const month = Number(value)
+  return Number.isInteger(month) && month >= 1 && month <= 12 ? month : null
+}
+
+function spreadOf(month: number): number {
+  return Math.floor((month - 1) / MONTHS_PER_SPREAD)
+}
+
+// โหลดข้อมูลและรูปย่อให้ครบก่อนแสดง กองกับแถวใช้ชุดเดียวกัน
+export default function YearView({ year }: { year: number }) {
+  const places = useLiveQuery(() => getYear(year), [year])
+  const color = useLiveQuery(() => getYearColor(year), [year])
+  const thumbIds = places?.flatMap((place) =>
+    [coverPhotoOf(place), ...place.photos.slice(0, PREVIEW_COUNT)].flatMap((photo) => (photo ? [photo.id] : [])),
+  )
+  const urls = usePhotoUrls(thumbIds && [...new Set(thumbIds)], 'thumb')
+
+  if (!places || !urls || !color) return <main className="min-h-dvh" />
+  return (
+    <ThumbUrlsContext.Provider value={urls}>
+      <YearBoard year={year} color={color} places={places} />
+    </ThumbUrlsContext.Provider>
+  )
+}
+
+function YearBoard({ year, color, places }: { year: number; color: string; places: PlaceWithPhotos[] }) {
+  const urlMonth = parseMonth(useSearchParams().get('m'))
+
+  // shownMonth ตามหลัง URL ตอนปิด เพื่อให้รูปจางหายก่อนหนังสือรวมกลับ (ปุ่ม Back ก็ผ่านทางนี้)
+  const [shownMonth, setShownMonth] = useState(urlMonth)
+  const [hasFlight, setHasFlight] = useState(false)
+  const [lastMonth, setLastMonth] = useState(urlMonth)
+  const [spread, setSpread] = useState(() => {
+    const latest = Math.max(1, ...places.map((place) => place.month))
+    return spreadOf(urlMonth ?? latest)
+  })
+
+  if (urlMonth !== null && urlMonth !== shownMonth) {
+    setShownMonth(urlMonth)
+    setLastMonth(urlMonth)
+    setHasFlight(true)
+    setSpread(spreadOf(urlMonth))
+  }
+  const isClosing = urlMonth === null && shownMonth !== null
+  const isOpen = shownMonth !== null
+
+  useEffect(() => {
+    if (!isClosing) return
+    const timer = setTimeout(() => setShownMonth(null), CLOSE_FADE_SECONDS * 1000)
+    return () => clearTimeout(timer)
+  }, [isClosing])
+
+  const monthHeading = useRef<HTMLHeadingElement>(null)
+  const openedMonth = useRef(urlMonth)
+
+  // เปิดเดือน: โฟกัสหัวเรื่องเดือน ปิด: โฟกัสกลับที่กองเดิม
+  useEffect(() => {
+    if (shownMonth !== null && openedMonth.current !== shownMonth) monthHeading.current?.focus({ preventScroll: true })
+    if (shownMonth === null && openedMonth.current !== null) {
+      document.querySelector<HTMLElement>(`[data-month="${openedMonth.current}"] a`)?.focus({ preventScroll: true })
+    }
+    openedMonth.current = shownMonth
+  }, [shownMonth])
+
+  // มาจากกองในหน้านี้ ให้ย้อนประวัติ ปุ่ม Back ของเบราว์เซอร์จะได้ไม่เปิดเดือนซ้ำ
+  function goBack(event: MouseEvent) {
+    if (!hasFlight) return
+    event.preventDefault()
+    window.history.back()
+  }
+
+  const placesOf = (month: number) => places.filter((place) => place.month === month)
+  const perView = usePagesPerView()
+  const monthsPerPage = MONTHS_PER_SPREAD / perView
+
+  // คอม: หน้าละ 2 เดือนเรียงลงมา มือถือ: หน้าเดียว 4 เดือนแบบ 2×2
+  function renderMonths(pageIndex: number, isTurning: boolean) {
+    return (
+      <div className={`grid h-full content-evenly items-center gap-y-6 py-6 ${perView === 2 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+        {Array.from({ length: monthsPerPage }, (_, index) => {
+          const month = pageIndex * monthsPerPage + index + 1
+          return (
+            <div key={month} data-month={month} className={`relative flex justify-center ${month === lastMonth ? 'z-10' : ''}`}>
+              <MonthStack year={year} month={month} places={placesOf(month)} openMonth={shownMonth} canFly={!isTurning} />
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <main className="relative isolate min-h-dvh overflow-x-clip">
+        <div
+          inert={isOpen}
+          className={`flex flex-col gap-4 px-3 py-4 md:px-14 md:py-6 ${isOpen ? 'pointer-events-none absolute inset-0 overflow-hidden' : 'min-h-dvh'}`}
+        >
+          <motion.header
+            className="flex flex-wrap items-center justify-between gap-x-4"
+            initial={false}
+            animate={{ opacity: isOpen ? 0 : 1 }}
+            transition={{ duration: 0.15 }}
+          >
+            <Link href="/" className="text-link">
+              <span aria-hidden>‹</span> กลับไปชั้นสมุด
+            </Link>
+            <h1 className="order-first w-full text-center font-display text-[40px] leading-[1.3] md:order-none md:w-auto" style={{ color: asTextColor(color) }}>{year}</h1>
+            <Link href={`/add?year=${year}`} className="text-link">เพิ่มสถานที่</Link>
+          </motion.header>
+
+          <BookShell color={color} isHidden={isOpen} className="flex-1">
+            <FlipPages key={perView} view={spread} perView={perView} renderPage={renderMonths} className="flex-1" />
+          </BookShell>
+
+          <motion.nav
+            aria-label="พลิกหน้าเดือน"
+            className="flex items-center justify-center gap-2 text-[17px] md:gap-6"
+            initial={false}
+            animate={{ opacity: isOpen ? 0 : 1 }}
+            transition={{ duration: 0.15 }}
+          >
+            <button type="button" onClick={() => setSpread(Math.max(0, spread - 1))} aria-disabled={spread === 0} className="turn-button">
+              <span aria-hidden>‹</span> ก่อนหน้า
+            </button>
+            <span className="text-center text-[15px] text-muted">
+              {SPREAD_LABELS[spread]} (หน้า {spread + 1} จาก {SPREAD_LABELS.length})
+            </span>
+            <button
+              type="button"
+              onClick={() => setSpread(Math.min(SPREAD_LABELS.length - 1, spread + 1))}
+              aria-disabled={spread === SPREAD_LABELS.length - 1}
+              className="turn-button"
+            >
+              พลิกหน้า <span aria-hidden>›</span>
+            </button>
+          </motion.nav>
+        </div>
+
+        {shownMonth !== null && (
+          <div className="relative z-10 flex min-h-dvh flex-col gap-4 px-3 py-6 md:px-14">
+            <motion.header
+              className="flex flex-wrap items-center justify-between gap-x-4"
+              initial={hasFlight ? { opacity: 0 } : false}
+              animate={{ opacity: isClosing ? 0 : 1 }}
+              transition={{ duration: 0.15 }}
+            >
+              <Link href={`/${year}`} scroll={false} onClick={goBack} className="text-link">
+                <span aria-hidden>‹</span> กลับไปเล่ม {year}
+              </Link>
+              <h1 ref={monthHeading} tabIndex={-1} className="focus-visible:outline-none order-first w-full text-center font-display text-[40px] leading-[1.3] md:order-none md:w-auto">
+                {MONTH_NAMES[shownMonth - 1]}
+              </h1>
+              <Link href={`/add?year=${year}&month=${shownMonth}`} className="text-link">
+                เพิ่มสถานที่
+              </Link>
+            </motion.header>
+            <MonthRows places={placesOf(shownMonth)} hasFlight={hasFlight} isClosing={isClosing} />
+          </div>
+        )}
+      </main>
+    </MotionConfig>
+  )
+}

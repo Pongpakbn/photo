@@ -1,0 +1,82 @@
+'use client'
+
+import { useRef, useState, useSyncExternalStore } from 'react'
+import { BackupError } from '@/lib/backup-format'
+import { needsBackup, readBackupStatus, subscribeBackupStatus } from '@/lib/backup-reminder'
+import { exportZip, importZip, isQuotaError } from '@/lib/store'
+
+const BUTTON = 'turn-button border border-line'
+
+// วันที่ตามเวลาเครื่อง ไม่ใช้ toISOString เพราะช่วงเช้าจะได้วันก่อนหน้า
+function backupFileName(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `year-book-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.zip`
+}
+
+function download(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  // บางเบราว์เซอร์เริ่มอ่านไฟล์หลัง click คืนมาแล้ว
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+export default function BackupPanel({ hasData }: { hasData: boolean }) {
+  const shouldRemind = useSyncExternalStore(subscribeBackupStatus, () => needsBackup(readBackupStatus(), Date.now()), () => false)
+  const [message, setMessage] = useState('')
+  const [isBusy, setIsBusy] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  async function run(task: () => Promise<string>) {
+    setIsBusy(true)
+    setMessage('กำลังทำงาน')
+    try {
+      setMessage(await task())
+    } catch (error) {
+      if (error instanceof BackupError) setMessage(error.message)
+      else if (isQuotaError(error)) setMessage('พื้นที่เก็บข้อมูลเต็ม ไม่ได้นำเข้าอะไรเลย ของเดิมยังอยู่ครบ')
+      else setMessage('ทำไม่สำเร็จ ข้อมูลในสมุดไม่เปลี่ยน ลองอีกครั้ง')
+    }
+    setIsBusy(false)
+  }
+
+  function exportBook() {
+    if (!hasData || isBusy) return
+    run(async () => {
+      const name = backupFileName(new Date())
+      download(await exportZip(), name)
+      return `สร้างไฟล์ ${name} แล้ว ตรวจในโฟลเดอร์ดาวน์โหลด`
+    })
+  }
+
+  function importBook(file: File) {
+    run(async () => {
+      const { added, updated, skipped } = await importZip(file)
+      return `นำเข้าแล้ว เพิ่ม ${added} ที่ แทนที่ ${updated} ที่ ข้าม ${skipped} ที่ (ในเครื่องใหม่กว่าหรือเท่ากัน)`
+    })
+  }
+
+  return (
+    <section aria-label="สำรองข้อมูล" className="flex flex-col items-center gap-3">
+      {shouldRemind && <p className="bg-[#fbeabf] px-4 py-2 font-medium">ผ่านมา 30 วันแล้วที่ยังไม่ได้สำรอง กด &quot;ส่งออก&quot; เก็บไฟล์ไว้นอกเบราว์เซอร์</p>}
+      <div className="flex flex-wrap justify-center gap-3">
+        <button type="button" className={BUTTON} onClick={exportBook} aria-disabled={!hasData || isBusy}>ส่งออก</button>
+        <button type="button" className={BUTTON} onClick={() => !isBusy && fileInput.current?.click()} aria-disabled={isBusy}>นำเข้า</button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".zip,application/zip"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            event.target.value = '' // เลือกไฟล์เดิมซ้ำได้
+            if (file) importBook(file)
+          }}
+        />
+      </div>
+      <p role="status" className="min-h-6 text-center text-[15px] text-muted">{message}</p>
+    </section>
+  )
+}

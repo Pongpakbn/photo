@@ -1,0 +1,103 @@
+'use client'
+
+import { useLiveQuery } from 'dexie-react-hooks'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import BookShell from '@/components/BookShell'
+import FlipPages from '@/components/FlipPages'
+import ReaderPage, { type ReaderPhoto } from '@/components/ReaderPage'
+import { layoutPages } from '@/lib/layout-pages'
+import { getPlace, type PlaceWithPhotos } from '@/lib/store'
+import { MONTH_NAMES } from '@/lib/thai-date'
+import { usePagesPerView } from '@/lib/use-pages-per-view'
+import { usePhotoUrls } from '@/lib/use-photo-urls'
+
+const SWIPE_MIN_PX = 50
+
+export default function Reader({ year, placeId }: { year: number; placeId: string }) {
+  const place = useLiveQuery(() => getPlace(placeId), [placeId])
+  const urls = usePhotoUrls(place?.photos.map((photo) => photo.id), 'full')
+
+  if (place === null || (place && place.year !== year)) notFound()
+  if (!place || !urls) return <main className="min-h-dvh" />
+
+  const photos = place.photos.map((photo) => ({ ...photo, url: urls[photo.id] }))
+  return <Book place={place} photos={photos} />
+}
+
+function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[] }) {
+  const pages = layoutPages(photos, place.coverPhotoId)
+  const perView = usePagesPerView()
+  const [pageIndex, setPageIndex] = useState(0)
+  const swipeStart = useRef<{ x: number; y: number } | null>(null)
+
+  const view = Math.floor(pageIndex / perView)
+  const viewCount = Math.ceil(pages.length / perView)
+  const isFirst = view === 0
+  const isLast = view === viewCount - 1
+
+  function turn(direction: -1 | 1) {
+    const next = Math.min(viewCount - 1, Math.max(0, view + direction))
+    setPageIndex(next * perView)
+  }
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return // Alt+ลูกศร คือย้อนกลับของเบราว์เซอร์
+      if (event.key === 'ArrowLeft') turn(-1)
+      if (event.key === 'ArrowRight') turn(1)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  })
+
+  function onPointerUp(event: PointerEvent) {
+    if (!swipeStart.current) return
+    const moveX = event.clientX - swipeStart.current.x
+    const moveY = event.clientY - swipeStart.current.y
+    swipeStart.current = null
+    if (Math.abs(moveX) < SWIPE_MIN_PX || Math.abs(moveX) < Math.abs(moveY)) return
+    turn(moveX < 0 ? 1 : -1)
+  }
+
+  return (
+    <main className="flex min-h-dvh flex-col gap-4 overflow-x-clip px-3 pt-3 pb-6 md:px-14 md:pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <Link href={`/${place.year}?m=${place.month}`} className="text-link">
+          <span aria-hidden>‹</span> กลับไป{MONTH_NAMES[place.month - 1]}
+        </Link>
+        <Link href={`/add?id=${place.id}`} className="text-link">แก้ไขเล่มนี้</Link>
+      </div>
+
+      <BookShell color={place.color}>
+        <div
+          className="h-[calc(100dvh-200px)] min-h-[480px] touch-pan-y select-none md:min-h-[560px]"
+          onPointerDown={(event) => (swipeStart.current = { x: event.clientX, y: event.clientY })}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => (swipeStart.current = null)}
+        >
+          <FlipPages
+            key={perView}
+            view={view}
+            perView={perView}
+            className="h-full"
+            renderPage={(index) => pages[index] && <ReaderPage page={pages[index]} place={place} />}
+          />
+        </div>
+      </BookShell>
+
+      <nav aria-label="พลิกหน้า" className="flex items-center justify-center gap-2 text-[17px] md:gap-6">
+        <button type="button" onClick={() => turn(-1)} aria-disabled={isFirst} className="turn-button">
+          <span aria-hidden>‹</span> ก่อนหน้า
+        </button>
+        <span aria-live="polite" className="text-center text-[15px] text-muted">
+          {perView === 2 ? 'หน้าคู่ที่' : 'หน้า'} {view + 1} จาก {viewCount}
+        </span>
+        <button type="button" onClick={() => turn(1)} aria-disabled={isLast} className="turn-button">
+          พลิกหน้า <span aria-hidden>›</span>
+        </button>
+      </nav>
+    </main>
+  )
+}

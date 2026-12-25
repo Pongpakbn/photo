@@ -1,0 +1,35 @@
+'use client'
+
+import { useLiveQuery } from 'dexie-react-hooks'
+import Link from 'next/link'
+import BackupPanel from '@/components/BackupPanel'
+import YearBook from '@/components/YearBook'
+import { listYears } from '@/lib/store'
+
+export default function Shelf() {
+  const years = useLiveQuery(listYears)
+  if (!years) return <main className="min-h-dvh" />
+
+  const isEmpty = years.length === 0
+  const shownYears = isEmpty ? [{ year: new Date().getFullYear(), places: [] }] : years
+
+  return (
+    <main className="flex min-h-dvh flex-col gap-10 px-4 pt-10 pb-12 md:px-14">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-display text-[40px] leading-[1.3]">สมุดของเรา</h1>
+        <Link href="/add" className="inline-flex min-h-12 items-center rounded-full bg-ink px-6 text-[17px] font-medium text-paper shadow-[0_6px_12px_-6px_rgba(50,35,10,.5)] focus-visible:outline-ink">
+          {isEmpty ? 'เพิ่มที่แรก' : 'เพิ่มสถานที่'}
+        </Link>
+      </header>
+
+      <div className="flex flex-1 flex-wrap content-center items-start justify-center gap-12 py-5">
+        {shownYears.map((summary, index) => (
+          <YearBook key={summary.year} {...summary} isLatest={index === shownYears.length - 1} />
+        ))}
+      </div>
+
+      {!isEmpty && <p className="text-center text-[15px] text-muted">ช่องสีบนปกคือเดือนที่มีเรื่องแล้ว</p>}
+      <BackupPanel hasData={!isEmpty} />
+    </main>
+  )
+}
