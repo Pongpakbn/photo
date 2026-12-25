@@ -1,7 +1,15 @@
 // รูปแบบไฟล์สำรอง และการตรวจ book.json ก่อนเขียนลงเครื่อง ไฟล์ที่นำเข้าเชื่อไม่ได้ ต้องตรวจทุกฟิลด์
+import { countLetters } from './thai-date'
 import type { Photo, Place, YearCover } from './types'
 
 export const BACKUP_VERSION = 1
+export const MAX_NAME_LETTERS = 14
+export const MAX_NAME_UNITS = 30
+
+export function isValidPlaceName(name: string): boolean {
+  const trimmed = name.trim()
+  return trimmed.length > 0 && trimmed.length <= MAX_NAME_UNITS && countLetters(trimmed) <= MAX_NAME_LETTERS
+}
 
 export type Book = { places: Place[]; photos: Photo[]; years: YearCover[] }
 
@@ -29,12 +37,12 @@ function readPlace(value: unknown): Place {
   check(isObject(value), 'สถานที่')
   const { id, name, year, month, color, coverPhotoId, story, createdAt, updatedAt } = value as Fields
   check(isId(id), 'id ของสถานที่')
-  check(isText(name, 14) && name !== '', 'ชื่อสถานที่')
+  check(typeof name === 'string' && isValidPlaceName(name), 'ชื่อสถานที่')
   check(isWholeBetween(year, 1000, 9999) && isWholeBetween(month, 1, 12), 'เดือนหรือปี')
   check(isColor(color), 'สีปก')
   check(isOptional(coverPhotoId, isId) && isOptional(story, (text) => isText(text, 500)), 'รูปปกหรือเรื่องเล่า')
   check(isNumber(createdAt) && isNumber(updatedAt), 'เวลาที่บันทึก')
-  return { id, name, year, month, color, coverPhotoId, story, createdAt, updatedAt } as Place
+  return { id, name: (name as string).trim(), year, month, color, coverPhotoId, story, createdAt, updatedAt } as Place
 }
 
 function readPhoto(value: unknown): Photo {

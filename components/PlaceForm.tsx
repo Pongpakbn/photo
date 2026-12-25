@@ -7,12 +7,13 @@ import Cover from '@/components/Cover'
 import { MonthPicker, YearPicker } from '@/components/DatePicker'
 import PhotoDetail from '@/components/PhotoDetail'
 import PhotoGrid from '@/components/PhotoGrid'
+import { MAX_NAME_LETTERS, MAX_NAME_UNITS } from '@/lib/backup-format'
 import { paler } from '@/lib/color'
 import { COVER_COLORS } from '@/lib/cover-colors'
 import { newId } from '@/lib/id'
 import { earliestTakenAt, movePhoto, sortPhotos } from '@/lib/sort'
 import { deletePlace, isQuotaError, savePlace, type PlaceWithPhotos } from '@/lib/store'
-import { coverDate } from '@/lib/thai-date'
+import { countLetters, coverDate } from '@/lib/thai-date'
 import { useDraftPhotos, type DraftPhoto } from '@/lib/use-draft-photos'
 import { LEAVE_MESSAGE, useLeaveGuard } from '@/lib/use-leave-guard'
 import { usePhotoUrls } from '@/lib/use-photo-urls'
@@ -61,12 +62,14 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
   const firstYear = Math.min(FIRST_YEAR, year)
 
   const isPreparing = draft.progress.total > 0
-  const canSave = name.trim() !== '' && photos.length > 0 && !isPreparing && !isSaving
+  const trimmedName = name.trim()
+  const isNameTooLong = trimmedName !== '' && countLetters(trimmedName) > MAX_NAME_LETTERS
+  const canSave = trimmedName !== '' && !isNameTooLong && photos.length > 0 && !isPreparing && !isSaving
 
   const backHref = place
     ? `/${place.year}/${place.id}`
     : queryMonth
-      ? `/${year}?m=${queryMonth}`
+      ? `/${queryYear ?? today.getFullYear()}?m=${queryMonth}`
       : queryYear
         ? `/${queryYear}`
         : '/'
@@ -167,7 +170,20 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
 
         <label className="flex max-w-[420px] flex-col gap-1.5 font-medium">
           ไปที่ไหนมา
-          <input type="text" required maxLength={14} value={name} onChange={(event) => edit(setName, event.target.value)} className={`${FIELD} font-normal`} />
+          <input
+            type="text"
+            required
+            maxLength={MAX_NAME_UNITS}
+            aria-invalid={isNameTooLong}
+            value={name}
+            onChange={(event) => edit(setName, event.target.value)}
+            className={`${FIELD} font-normal`}
+          />
+          {isNameTooLong && (
+            <span role="alert" className="text-[15px] font-normal text-[#b8351f]">
+              ชื่อยาวเกินไป ใช้ได้ไม่เกิน {MAX_NAME_LETTERS} ตัวอักษร (ไม่นับสระบนล่างและวรรณยุกต์)
+            </span>
+          )}
         </label>
 
         <MonthPicker month={month} onChange={(picked) => edit(setPickedDate, { year, month: picked })} />

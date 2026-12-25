@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import BookShell from '@/components/BookShell'
 import FlipPages from '@/components/FlipPages'
+import PhotoLightbox from '@/components/PhotoLightbox'
 import ReaderPage, { type ReaderPhoto } from '@/components/ReaderPage'
 import { layoutPages } from '@/lib/layout-pages'
 import { getPlace, type PlaceWithPhotos } from '@/lib/store'
@@ -28,12 +29,15 @@ export default function Reader({ year, placeId }: { year: number; placeId: strin
 
 function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[] }) {
   const pages = layoutPages(photos, place.coverPhotoId)
+  const orderedPhotos = pages.flatMap((page) => (page.kind === 'pair' ? page.photos.map((item) => item.photo) : page.photo ? [page.photo.photo] : []))
   const perView = usePagesPerView()
   const [pageIndex, setPageIndex] = useState(0)
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
+  const didSwipe = useRef(false)
 
-  const view = Math.floor(pageIndex / perView)
-  const viewCount = Math.ceil(pages.length / perView)
+  const viewCount = Math.max(1, Math.ceil(pages.length / perView))
+  const view = Math.min(Math.floor(pageIndex / perView), viewCount - 1)
   const isFirst = view === 0
   const isLast = view === viewCount - 1
 
@@ -43,14 +47,15 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
   }
 
   useEffect(() => {
+    if (lightboxIndex !== null) return
     function onKeyDown(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey) return // Alt+ลูกศร คือย้อนกลับของเบราว์เซอร์
-      if (event.key === 'ArrowLeft') turn(-1)
-      if (event.key === 'ArrowRight') turn(1)
+      if (event.key === 'ArrowLeft') setPageIndex((current) => Math.max(0, Math.min(Math.floor(current / perView), viewCount - 1) - 1) * perView)
+      if (event.key === 'ArrowRight') setPageIndex((current) => Math.min(viewCount - 1, Math.min(Math.floor(current / perView), viewCount - 1) + 1) * perView)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  })
+  }, [lightboxIndex, perView, viewCount])
 
   function onPointerUp(event: PointerEvent) {
     if (!swipeStart.current) return
@@ -58,7 +63,17 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
     const moveY = event.clientY - swipeStart.current.y
     swipeStart.current = null
     if (Math.abs(moveX) < SWIPE_MIN_PX || Math.abs(moveX) < Math.abs(moveY)) return
+    didSwipe.current = true
     turn(moveX < 0 ? 1 : -1)
+  }
+
+  function openPhoto(photoId: string) {
+    if (didSwipe.current) {
+      didSwipe.current = false
+      return
+    }
+    const found = orderedPhotos.findIndex((photo) => photo.id === photoId)
+    if (found >= 0) setLightboxIndex(found)
   }
 
   return (
@@ -73,7 +88,10 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
       <BookShell color={place.color}>
         <div
           className="h-[calc(100dvh-200px)] min-h-[480px] touch-pan-y select-none md:min-h-[560px]"
-          onPointerDown={(event) => (swipeStart.current = { x: event.clientX, y: event.clientY })}
+          onPointerDown={(event) => {
+            didSwipe.current = false
+            swipeStart.current = { x: event.clientX, y: event.clientY }
+          }}
           onPointerUp={onPointerUp}
           onPointerCancel={() => (swipeStart.current = null)}
         >
@@ -82,7 +100,7 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
             view={view}
             perView={perView}
             className="h-full"
-            renderPage={(index) => pages[index] && <ReaderPage page={pages[index]} place={place} />}
+            renderPage={(index) => pages[index] && <ReaderPage page={pages[index]} place={place} onOpenPhoto={openPhoto} />}
           />
         </div>
       </BookShell>
@@ -98,6 +116,15 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
           พลิกหน้า <span aria-hidden>›</span>
         </button>
       </nav>
+
+      {lightboxIndex !== null && (
+        <PhotoLightbox
+          photos={orderedPhotos}
+          index={lightboxIndex}
+          onChangeIndex={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
     </main>
   )
 }

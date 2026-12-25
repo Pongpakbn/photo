@@ -12,6 +12,8 @@ export default function Shelf() {
 
   const isEmpty = years.length === 0
   const shownYears = isEmpty ? [{ year: new Date().getFullYear(), places: [] }] : years
+  const placeCount = years.reduce((sum, item) => sum + item.places.length, 0)
+  const photoCount = years.reduce((sum, item) => sum + item.places.reduce((total, place) => total + place.photos.length, 0), 0)
 
   return (
     <main className="flex min-h-dvh flex-col gap-10 px-4 pt-10 pb-12 md:px-14">
@@ -29,7 +31,7 @@ export default function Shelf() {
       </div>
 
       {!isEmpty && <p className="text-center text-[15px] text-muted">ช่องสีบนปกคือเดือนที่มีเรื่องแล้ว</p>}
-      <BackupPanel hasData={!isEmpty} />
+      <BackupPanel years={years.map((item) => item.year)} placeCount={placeCount} photoCount={photoCount} />
     </main>
   )
 }

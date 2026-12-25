@@ -21,15 +21,18 @@ export default function FlipPages({ view, perView, renderPage, className = '' }:
   const page = (atView: number, side: number) => renderPage(atView * perView + side, isTurning)
 
   // แผ่นที่อยู่นิ่งข้างใต้: ฝั่งที่แผ่นพลิกจะไปทับยังเป็นหน้าเดิม ฝั่งที่เพิ่งเปิดออกเป็นหน้าใหม่
-  const still =
+  // ใช้ pageIndex เป็น key เพื่อให้หน้าที่ไม่เปลี่ยนไม่ถูก remount และรูปไม่กะพริบ
+  const stillIndices =
     perView === 2
-      ? [page(isForward ? shown : view, 0), page(isForward ? view : shown, 1)]
-      : [page(isForward ? view : shown, 0)]
+      ? [(isForward ? shown : view) * perView, (isForward ? view : shown) * perView + 1]
+      : [(isForward ? view : shown) * perView]
 
   return (
     <div className={`relative grid [perspective:2200px] ${perView === 2 ? 'grid-cols-2' : 'grid-cols-1'} ${className}`}>
-      {still.map((content, side) => (
-        <div key={`${side}-${isTurning}`} className="relative min-h-0 min-w-0">{content}</div>
+      {stillIndices.map((pageIndex, side) => (
+        <div key={`${side}-${pageIndex}`} className="relative min-h-0 min-w-0">
+          {renderPage(pageIndex, isTurning)}
+        </div>
       ))}
       {isTurning && (
         <Leaf

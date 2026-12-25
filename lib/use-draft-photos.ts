@@ -12,27 +12,39 @@ export function useDraftPhotos(initial: DraftPhoto[], placeId: string) {
   const [skipped, setSkipped] = useState<string[]>([])
   const queue = useRef(Promise.resolve())
   const createdUrls = useRef<string[]>([])
+  const isMounted = useRef(true)
+  const lastCreatedAt = useRef(0)
 
   useEffect(() => {
-    const urls = createdUrls.current
-    return () => urls.forEach((url) => URL.revokeObjectURL(url))
+    isMounted.current = true
+    return () => {
+      isMounted.current = false
+      createdUrls.current.forEach((url) => URL.revokeObjectURL(url))
+      createdUrls.current = []
+    }
   }, [])
 
   async function addOne(file: File) {
+    if (!isMounted.current) return
     try {
       const { full, thumb, takenAt, width, height } = await preparePhoto(file)
+      if (!isMounted.current) return
       const url = URL.createObjectURL(thumb)
       createdUrls.current.push(url)
+      const createdAt = Math.max(Date.now(), lastCreatedAt.current + 1)
+      lastCreatedAt.current = createdAt
       setPhotos((current) => {
         // เคยลากสลับแล้ว รูปใหม่ต่อท้าย
         const orders = current.flatMap((photo) => (photo.order === undefined ? [] : [photo.order]))
         const order = orders.length ? Math.max(...orders) + 1 : undefined
-        const photo = { id: newId(), placeId, takenAt, width, height, order, createdAt: Date.now(), url, blobs: { full, thumb } }
+        const photo = { id: newId(), placeId, takenAt, width, height, order, createdAt, url, blobs: { full, thumb } }
         return [...current, photo]
       })
     } catch {
+      if (!isMounted.current) return
       setSkipped((current) => [...current, file.name])
     }
+    if (!isMounted.current) return
     setProgress(({ done, total }) => (done + 1 === total ? { done: 0, total: 0 } : { done: done + 1, total }))
   }
 

@@ -14,9 +14,16 @@ describe('parseBook', () => {
     expect(parsed.years).toEqual([]) // ไฟล์รุ่นก่อนไม่มี years
   })
 
+  it('รองรับชื่อภาษาไทยที่มีสระบนล่างและวรรณยุกต์เกิน 14 code units แต่ไม่เกิน 14 ตัวฐาน', () => {
+    const parsed = parseBook(book({ places: [{ ...place, name: 'ประจวบคีรีขันธ์' }] }), files)
+    expect(parsed.places[0].name).toBe('ประจวบคีรีขันธ์')
+  })
+
   it.each([
     ['ไม่ใช่ JSON', 'abc'],
     ['คนละรุ่น', book({ version: 2 })],
+    ['ชื่อว่างหรือมีแต่ช่องว่าง', book({ places: [{ ...place, name: '   ' }] })],
+    ['ชื่อเกิน 14 ตัวฐาน', book({ places: [{ ...place, name: 'กขคงจฉชซฌญฎฏฐฑฒ' }] })],
     ['เดือนเกิน', book({ places: [{ ...place, month: 13 }] })],
     ['สีไม่ใช่ hex', book({ places: [{ ...place, color: 'url(x)' }] })],
     ['รูปไม่มีสถานที่', book({ photos: [{ ...photo, placeId: 'other' }] })],

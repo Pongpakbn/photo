@@ -1,16 +1,23 @@
 'use client'
 
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { BackupError } from '@/lib/backup-format'
 import { needsBackup, readBackupStatus, subscribeBackupStatus } from '@/lib/backup-reminder'
-import { exportZip, importZip, isQuotaError } from '@/lib/store'
+import { exportZip, getStorageEstimate, importZip, isQuotaError } from '@/lib/store'
 
 const BUTTON = 'turn-button border border-line'
 
 // วันที่ตามเวลาเครื่อง ไม่ใช้ toISOString เพราะช่วงเช้าจะได้วันก่อนหน้า
-function backupFileName(date: Date): string {
+function backupFileName(date: Date, year?: number): string {
   const pad = (value: number) => String(value).padStart(2, '0')
-  return `year-book-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.zip`
+  const stamp = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+  return year === undefined ? `year-book-${stamp}.zip` : `year-book-${year}-${stamp}.zip`
+}
+
+function formatMegabytes(bytes: number | undefined): string | undefined {
+  if (bytes === undefined || bytes <= 0) return undefined
+  const mb = bytes / (1024 * 1024)
+  return mb < 1 ? 'น้อยกว่า 1 MB' : `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`
 }
 
 function download(blob: Blob, name: string) {
@@ -23,11 +30,32 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-export default function BackupPanel({ hasData }: { hasData: boolean }) {
+type BackupPanelProps = {
+  years: number[]
+  placeCount: number
+  photoCount: number
+}
+
+export default function BackupPanel({ years, placeCount, photoCount }: BackupPanelProps) {
+  const hasData = placeCount > 0
   const shouldRemind = useSyncExternalStore(subscribeBackupStatus, () => needsBackup(readBackupStatus(), Date.now()), () => false)
+  const [selectedScope, setSelectedScope] = useState<'all' | number>('all')
   const [message, setMessage] = useState('')
   const [isBusy, setIsBusy] = useState(false)
+  const [usageBytes, setUsageBytes] = useState<number>()
   const fileInput = useRef<HTMLInputElement>(null)
+
+  const activeScope = selectedScope !== 'all' && years.includes(selectedScope) ? selectedScope : 'all'
+
+  useEffect(() => {
+    let isCancelled = false
+    getStorageEstimate().then(({ usageBytes: bytes }) => {
+      if (!isCancelled) setUsageBytes(bytes)
+    })
+    return () => {
+      isCancelled = true
+    }
+  }, [placeCount, photoCount])
 
   async function run(task: () => Promise<string>) {
     setIsBusy(true)
@@ -44,9 +72,14 @@ export default function BackupPanel({ hasData }: { hasData: boolean }) {
 
   function exportBook() {
     if (!hasData || isBusy) return
+    const year = activeScope === 'all' ? undefined : activeScope
     run(async () => {
-      const name = backupFileName(new Date())
-      download(await exportZip(), name)
+      const name = backupFileName(new Date(), year)
+      const blob = await exportZip({
+        year,
+        onProgress: (done, total) => setMessage(total > 0 ? `กำลังเตรียมรูปที่ ${done} จาก ${total}` : 'กำลังสร้างไฟล์'),
+      })
+      download(blob, name)
       return `สร้างไฟล์ ${name} แล้ว ตรวจในโฟลเดอร์ดาวน์โหลด`
     })
   }
@@ -58,10 +91,28 @@ export default function BackupPanel({ hasData }: { hasData: boolean }) {
     })
   }
 
+  const usageLabel = formatMegabytes(usageBytes)
+
   return (
     <section aria-label="สำรองข้อมูล" className="flex flex-col items-center gap-3">
       {shouldRemind && <p className="bg-[#fbeabf] px-4 py-2 font-medium">ผ่านมา 30 วันแล้วที่ยังไม่ได้สำรอง กด &quot;ส่งออก&quot; เก็บไฟล์ไว้นอกเบราว์เซอร์</p>}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        {years.length > 1 && (
+          <select
+            aria-label="ขอบเขตการส่งออก"
+            disabled={isBusy}
+            value={String(activeScope)}
+            onChange={(event) => setSelectedScope(event.target.value === 'all' ? 'all' : Number(event.target.value))}
+            className="min-h-11 rounded-full border border-line bg-white px-4 font-medium"
+          >
+            <option value="all">ส่งออกทุกปี</option>
+            {[...years].reverse().map((year) => (
+              <option key={year} value={year}>
+                เฉพาะปี {year}
+              </option>
+            ))}
+          </select>
+        )}
         <button type="button" className={BUTTON} onClick={exportBook} aria-disabled={!hasData || isBusy}>ส่งออก</button>
         <button type="button" className={BUTTON} onClick={() => !isBusy && fileInput.current?.click()} aria-disabled={isBusy}>นำเข้า</button>
         <input
@@ -76,6 +127,11 @@ export default function BackupPanel({ hasData }: { hasData: boolean }) {
           }}
         />
       </div>
+      {hasData && (
+        <p className="text-center text-[15px] text-muted">
+          เก็บไว้ {placeCount} สถานที่ · {photoCount} รูป{usageLabel ? ` · ใช้พื้นที่ประมาณ ${usageLabel}` : ''}
+        </p>
+      )}
       <p role="status" className="min-h-6 text-center text-[15px] text-muted">{message}</p>
     </section>
   )

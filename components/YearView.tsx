@@ -1,10 +1,10 @@
 'use client'
 
 import { useLiveQuery } from 'dexie-react-hooks'
-import { motion, MotionConfig } from 'motion/react'
+import { motion } from 'motion/react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import BookShell from '@/components/BookShell'
 import FlipPages from '@/components/FlipPages'
 import MonthRows, { CLOSE_FADE_SECONDS, PREVIEW_COUNT } from '@/components/MonthRows'
@@ -18,6 +18,7 @@ import { usePhotoUrls } from '@/lib/use-photo-urls'
 
 const MONTHS_PER_SPREAD = 4
 const SPREAD_LABELS = ['ม.ค. ถึง เม.ย.', 'พ.ค. ถึง ส.ค.', 'ก.ย. ถึง ธ.ค.']
+const SWIPE_MIN_PX = 50
 
 function parseMonth(value: string | null): number | null {
   const month = Number(value)
@@ -74,6 +75,28 @@ function YearBoard({ year, color, places }: { year: number; color: string; place
 
   const monthHeading = useRef<HTMLHeadingElement>(null)
   const openedMonth = useRef(urlMonth)
+  const swipeStart = useRef<{ x: number; y: number } | null>(null)
+
+  // พลิกหน้าคู่เดือนด้วยลูกศรซ้ายขวาเฉพาะตอนอยู่ที่หน้าเลือกเดือน
+  useEffect(() => {
+    if (isOpen) return
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.key === 'ArrowLeft') setSpread((current) => Math.max(0, current - 1))
+      if (event.key === 'ArrowRight') setSpread((current) => Math.min(SPREAD_LABELS.length - 1, current + 1))
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen])
+
+  function onSpreadPointerUp(event: PointerEvent) {
+    if (isOpen || !swipeStart.current) return
+    const moveX = event.clientX - swipeStart.current.x
+    const moveY = event.clientY - swipeStart.current.y
+    swipeStart.current = null
+    if (Math.abs(moveX) < SWIPE_MIN_PX || Math.abs(moveX) < Math.abs(moveY)) return
+    setSpread((current) => (moveX < 0 ? Math.min(SPREAD_LABELS.length - 1, current + 1) : Math.max(0, current - 1)))
+  }
 
   // เปิดเดือน: โฟกัสหัวเรื่องเดือน ปิด: โฟกัสกลับที่กองเดิม
   useEffect(() => {
@@ -112,75 +135,82 @@ function YearBoard({ year, color, places }: { year: number; color: string; place
   }
 
   return (
-    <MotionConfig reducedMotion="user">
-      <main className="relative isolate min-h-dvh overflow-x-clip">
-        <div
-          inert={isOpen}
-          className={`flex flex-col gap-4 px-3 py-4 md:px-14 md:py-6 ${isOpen ? 'pointer-events-none absolute inset-0 overflow-hidden' : 'min-h-dvh'}`}
+    <main className="relative isolate min-h-dvh overflow-x-clip">
+      <div
+        inert={isOpen}
+        className={`flex flex-col gap-4 px-3 py-4 md:px-14 md:py-6 ${isOpen ? 'pointer-events-none absolute inset-0 overflow-hidden' : 'min-h-dvh'}`}
+      >
+        <motion.header
+          className="flex flex-wrap items-center justify-between gap-x-4"
+          initial={false}
+          animate={{ opacity: isOpen ? 0 : 1 }}
+          transition={{ duration: 0.15 }}
         >
+          <Link href="/" className="text-link">
+            <span aria-hidden>‹</span> กลับไปชั้นสมุด
+          </Link>
+          <h1 className="order-first w-full text-center font-display text-[40px] leading-[1.3] md:order-none md:w-auto" style={{ color: asTextColor(color) }}>{year}</h1>
+          <Link href={`/add?year=${year}`} className="text-link">เพิ่มสถานที่</Link>
+        </motion.header>
+
+        <BookShell color={color} isHidden={isOpen} className="flex-1">
+          <div
+            className="flex flex-1 flex-col touch-pan-y"
+            onPointerDown={(event) => {
+              if (!isOpen) swipeStart.current = { x: event.clientX, y: event.clientY }
+            }}
+            onPointerUp={onSpreadPointerUp}
+            onPointerCancel={() => (swipeStart.current = null)}
+          >
+            <FlipPages key={perView} view={spread} perView={perView} renderPage={renderMonths} className="flex-1" />
+          </div>
+        </BookShell>
+
+        <motion.nav
+          aria-label="พลิกหน้าเดือน"
+          className="flex items-center justify-center gap-2 text-[17px] md:gap-6"
+          initial={false}
+          animate={{ opacity: isOpen ? 0 : 1 }}
+          transition={{ duration: 0.15 }}
+        >
+          <button type="button" onClick={() => setSpread(Math.max(0, spread - 1))} aria-disabled={spread === 0} className="turn-button">
+            <span aria-hidden>‹</span> ก่อนหน้า
+          </button>
+          <span aria-live="polite" className="text-center text-[15px] text-muted">
+            {SPREAD_LABELS[spread]} (หน้า {spread + 1} จาก {SPREAD_LABELS.length})
+          </span>
+          <button
+            type="button"
+            onClick={() => setSpread(Math.min(SPREAD_LABELS.length - 1, spread + 1))}
+            aria-disabled={spread === SPREAD_LABELS.length - 1}
+            className="turn-button"
+          >
+            พลิกหน้า <span aria-hidden>›</span>
+          </button>
+        </motion.nav>
+      </div>
+
+      {shownMonth !== null && (
+        <div className="relative z-10 flex min-h-dvh flex-col gap-4 px-3 py-6 md:px-14">
           <motion.header
             className="flex flex-wrap items-center justify-between gap-x-4"
-            initial={false}
-            animate={{ opacity: isOpen ? 0 : 1 }}
+            initial={hasFlight ? { opacity: 0 } : false}
+            animate={{ opacity: isClosing ? 0 : 1 }}
             transition={{ duration: 0.15 }}
           >
-            <Link href="/" className="text-link">
-              <span aria-hidden>‹</span> กลับไปชั้นสมุด
+            <Link href={`/${year}`} scroll={false} onClick={goBack} className="text-link">
+              <span aria-hidden>‹</span> กลับไปเล่ม {year}
             </Link>
-            <h1 className="order-first w-full text-center font-display text-[40px] leading-[1.3] md:order-none md:w-auto" style={{ color: asTextColor(color) }}>{year}</h1>
-            <Link href={`/add?year=${year}`} className="text-link">เพิ่มสถานที่</Link>
+            <h1 ref={monthHeading} tabIndex={-1} className="focus-visible:outline-none order-first w-full text-center font-display text-[40px] leading-[1.3] md:order-none md:w-auto">
+              {MONTH_NAMES[shownMonth - 1]}
+            </h1>
+            <Link href={`/add?year=${year}&month=${shownMonth}`} className="text-link">
+              เพิ่มสถานที่
+            </Link>
           </motion.header>
-
-          <BookShell color={color} isHidden={isOpen} className="flex-1">
-            <FlipPages key={perView} view={spread} perView={perView} renderPage={renderMonths} className="flex-1" />
-          </BookShell>
-
-          <motion.nav
-            aria-label="พลิกหน้าเดือน"
-            className="flex items-center justify-center gap-2 text-[17px] md:gap-6"
-            initial={false}
-            animate={{ opacity: isOpen ? 0 : 1 }}
-            transition={{ duration: 0.15 }}
-          >
-            <button type="button" onClick={() => setSpread(Math.max(0, spread - 1))} aria-disabled={spread === 0} className="turn-button">
-              <span aria-hidden>‹</span> ก่อนหน้า
-            </button>
-            <span className="text-center text-[15px] text-muted">
-              {SPREAD_LABELS[spread]} (หน้า {spread + 1} จาก {SPREAD_LABELS.length})
-            </span>
-            <button
-              type="button"
-              onClick={() => setSpread(Math.min(SPREAD_LABELS.length - 1, spread + 1))}
-              aria-disabled={spread === SPREAD_LABELS.length - 1}
-              className="turn-button"
-            >
-              พลิกหน้า <span aria-hidden>›</span>
-            </button>
-          </motion.nav>
+          <MonthRows places={placesOf(shownMonth)} hasFlight={hasFlight} isClosing={isClosing} />
         </div>
-
-        {shownMonth !== null && (
-          <div className="relative z-10 flex min-h-dvh flex-col gap-4 px-3 py-6 md:px-14">
-            <motion.header
-              className="flex flex-wrap items-center justify-between gap-x-4"
-              initial={hasFlight ? { opacity: 0 } : false}
-              animate={{ opacity: isClosing ? 0 : 1 }}
-              transition={{ duration: 0.15 }}
-            >
-              <Link href={`/${year}`} scroll={false} onClick={goBack} className="text-link">
-                <span aria-hidden>‹</span> กลับไปเล่ม {year}
-              </Link>
-              <h1 ref={monthHeading} tabIndex={-1} className="focus-visible:outline-none order-first w-full text-center font-display text-[40px] leading-[1.3] md:order-none md:w-auto">
-                {MONTH_NAMES[shownMonth - 1]}
-              </h1>
-              <Link href={`/add?year=${year}&month=${shownMonth}`} className="text-link">
-                เพิ่มสถานที่
-              </Link>
-            </motion.header>
-            <MonthRows places={placesOf(shownMonth)} hasFlight={hasFlight} isClosing={isClosing} />
-          </div>
-        )}
-      </main>
-    </MotionConfig>
+      )}
+    </main>
   )
 }

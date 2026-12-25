@@ -1,27 +1,42 @@
 // หน้าจออ่านเขียนข้อมูลผ่านไฟล์นี้เท่านั้น เปลี่ยนที่เก็บทีหลังจะแก้ที่นี่ที่เดียว
-import { unzip, zip, type Unzipped, type Zippable } from 'fflate'
-import { BACKUP_VERSION, BackupError, fullPath, parseBook, thumbPath } from './backup-format'
+import { unzip, type Unzipped } from 'fflate'
+import { BackupError, fullPath, parseBook, thumbPath } from './backup-format'
 import { recordChange, recordExport } from './backup-reminder'
-import { currentColor } from './cover-colors'
 import { db } from './db'
 import { sortPhotos, sortPlaces } from './sort'
 import type { Photo, Place } from './types'
 import { yearColor } from './year-color'
+import { createBookZip } from './zip-archive'
 
 export type PlaceWithPhotos = Place & { photos: Photo[] }
 export type YearSummary = { year: number; places: PlaceWithPhotos[] }
 export type PhotoToSave = Photo & { blobs?: { full: Blob; thumb: Blob } } // blobs มีเฉพาะรูปที่เพิ่งเพิ่ม
+export type ExportOptions = { year?: number; onProgress?: (done: number, total: number) => void }
+export type StorageEstimate = { usageBytes?: number; quotaBytes?: number }
+
+// ไม่ใช้ Map.groupBy เพื่อให้ทำงานได้บน Safari รุ่นเก่ากว่า 17.4 ด้วย
+function groupBy<T, K>(items: T[], keyOf: (item: T) => K): Map<K, T[]> {
+  const map = new Map<K, T[]>()
+  for (const item of items) {
+    const key = keyOf(item)
+    const list = map.get(key)
+    if (list) list.push(item)
+    else map.set(key, [item])
+  }
+  return map
+}
 
 // ดึงรูปของทุกสถานที่ในคิวรีเดียว ไม่วนถามทีละที่
 async function withPhotos(places: Place[]): Promise<PlaceWithPhotos[]> {
+  if (places.length === 0) return []
   const photos = await db.photos.where('placeId').anyOf(places.map((place) => place.id)).toArray()
-  const byPlace = Map.groupBy(photos, (photo) => photo.placeId)
-  return sortPlaces(places.map((place) => ({ ...place, color: currentColor(place.color), photos: sortPhotos(byPlace.get(place.id) ?? []) })))
+  const byPlace = groupBy(photos, (photo) => photo.placeId)
+  return sortPlaces(places.map((place) => ({ ...place, photos: sortPhotos(byPlace.get(place.id) ?? []) })))
 }
 
 export async function listYears(): Promise<YearSummary[]> {
   const places = await withPhotos(await db.places.toArray())
-  return [...Map.groupBy(places, (place) => place.year)]
+  return [...groupBy(places, (place) => place.year)]
     .map(([year, yearPlaces]) => ({ year, places: yearPlaces }))
     .sort((a, b) => a.year - b.year)
 }
@@ -36,6 +51,7 @@ export async function getPlace(id: string): Promise<PlaceWithPhotos | null> {
 }
 
 export async function getPhotoBlobs(photoIds: string[], size: 'full' | 'thumb'): Promise<Record<string, Blob>> {
+  if (photoIds.length === 0) return {}
   const rows = await db.blobs.bulkGet(photoIds)
   return Object.fromEntries(rows.filter((row) => row !== undefined).map((row) => [row.photoId, row[size]]))
 }
@@ -47,6 +63,15 @@ export async function getYearColor(year: number): Promise<string> {
 export async function setYearColor(year: number, color: string): Promise<void> {
   await db.years.put({ year, color, updatedAt: Date.now() })
   recordChange()
+}
+
+export async function getStorageEstimate(): Promise<StorageEstimate> {
+  try {
+    const estimate = await navigator.storage?.estimate?.()
+    return { usageBytes: estimate?.usage, quotaBytes: estimate?.quota }
+  } catch {
+    return {}
+  }
 }
 
 // ต้องเรียกภายใน transaction ที่ครอบ places, photos, blobs
@@ -85,23 +110,21 @@ export async function deletePlace(id: string): Promise<void> {
   recordChange()
 }
 
-export async function exportZip(): Promise<Blob> {
-  const [places, photos, blobs, years] = await db.transaction('r', [db.places, db.photos, db.blobs, db.years], () =>
-    Promise.all([db.places.toArray(), db.photos.toArray(), db.blobs.toArray(), db.years.toArray()]),
-  )
-  const files: Zippable = {
-    'book.json': new TextEncoder().encode(JSON.stringify({ version: BACKUP_VERSION, places, photos, years })),
-  }
-  for (const { photoId, full, thumb } of blobs) {
-    files[fullPath(photoId)] = new Uint8Array(await full.arrayBuffer())
-    files[thumbPath(photoId)] = new Uint8Array(await thumb.arrayBuffer())
-  }
-  // level 0: JPEG บีบต่อไม่ได้แล้ว
-  const bytes = await new Promise<Uint8Array>((resolve, reject) =>
-    zip(files, { level: 0 }, (error, data) => (error ? reject(error) : resolve(data))),
-  )
-  recordExport()
-  return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/zip' })
+export async function exportZip({ year, onProgress }: ExportOptions = {}): Promise<Blob> {
+  const book = await db.transaction('r', [db.places, db.photos, db.years], async () => {
+    if (year === undefined) {
+      const [places, photos, years] = await Promise.all([db.places.toArray(), db.photos.toArray(), db.years.toArray()])
+      return { places, photos, years }
+    }
+    const places = await db.places.where('year').equals(year).toArray()
+    const photos = places.length ? await db.photos.where('placeId').anyOf(places.map((place) => place.id)).toArray() : []
+    const cover = await db.years.get(year)
+    return { places, photos, years: cover ? [cover] : [] }
+  })
+
+  const blob = await createBookZip(book, (photoId) => db.blobs.get(photoId), onProgress)
+  if (year === undefined) recordExport()
+  return blob
 }
 
 export type ImportResult = { added: number; updated: number; skipped: number }
@@ -116,16 +139,16 @@ export async function importZip(file: File): Promise<ImportResult> {
   const { places, photos, years } = parseBook(new TextDecoder().decode(files['book.json']), new Set(Object.keys(files)))
 
   const toJpeg = (path: string) => new Blob([files[path] as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' })
-  const photosByPlace = Map.groupBy(photos, (photo) => photo.placeId)
+  const photosByPlace = groupBy(photos, (photo) => photo.placeId)
 
-  return db.transaction('rw', [db.places, db.photos, db.blobs, db.years], async () => {
-    const result = { added: 0, updated: 0, skipped: 0 }
+  const result = await db.transaction('rw', [db.places, db.photos, db.blobs, db.years], async () => {
+    const counts = { added: 0, updated: 0, skipped: 0 }
     const existing = await db.places.bulkGet(places.map((place) => place.id))
     for (const [index, place] of places.entries()) {
       const current = existing[index]
       // id ซ้ำ ใช้ตัวที่ updatedAt ใหม่กว่า
       if (current && current.updatedAt >= place.updatedAt) {
-        result.skipped += 1
+        counts.skipped += 1
         continue
       }
       const withBlobs = (photosByPlace.get(place.id) ?? []).map((photo) => ({
@@ -133,12 +156,16 @@ export async function importZip(file: File): Promise<ImportResult> {
         blobs: { full: toJpeg(fullPath(photo.id)), thumb: toJpeg(thumbPath(photo.id)) },
       }))
       await writePlace(place, withBlobs)
-      result[current ? 'updated' : 'added'] += 1
+      counts[current ? 'updated' : 'added'] += 1
     }
     const savedYears = await db.years.bulkGet(years.map((cover) => cover.year))
     await db.years.bulkPut(years.filter((cover, index) => (savedYears[index]?.updatedAt ?? 0) < cover.updatedAt))
-    return result
+    return counts
   })
+
+  // ย้ายมาเครื่องใหม่แล้วนำเข้าอย่างเดียว ก็ควรขอ persistent storage ด้วย
+  await navigator.storage?.persist?.()
+  return result
 }
 
 // Dexie อาจห่อ error จริงไว้ใน inner
