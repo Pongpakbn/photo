@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import Link from 'next/link'
 import { useContext } from 'react'
-import { flightProps, PlaceCover, STACK_LIMIT, ThumbUrlsContext } from '@/components/PlaceCover'
+import { flightProps, PlaceCover, STACK_LIMIT, ThumbUrlsContext } from '@/components/themes/classic/PlaceCover'
 import { asTextColor } from '@/lib/color'
 import type { PlaceWithPhotos } from '@/lib/store'
 import { coverDate, MONTH_NAMES } from '@/lib/thai-date'

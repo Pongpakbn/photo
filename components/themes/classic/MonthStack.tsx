@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { flightProps, PlaceCover, STACK_LIMIT } from '@/components/PlaceCover'
+import { flightProps, PlaceCover, STACK_LIMIT } from '@/components/themes/classic/PlaceCover'
 import type { PlaceWithPhotos } from '@/lib/store'
 import { MONTH_NAMES } from '@/lib/thai-date'
 

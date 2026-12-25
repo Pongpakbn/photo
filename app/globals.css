@@ -18,6 +18,31 @@
   --font-display: "Chonburi", serif;
 }
 
+/* สีและเงาที่ส่วนกลางใช้ ธีมเปลี่ยนค่าทั้งชุดนี้กับชุดด้านบนผ่าน [data-theme="..."] ค่าที่เห็นคือของ "เล่มเดิม"
+   static: บางตัวถูกเรียกจาก style ในคอมโพเนนต์เท่านั้น ต้องออกมาใน CSS เสมอ */
+@theme static {
+  --color-surface: #ffffff; /* ช่องกรอก การ์ด กรอบรูปย่อ */
+  --color-danger: #b8351f;
+  --color-notice: #fbeabf; /* แถบเตือนสำรองข้อมูล */
+  --color-primary: var(--color-ink); /* ปุ่มหลัก */
+  --color-on-primary: var(--color-paper);
+  --color-on-ink: #ffffff;
+  --color-viewer: #000000; /* พื้นหน้าดูรูป */
+  --color-on-viewer: #ffffff;
+  --color-print: #ffffff; /* ขอบขาวของรูปอัด */
+  --color-on-print: #1e1b17; /* ตัวหนังสือบนขอบขาว ไม่ตาม ink เพราะธีมมืดรูปอัดยังเป็นสีขาว */
+  --color-on-print-muted: #655d52;
+  --color-stage: #faf6ee; /* พื้นข้างปกตัวอย่างในฟอร์ม ผสมกับสีปก */
+  --color-stage-edge: #ebe4d7;
+  --color-stage-shadow: rgb(30 22 12 / 0.32);
+  --color-page-shade: rgb(30 24 16 / 0.18);
+  --shadow-button: 0 1px 2px rgb(30 27 23 / 0.06);
+  --shadow-print:
+    0 0 0 1px rgb(30 27 23 / 0.07),
+    0 12px 24px -10px rgb(30 24 16 / 0.34),
+    0 3px 7px -2px rgb(30 24 16 / 0.16);
+}
+
 body {
   background: var(--color-desk);
   color: var(--color-ink);
@@ -187,11 +212,8 @@ body {
 
   /* รูปอัดกรอบขาวมุกลอยบนกระดาษงาช้าง */
   .photo-print {
-    background-color: #ffffff;
-    box-shadow:
-      0 0 0 1px rgb(30 27 23 / 0.07),
-      0 12px 24px -10px rgb(30 24 16 / 0.34),
-      0 3px 7px -2px rgb(30 24 16 / 0.16);
+    background-color: var(--color-print);
+    box-shadow: var(--shadow-print);
   }
 
   /* ริบบิ้นคั่นหนังสือผ้าซาตินโผล่ใต้ร่องสัน */
@@ -207,7 +229,7 @@ body {
   }
 
   .turn-button {
-    @apply inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-line/90 bg-paper/85 px-3.5 font-medium text-ink shadow-[0_1px_2px_rgba(30,27,23,0.06)] backdrop-blur-xs transition-colors hover:border-ink/30 hover:bg-paper aria-disabled:opacity-35 aria-disabled:shadow-none aria-disabled:hover:border-line/90 aria-disabled:hover:bg-paper/85 md:px-4;
+    @apply inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-line/90 bg-paper/85 px-3.5 font-medium text-ink shadow-button backdrop-blur-xs transition-colors hover:border-ink/30 hover:bg-paper aria-disabled:opacity-35 aria-disabled:shadow-none aria-disabled:hover:border-line/90 aria-disabled:hover:bg-paper/85 md:px-4;
   }
   .text-link {
     @apply inline-flex min-h-11 items-center gap-1.5 text-[16px] text-ink/85 underline-offset-4 transition-colors hover:text-ink hover:underline md:text-[17px];

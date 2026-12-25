@@ -57,18 +57,18 @@ export default function PhotoGrid({ photos, selectedId, coverId, onSelect, onMov
               aria-label={`รูปที่ ${index + 1}${photo.id === coverId ? ' (ปก)' : ''}`}
               aria-pressed={photo.id === selectedId}
               onClick={() => onSelect(photo.id)}
-              className={`block h-[84px] w-[108px] bg-white p-1 outline aria-pressed:outline-3 aria-pressed:outline-ink ${isDragging ? 'outline-3 outline-ink' : 'outline-line'}`}
+              className={`block h-[84px] w-[108px] bg-surface p-1 outline aria-pressed:outline-3 aria-pressed:outline-ink ${isDragging ? 'outline-3 outline-ink' : 'outline-line'}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- สเปกให้ใช้ <img> เพราะรูปจริงเป็น blob: URL */}
               <img src={photo.url} alt="" draggable={false} className="h-full w-full object-cover" />
             </button>
-            {photo.id === coverId && <span className="pointer-events-none absolute top-1 left-1 bg-ink px-1.5 text-[15px] text-white">ปก</span>}
+            {photo.id === coverId && <span className="pointer-events-none absolute top-1 left-1 bg-ink px-1.5 text-[15px] text-on-ink">ปก</span>}
             {/* ลากที่ปุ่มจับเท่านั้น ส่วนที่เหลือของรูปยังเลื่อนหน้าจอได้ตามปกติ */}
             <span
               aria-hidden
               title="ลากเพื่อสลับลำดับ"
               onPointerDown={(event) => startDrag(event, photo.id)}
-              className={`absolute right-0 bottom-0 flex h-11 w-11 touch-none items-center justify-center bg-white/90 text-[20px] select-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+              className={`absolute right-0 bottom-0 flex h-11 w-11 touch-none items-center justify-center bg-surface/90 text-[20px] select-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
             >
               ⠿
             </span>

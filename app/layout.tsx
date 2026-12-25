@@ -5,6 +5,8 @@ import "@fontsource/ibm-plex-sans-thai/500.css";
 import "@fontsource/ibm-plex-sans-thai/600.css";
 import MotionProvider from "@/components/MotionProvider";
 import ServiceWorker from "@/components/ServiceWorker";
+import ThemeProvider from "@/components/ThemeProvider";
+import { themeScript } from "@/lib/theme-choice";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,9 +25,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="th" className="antialiased">
+    // สคริปต์ใน head ใส่ data-theme ก่อน React ทำงาน
+    <html lang="th" className="antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript() }} />
+      </head>
       <body className="font-sans">
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <ThemeProvider>{children}</ThemeProvider>
+        </MotionProvider>
         <ServiceWorker />
       </body>
     </html>

@@ -107,7 +107,7 @@ export default function BackupPanel({ years, placeCount, photoCount }: BackupPan
 
   return (
     <section aria-label="สำรองข้อมูล" className="flex flex-col items-center gap-3">
-      {shouldRemind && <p className="bg-[#fbeabf] px-4 py-2 font-medium">ผ่านมา 30 วันแล้วที่ยังไม่ได้สำรอง กด &quot;ส่งออก&quot; เก็บไฟล์ไว้นอกเบราว์เซอร์</p>}
+      {shouldRemind && <p className="bg-notice px-4 py-2 font-medium">ผ่านมา 30 วันแล้วที่ยังไม่ได้สำรอง กด &quot;ส่งออก&quot; เก็บไฟล์ไว้นอกเบราว์เซอร์</p>}
       <div className="flex flex-wrap items-center justify-center gap-3">
         {years.length > 1 && (
           <select
@@ -115,7 +115,7 @@ export default function BackupPanel({ years, placeCount, photoCount }: BackupPan
             disabled={isBusy}
             value={String(activeScope)}
             onChange={(event) => setSelectedScope(event.target.value === 'all' ? 'all' : Number(event.target.value))}
-            className="min-h-11 rounded-full border border-line bg-white px-4 font-medium"
+            className="min-h-11 rounded-full border border-line bg-surface px-4 font-medium"
           >
             <option value="all">ส่งออกทุกปี</option>
             {[...years].reverse().map((year) => (

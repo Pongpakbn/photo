@@ -1,9 +1,8 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import Link from 'next/link'
 import { useState } from 'react'
 import ColorPicker from '@/components/ColorPicker'
 import { inkOn, paler } from '@/lib/color'
-import { getYearColor, setYearColor, type YearSummary } from '@/lib/store'
+import type { YearSummary } from '@/lib/store'
 import { MONTH_ABBRS } from '@/lib/thai-date'
 
 function monthCell(places: YearSummary['places'], month: number, abbr: string) {
@@ -29,8 +28,13 @@ function monthCell(places: YearSummary['places'], month: number, abbr: string) {
   )
 }
 
-export default function YearBook({ year, places, isLatest }: YearSummary & { isLatest: boolean }) {
-  const color = useLiveQuery(() => getYearColor(year), [year])
+type YearBookProps = YearSummary & {
+  color?: string // ยังไม่มีคือกำลังโหลด
+  onPickColor: (color: string) => void
+  isLatest: boolean
+}
+
+export default function YearBook({ year, places, color, onPickColor, isLatest }: YearBookProps) {
   const [isPicking, setIsPicking] = useState(false)
   if (!color) return null
 
@@ -99,7 +103,7 @@ export default function YearBook({ year, places, isLatest }: YearSummary & { isL
         <span aria-hidden className="h-4 w-4 rounded-full ring-1 ring-black/15" style={{ backgroundColor: color }} />
         สีปก {year}
       </button>
-      {isPicking && <ColorPicker value={color} onChange={(picked) => setYearColor(year, picked)} />}
+      {isPicking && <ColorPicker value={color} onChange={onPickColor} />}
     </div>
   )
 }

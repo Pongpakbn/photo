@@ -18,7 +18,7 @@ import { LEAVE_MESSAGE, useLeaveGuard } from '@/lib/use-leave-guard'
 import { usePhotoUrls } from '@/lib/use-photo-urls'
 
 const FIRST_YEAR = 1990
-const FIELD = 'h-[50px] w-full rounded-md border border-field bg-white px-3'
+const FIELD = 'h-[50px] w-full rounded-md border border-field bg-surface px-3'
 
 type PlaceFormProps = {
   place?: PlaceWithPhotos // มีเมื่อแก้ไข
@@ -161,10 +161,10 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
       <div
         className="flex items-center justify-center p-10 lg:sticky lg:top-0 lg:h-dvh lg:w-[42%]"
         style={{
-          background: `radial-gradient(circle at 50% 42%, color-mix(in srgb, ${color} 15%, #faf6ee) 0%, color-mix(in srgb, ${color} 7%, #ebe4d7) 100%)`,
+          background: `radial-gradient(circle at 50% 42%, color-mix(in srgb, ${color} 15%, var(--color-stage)) 0%, color-mix(in srgb, ${color} 7%, var(--color-stage-edge)) 100%)`,
         }}
       >
-        <div className="w-full max-w-[220px] drop-shadow-[0_24px_30px_rgba(30,22,12,0.32)] lg:max-w-[330px]">
+        <div className="w-full max-w-[220px] drop-shadow-[0_24px_30px_var(--color-stage-shadow)] lg:max-w-[330px]">
           <Cover name={name || 'ชื่อที่'} date={coverDate(photos.map((photo) => photo.takenAt), year, month)} color={color} photoUrl={cover?.url} />
         </div>
       </div>
@@ -184,7 +184,7 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
             className={`${FIELD} font-normal`}
           />
           {isNameTooLong && (
-            <span role="alert" className="text-[15px] font-normal text-[#b8351f]">
+            <span role="alert" className="text-[15px] font-normal text-danger">
               ชื่อยาวเกินไป ใช้ได้ไม่เกิน {MAX_NAME_LETTERS} ตัวอักษร (ไม่นับสระบนล่างและวรรณยุกต์)
             </span>
           )}
@@ -225,7 +225,7 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
           </div>
           <div aria-live="polite">
             {isPreparing && <p>กำลังเตรียมรูปที่ {draft.progress.done + 1} จาก {draft.progress.total}</p>}
-            {draft.skipped.length > 0 && <p className="text-[#b8351f]">เปิดไฟล์เหล่านี้ไม่ได้ จึงข้ามไป: {draft.skipped.join(', ')}</p>}
+            {draft.skipped.length > 0 && <p className="text-danger">เปิดไฟล์เหล่านี้ไม่ได้ จึงข้ามไป: {draft.skipped.join(', ')}</p>}
           </div>
           <p className="text-[15px] text-muted">เก็บรูปต้นฉบับไว้ในเครื่องด้วย สมุดเก็บเฉพาะรูปที่ย่อแล้ว</p>
           {selected && (
@@ -250,19 +250,19 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
             value={story}
             placeholder="วันนั้นเกิดอะไรขึ้นบ้าง"
             onChange={(event) => edit(setStory, event.target.value)}
-            className="resize-y rounded-md border border-field bg-white px-3 py-3 font-normal leading-[1.6]"
+            className="resize-y rounded-md border border-field bg-surface px-3 py-3 font-normal leading-[1.6]"
           />
         </label>
 
-        {errorMessage && <p role="alert" className="font-medium text-[#b8351f]">{errorMessage}</p>}
+        {errorMessage && <p role="alert" className="font-medium text-danger">{errorMessage}</p>}
 
         <div className="flex flex-wrap items-center gap-6">
-          <button type="submit" disabled={!canSave} className="min-h-[50px] rounded-full bg-ink px-8 font-semibold text-paper focus-visible:outline-ink disabled:opacity-40">
+          <button type="submit" disabled={!canSave} className="min-h-[50px] rounded-full bg-primary px-8 font-semibold text-on-primary focus-visible:outline-ink disabled:opacity-40">
             วางลงในเล่ม
           </button>
           <Link href={backHref} onClick={cancel} className="inline-flex min-h-[50px] items-center underline">ยกเลิก</Link>
           {place && (
-            <button type="button" onClick={remove} className="ml-auto min-h-[50px] text-[#b8351f] underline">
+            <button type="button" onClick={remove} className="ml-auto min-h-[50px] text-danger underline">
               ลบสถานที่นี้
             </button>
           )}

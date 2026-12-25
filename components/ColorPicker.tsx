@@ -1,6 +1,6 @@
 import { COVER_COLORS } from '@/lib/cover-colors'
 
-const SWATCH = 'h-11 w-11 rounded-full border-4 border-white'
+const SWATCH = 'h-11 w-11 rounded-full border-4 border-surface'
 const SELECTED = 'outline-3 outline-ink'
 const UNSELECTED = 'outline outline-line'
 const WHEEL = 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)'

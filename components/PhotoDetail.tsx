@@ -36,7 +36,7 @@ export default function PhotoDetail({ photo, isCover, previousId, nextId, onChan
           maxLength={60}
           value={photo.caption ?? ''}
           onChange={(event) => onChange({ caption: event.target.value || undefined })}
-          className="h-12 rounded-md border border-field bg-white/80 px-3"
+          className="h-12 rounded-md border border-field bg-surface/80 px-3"
         />
       </label>
       <label className="flex flex-col gap-1">
@@ -45,14 +45,14 @@ export default function PhotoDetail({ photo, isCover, previousId, nextId, onChan
           type="date"
           value={photo.takenAt?.slice(0, 10) ?? ''}
           onChange={(event) => onChange({ takenAt: withDate(photo.takenAt, event.target.value) })}
-          className="h-12 rounded-md border border-field bg-white/80 px-3"
+          className="h-12 rounded-md border border-field bg-surface/80 px-3"
         />
       </label>
       <div className="flex flex-wrap gap-3">
         <button type="button" className={BUTTON} onClick={onUseAsCover} aria-disabled={isCover}>ใช้เป็นปก</button>
         <button type="button" className={BUTTON} onClick={() => previousId && onMove(previousId)} aria-disabled={!previousId}>เลื่อนไปก่อน</button>
         <button type="button" className={BUTTON} onClick={() => nextId && onMove(nextId)} aria-disabled={!nextId}>เลื่อนไปหลัง</button>
-        <button type="button" className={`${BUTTON} text-[#b8351f]`} onClick={onRemove}>ลบรูป</button>
+        <button type="button" className={`${BUTTON} text-danger`} onClick={onRemove}>ลบรูป</button>
       </div>
     </fieldset>
   )

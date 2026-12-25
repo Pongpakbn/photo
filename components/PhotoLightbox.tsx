@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useRef, type PointerEvent } from 'react'
-import type { ReaderPhoto } from '@/components/ReaderPage'
 import { shortDate } from '@/lib/thai-date'
+import type { ViewPhoto } from '@/lib/themes'
 
 const SWIPE_MIN_PX = 50
 
 type PhotoLightboxProps = {
-  photos: ReaderPhoto[]
+  photos: ViewPhoto[]
   index: number
   onChangeIndex: (next: number) => void
   onClose: () => void
@@ -67,20 +67,20 @@ export default function PhotoLightbox({ photos, index, onChangeIndex, onClose }:
       role="dialog"
       aria-modal="true"
       aria-label={`ดูรูปขนาดเต็ม รูปที่ ${index + 1} จาก ${photos.length}`}
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-black/92 p-4 text-white"
+      className="fixed inset-0 z-50 flex flex-col justify-between bg-viewer/92 p-4 text-on-viewer"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
     >
       <div className="flex items-center justify-between gap-4">
-        <span aria-live="polite" className="text-[15px] text-white/80">
+        <span aria-live="polite" className="text-[15px] text-on-viewer/80">
           รูปที่ {index + 1} จาก {photos.length}
         </span>
         <button
           ref={closeButton}
           type="button"
           onClick={onClose}
-          className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-4 font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-white"
+          className="inline-flex min-h-11 items-center rounded-full border border-on-viewer/30 px-4 font-medium text-on-viewer transition-colors hover:bg-on-viewer/15 focus-visible:outline-on-viewer"
         >
           ปิด
         </button>
@@ -106,7 +106,7 @@ export default function PhotoLightbox({ photos, index, onChangeIndex, onClose }:
 
       <div className="flex flex-col items-center gap-3">
         {(photo.takenAt || photo.caption) && (
-          <p className="max-w-[640px] text-center text-[16px] leading-[1.6] text-white/90">
+          <p className="max-w-[640px] text-center text-[16px] leading-[1.6] text-on-viewer/90">
             {photo.takenAt && <span className="mr-3 font-semibold">{shortDate(photo.takenAt)}</span>}
             {photo.caption}
           </p>
@@ -117,7 +117,7 @@ export default function PhotoLightbox({ photos, index, onChangeIndex, onClose }:
               type="button"
               onClick={() => !isFirst && onChangeIndex(index - 1)}
               aria-disabled={isFirst}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 px-4 font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-white aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-on-viewer/30 px-4 font-medium text-on-viewer transition-colors hover:bg-on-viewer/15 focus-visible:outline-on-viewer aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"
             >
               <span aria-hidden>‹</span> ก่อนหน้า
             </button>
@@ -125,7 +125,7 @@ export default function PhotoLightbox({ photos, index, onChangeIndex, onClose }:
               type="button"
               onClick={() => !isLast && onChangeIndex(index + 1)}
               aria-disabled={isLast}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 px-4 font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-white aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-on-viewer/30 px-4 font-medium text-on-viewer transition-colors hover:bg-on-viewer/15 focus-visible:outline-on-viewer aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"
             >
               ถัดไป <span aria-hidden>›</span>
             </button>
