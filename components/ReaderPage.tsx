@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { asTextColor } from '@/lib/color'
-import type { Page, PagePhoto } from '@/lib/layout-pages'
+import { MAX_PHOTOS_PER_PAGE, type Page, type PagePhoto } from '@/lib/layout-pages'
 import type { PlaceWithPhotos } from '@/lib/store'
 import { countLetters, coverDate, MONTH_NAMES } from '@/lib/thai-date'
 
@@ -11,52 +11,81 @@ function pageNum(value: number): string {
   return String(value).padStart(2, '0')
 }
 
-// ภาพพิมพ์แบบ Fine-Art Photobook: ตั้งตรง ไร้กรอบขาวหนาและเงาเข้ม ให้ตัวรูปถ่ายเป็นพระเอกเต็มตา
-function Print({
+// รอยเชื่อมแถบสันแฟ้มพลาสติกใส (มีรูเจาะบางๆ 3 รูข้างสันเหมือนแผ่นซองใสจริง)
+function BindingStrip({ isLeftPage }: { isLeftPage: boolean }) {
+  return (
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute inset-y-4 hidden w-4 flex-col items-center justify-evenly md:flex ${
+        isLeftPage ? 'sleeve-seam-left right-1.5' : 'sleeve-seam-right left-1.5'
+      }`}
+    >
+      {[0, 1, 2].map((hole) => (
+        <span
+          key={hole}
+          className="h-2.5 w-2.5 rounded-full border border-ink/12 bg-desk/75 shadow-[inset_0_1px_1px_rgba(30,24,16,0.18)]"
+        />
+      ))}
+    </div>
+  )
+}
+
+// ช่องซองใสสอดรูป (Slip-in Clear Pocket): รอยซีลรอบช่อง, ขอบสอดด้านบน, ฟิล์มใสเหลือบแสงบางเฉียบ
+function SleevePocket({
   item,
   isDense = false,
-  className = '',
   onOpenPhoto,
 }: {
   item: PagePhoto<Photo>
   isDense?: boolean
-  className?: string
   onOpenPhoto?: (photoId: string) => void
 }) {
   const hasNote = Boolean(item.dayLabel || item.photo.caption)
-  const image = (
-    // eslint-disable-next-line @next/next/no-img-element -- สเปกให้ใช้ <img> เพราะรูปจริงเป็น blob: URL
-    <img
-      src={item.photo.url}
-      alt={item.photo.caption ?? ''}
-      width={item.photo.width}
-      height={item.photo.height}
-      draggable={false}
-      className="fine-plate block max-h-full max-w-full h-auto w-auto object-contain"
-    />
+  const pocketContent = (
+    <div className="sleeve-pocket relative flex h-full w-full items-center justify-center overflow-hidden rounded-[3px] p-1.5 md:p-2">
+      {/* เส้นช่องสอดรูปด้านบนของซองใส */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-2 top-[3px] z-20 h-px bg-gradient-to-r from-transparent via-ink/18 to-transparent"
+      />
+      {/* รูปถ่ายที่สอดอยู่ในซองใส (ไม่ตัดรูป คงสัดส่วนจริง) */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- สเปกให้ใช้ <img> เพราะรูปจริงเป็น blob: URL */}
+      <img
+        src={item.photo.url}
+        alt={item.photo.caption ?? ''}
+        width={item.photo.width}
+        height={item.photo.height}
+        draggable={false}
+        className="sleeve-photo relative z-10 block max-h-full max-w-full h-auto w-auto object-contain shadow-[0_1px_4px_rgba(30,24,16,0.16)]"
+      />
+      {/* ฟิล์มพลาสติกใสทับหน้ารูปพร้อมแสงสะท้อนเฉียงบางเฉียบ */}
+      <span aria-hidden className="sleeve-glare pointer-events-none absolute inset-0 z-20" />
+    </div>
   )
 
   return (
-    <figure className={`flex h-full min-h-0 min-w-0 w-full flex-col items-center justify-center ${className}`}>
+    <figure className="flex h-full min-h-0 min-w-0 w-full flex-col">
       {onOpenPhoto ? (
         <button
           type="button"
           onClick={() => onOpenPhoto(item.photo.id)}
           aria-label={item.photo.caption ? `ดูรูปขนาดเต็ม: ${item.photo.caption}` : 'ดูรูปขนาดเต็ม'}
-          className="fine-plate-hover flex min-h-0 max-h-full max-w-full flex-initial cursor-zoom-in items-center justify-center focus-visible:outline-ink"
+          className="sleeve-card flex min-h-0 w-full flex-1 cursor-zoom-in focus-visible:outline-ink"
         >
-          {image}
+          {pocketContent}
         </button>
       ) : (
-        <div className="flex min-h-0 max-h-full max-w-full flex-initial items-center justify-center">{image}</div>
+        <div className="flex min-h-0 w-full flex-1">{pocketContent}</div>
       )}
       {hasNote && (
+        // ช่องกระดาษโน้ตใต้ซองใสแบบสมุด MUJI
         <figcaption
-          className={`shrink-0 max-w-full text-center text-muted/80 ${
-            isDense ? 'pt-1.5 text-[12px] leading-[1.4] md:text-[13px]' : 'pt-2.5 text-[13px] leading-[1.5] md:text-[14px]'
+          className={`shrink-0 truncate text-center text-muted/80 ${
+            isDense ? 'pt-1.5 text-[12px] leading-[1.35] md:text-[13px]' : 'pt-2 text-[13px] leading-[1.45] md:text-[14px]'
           }`}
+          title={item.photo.caption}
         >
-          {item.dayLabel && <span className="mr-2 font-medium text-ink/70">{item.dayLabel}</span>}
+          {item.dayLabel && <span className="mr-1.5 font-medium text-ink/70">{item.dayLabel}</span>}
           {item.photo.caption}
         </figcaption>
       )}
@@ -64,94 +93,117 @@ function Print({
   )
 }
 
-function PrintPage({
+// ช่องซองใสที่ยังว่างบนแผ่น 4 ช่อง
+function EmptyPocket({ slotNumber }: { slotNumber: number }) {
+  return (
+    <div aria-hidden className="flex h-full min-h-0 w-full flex-col">
+      <div className="sleeve-pocket-empty relative flex flex-1 items-center justify-center overflow-hidden rounded-[3px]">
+        <span className="pointer-events-none absolute inset-x-2 top-[3px] h-px bg-gradient-to-r from-transparent via-ink/12 to-transparent" />
+        <span className="sleeve-glare pointer-events-none absolute inset-0 opacity-45" />
+        <span className="text-[11px] tracking-[0.2em] text-muted/30 tabular-nums">{pageNum(slotNumber)}</span>
+      </div>
+    </div>
+  )
+}
+
+// แผ่นซองใส 4 ช่อง (2×2) สำหรับหน้าเนื้อหา และซองใหญ่ 1 ช่องสำหรับหน้าปก
+function SleeveSheet({
   items,
   place,
   pageNumber,
   isLeftPage,
-  showFolio = true,
+  isHeroCover = false,
   onOpenPhoto,
 }: {
   items: PagePhoto<Photo>[]
   place: PlaceWithPhotos
   pageNumber: number
   isLeftPage: boolean
-  showFolio?: boolean
+  isHeroCover?: boolean
   onOpenPhoto?: (photoId: string) => void
 }) {
-  const count = items.length
-  const isDense = count >= 3
-  const bothPortrait = count === 2 && items.every((item) => item.photo.height > item.photo.width)
+  const spinePad = isLeftPage ? 'md:pr-8 md:pl-5' : 'md:pl-8 md:pr-5'
 
-  // จัดระยะขอบแบบแกลเลอรีหนังสือภาพ ให้พื้นที่รูปกว้างเต็มตามากที่สุด
-  const layoutClass =
-    count === 1
-      ? showFolio
-        ? 'flex flex-1 flex-col px-5 py-3 md:px-8 md:py-4'
-        : 'flex flex-1 flex-col p-4 md:p-7'
-      : count === 2
-        ? bothPortrait
-          ? 'grid flex-1 grid-cols-2 gap-4 px-5 py-3 md:gap-5 md:px-7 md:py-4'
-          : 'grid flex-1 grid-cols-1 grid-rows-2 gap-4 px-5 py-3 md:gap-5 md:px-7 md:py-4'
-        : 'grid flex-1 grid-cols-2 grid-rows-2 gap-3 px-4 py-2 md:gap-4 md:px-6 md:py-2'
+  if (isHeroCover) {
+    return (
+      <div className={`relative flex h-full flex-col px-4 py-4 md:py-6 ${spinePad}`}>
+        <BindingStrip isLeftPage={isLeftPage} />
+        <div className="min-h-0 flex-1">
+          {items[0] && <SleevePocket item={items[0]} onOpenPhoto={onOpenPhoto} />}
+        </div>
+      </div>
+    )
+  }
+
+  const emptyCount = Math.max(0, MAX_PHOTOS_PER_PAGE - items.length)
 
   return (
-    <div className="flex h-full flex-col">
-      {showFolio && (
-        <div
-          aria-hidden
-          className={`flex items-center px-5 pt-3 text-[11px] tracking-[0.16em] text-muted/50 md:px-6 ${
-            isLeftPage ? 'justify-start' : 'justify-end'
-          }`}
-        >
-          <span>{isLeftPage ? `${MONTH_NAMES[place.month - 1]} ${place.year}` : place.name}</span>
-        </div>
-      )}
+    <div className={`relative flex h-full flex-col px-3.5 md:px-0 ${spinePad}`}>
+      <BindingStrip isLeftPage={isLeftPage} />
 
-      <div className={`min-h-0 ${layoutClass}`}>
-        {items.map((item, index) => (
-          <Print
-            key={item.photo.id}
-            item={item}
-            isDense={isDense}
-            className={count === 3 && index === 2 ? 'col-span-2' : ''}
-            onOpenPhoto={onOpenPhoto}
-          />
+      <div
+        aria-hidden
+        className={`flex items-center pt-3 pb-1.5 text-[11px] tracking-[0.16em] text-muted/55 ${
+          isLeftPage ? 'justify-start' : 'justify-end'
+        }`}
+      >
+        <span>{isLeftPage ? `${MONTH_NAMES[place.month - 1]} ${place.year}` : place.name}</span>
+      </div>
+
+      {/* แผ่นซองใส 2×2 (4 ช่องต่อหน้า) รอยซีลเชื่อมกันกลางแผ่น */}
+      <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2.5 pb-1 md:gap-3">
+        {items.map((item) => (
+          <SleevePocket key={item.photo.id} item={item} isDense onOpenPhoto={onOpenPhoto} />
+        ))}
+        {Array.from({ length: emptyCount }, (_, index) => (
+          <EmptyPocket key={`empty-${index}`} slotNumber={items.length + index + 1} />
         ))}
       </div>
 
-      {showFolio && (
-        <div aria-hidden className="pb-2.5 text-center text-[11px] tracking-[0.18em] text-muted/50 tabular-nums">
-          {pageNum(pageNumber)}
-        </div>
-      )}
+      <div aria-hidden className="pb-2.5 text-center text-[11px] tracking-[0.18em] text-muted/50 tabular-nums">
+        {pageNum(pageNumber)}
+      </div>
     </div>
   )
 }
 
-function IntroPage({ place, item, onOpenPhoto }: { place: PlaceWithPhotos; item?: PagePhoto<Photo>; onOpenPhoto?: (photoId: string) => void }) {
+function IntroPage({
+  place,
+  item,
+  isLeftPage,
+  onOpenPhoto,
+}: {
+  place: PlaceWithPhotos
+  item?: PagePhoto<Photo>
+  isLeftPage: boolean
+  onOpenPhoto?: (photoId: string) => void
+}) {
   const accent = asTextColor(place.color)
   const dateRange = coverDate(place.photos.map((photo) => photo.takenAt), place.year, place.month)
+  const spinePad = isLeftPage ? 'md:pr-8 md:pl-6' : 'md:pl-8 md:pr-6'
 
   return (
-    <div className="@container flex h-full flex-col items-center gap-4 overflow-y-auto px-5 py-5 text-center md:px-8 md:py-7">
-      <div className="flex flex-col items-center gap-2 pt-1">
+    <div className={`@container relative flex h-full flex-col items-center gap-3 overflow-hidden px-5 py-5 text-center md:py-6 ${spinePad}`}>
+      <BindingStrip isLeftPage={isLeftPage} />
+
+      {/* การ์ดชื่อเรื่องและบันทึกสั้นๆ เหมือนการ์ดกระดาษที่สอดคู่กับรูปแรก */}
+      <div className="flex shrink-0 flex-col items-center gap-1.5 pt-1">
         <p className="text-[11px] font-medium tracking-[0.2em] text-muted/75">
           {dateRange} · {place.photos.length} ภาพ
         </p>
-        {/* ใช้สีหมึกเข้มสุขุมแทนสีสดจัด เพื่อไม่ให้แย่งซีนรูปปกฝั่งซ้าย */}
         <h1
           className="font-display leading-[1.25] whitespace-nowrap text-ink"
-          style={{ fontSize: `min(54px, ${135 / countLetters(place.name)}cqw)` }}
+          style={{ fontSize: `min(50px, ${130 / countLetters(place.name)}cqw)` }}
         >
           {place.name}
         </h1>
         <span aria-hidden className="my-0.5 h-[2px] w-8 opacity-75" style={{ backgroundColor: accent }} />
-        {place.story && <p className="max-w-[380px] text-[16px] leading-[1.8] text-ink/80">{place.story}</p>}
+        {place.story && <p className="line-clamp-4 max-w-[380px] text-[15px] leading-[1.75] text-ink/80 md:text-[16px]">{place.story}</p>}
       </div>
+
       {item && (
-        <div className="flex min-h-[220px] w-full flex-1 pt-1">
-          <Print item={item} onOpenPhoto={onOpenPhoto} />
+        <div className="min-h-0 w-full flex-1 pt-1">
+          <SleevePocket item={item} onOpenPhoto={onOpenPhoto} />
         </div>
       )}
     </div>
@@ -164,7 +216,8 @@ export function ColophonPage({ place }: { place: PlaceWithPhotos }) {
   const dateRange = coverDate(place.photos.map((photo) => photo.takenAt), place.year, place.month)
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3.5 p-8 text-center">
+    <div className="relative flex h-full flex-col items-center justify-center gap-3.5 p-8 text-center md:pl-10">
+      <BindingStrip isLeftPage={false} />
       <div aria-hidden className="flex items-center gap-3 opacity-55" style={{ color: accent }}>
         <span className="h-px w-8 bg-current" />
         <span className="h-1.5 w-1.5 rotate-45 bg-current" />
@@ -203,11 +256,11 @@ export default function ReaderPage({
   switch (page.kind) {
     case 'cover':
       return page.photo ? (
-        <PrintPage items={[page.photo]} place={place} pageNumber={pageNumber} isLeftPage={isLeftPage} showFolio={false} onOpenPhoto={onOpenPhoto} />
+        <SleeveSheet items={[page.photo]} place={place} pageNumber={pageNumber} isLeftPage={isLeftPage} isHeroCover onOpenPhoto={onOpenPhoto} />
       ) : null
     case 'intro':
-      return <IntroPage place={place} item={page.photo} onOpenPhoto={onOpenPhoto} />
+      return <IntroPage place={place} item={page.photo} isLeftPage={isLeftPage} onOpenPhoto={onOpenPhoto} />
     case 'photos':
-      return <PrintPage items={page.photos} place={place} pageNumber={pageNumber} isLeftPage={isLeftPage} onOpenPhoto={onOpenPhoto} />
+      return <SleeveSheet items={page.photos} place={place} pageNumber={pageNumber} isLeftPage={isLeftPage} onOpenPhoto={onOpenPhoto} />
   }
 }

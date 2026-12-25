@@ -30,7 +30,7 @@ export default function FlipPages({ view, perView, renderPage, className = '' }:
   return (
     <div className={`relative grid [perspective:2200px] ${perView === 2 ? 'grid-cols-2' : 'grid-cols-1'} ${className}`}>
       {stillIndices.map((pageIndex, side) => (
-        <div key={`${side}-${pageIndex}`} className="relative min-h-0 min-w-0">
+        <div key={`${side}-${pageIndex}`} className="relative min-h-0 min-w-0 overflow-hidden">
           {renderPage(pageIndex, isTurning)}
         </div>
       ))}
@@ -115,9 +115,12 @@ function Face({
   isBack?: boolean
 }) {
   return (
+    // ใช้ inset box-shadow แทน border-l/border-r เพื่อไม่ให้ขนาดด้านในต่างจากหน้าจริง 1px ตอนเริ่ม/จบการพลิก
     <div
-      className={`paper absolute inset-0 overflow-hidden border-black/10 backface-hidden ${
-        isBack ? 'border-l [transform:rotateY(180deg)]' : 'border-r'
+      className={`paper absolute inset-0 overflow-hidden backface-hidden ${
+        isBack
+          ? 'shadow-[inset_1px_0_0_rgba(30,24,16,0.1)] [transform:rotateY(180deg)]'
+          : 'shadow-[inset_-1px_0_0_rgba(30,24,16,0.1)]'
       }`}
     >
       <div className={`${gutter} absolute inset-0`} />

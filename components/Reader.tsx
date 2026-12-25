@@ -77,8 +77,8 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
   }
 
   return (
-    <main className="desk-reader flex min-h-dvh flex-col gap-3 overflow-x-clip px-3 pt-2.5 pb-5 md:px-10 md:pt-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100">
+    <main className="desk-reader flex min-h-dvh flex-col gap-3 overflow-x-clip px-3 pt-2.5 pb-5 md:h-dvh md:overflow-hidden md:px-10 md:pt-4">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100">
         <Link href={`/${place.year}?m=${place.month}`} className="text-link">
           <span aria-hidden>‹</span> กลับไป{MONTH_NAMES[place.month - 1]}
         </Link>
@@ -92,9 +92,10 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
         canNext={!isLast}
         onPrev={() => turn(-1)}
         onNext={() => turn(1)}
+        className="min-h-[500px] flex-1 md:min-h-0"
       >
         <div
-          className="h-[calc(100dvh-160px)] min-h-[500px] touch-pan-y select-none md:min-h-[600px]"
+          className="h-full min-h-0 flex-1 touch-pan-y select-none"
           onPointerDown={(event) => {
             didSwipe.current = false
             swipeStart.current = { x: event.clientX, y: event.clientY }
@@ -127,11 +128,12 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
         </div>
       </BookShell>
 
-      <nav aria-label="พลิกหน้า" className="flex items-center justify-center gap-2 pt-1 text-[16px] opacity-75 transition-opacity hover:opacity-100 focus-within:opacity-100 md:gap-5">
+      <nav aria-label="พลิกหน้า" className="flex shrink-0 items-center justify-center gap-2 pt-1 text-[16px] opacity-75 transition-opacity hover:opacity-100 focus-within:opacity-100 md:gap-5">
         <button type="button" onClick={() => turn(-1)} aria-disabled={isFirst} className="turn-button">
           <span aria-hidden>‹</span> ก่อนหน้า
         </button>
-        <span aria-live="polite" className="text-center text-[15px] text-muted">
+        {/* ล็อกความกว้างขั้นต่ำและใช้ tabular-nums เพื่อไม่ให้ปุ่มซ้ายขวาขยับเมื่อเลขหน้าเปลี่ยน */}
+        <span aria-live="polite" className="min-w-[128px] text-center text-[15px] text-muted tabular-nums">
           {perView === 2 ? 'หน้าคู่ที่' : 'หน้า'} {view + 1} จาก {viewCount}
         </span>
         <button type="button" onClick={() => turn(1)} aria-disabled={isLast} className="turn-button">
