@@ -50,12 +50,12 @@ export default function BookShell({
           />
         )}
 
-        {/* ปึกกระดาษและหน้ากระดาษคู่ */}
+        {/* ปึกกระดาษและหน้ากระดาษคู่ (ในหน้าอ่านเป็นแผ่นซองพลาสติกใสแบบฝ้าโปร่งแสง) */}
         <div className={`page-edges absolute grid grid-cols-1 overflow-hidden rounded-[3px] md:grid-cols-2 ${pagesInset}`}>
-          <div className="paper relative">
+          <div className={`${isReader ? 'frosted-sheet' : 'paper'} relative`}>
             <div className="md:gutter-left absolute inset-0" />
           </div>
-          <div className="paper relative hidden md:block">
+          <div className={`${isReader ? 'frosted-sheet' : 'paper'} relative hidden md:block`}>
             <div className="gutter-right absolute inset-0" />
           </div>
           {/* เส้นร่องสันหนังสือตรงกลาง */}

@@ -30,7 +30,8 @@ function BindingStrip({ isLeftPage }: { isLeftPage: boolean }) {
   )
 }
 
-// ช่องซองใสสอดรูป (Slip-in Clear Pocket): รอยซีลรอบช่อง, ขอบสอดด้านบน, ฟิล์มใสเหลือบแสงบางเฉียบ
+// ช่องซองใสสอดรูป 3 ชั้น: แผ่นหลังฝ้า -> ตัวรูปถ่าย -> แผ่นฟิล์มใสหน้ารูปพร้อมขอบปากซอง
+// เวลา hover รูปจะเลื่อนขึ้นพ้นขอบปากซองด้านบนเหมือนกำลังหยิบออกจากซอง
 function SleevePocket({
   item,
   isDense = false,
@@ -42,13 +43,11 @@ function SleevePocket({
 }) {
   const hasNote = Boolean(item.dayLabel || item.photo.caption)
   const pocketContent = (
-    <div className="sleeve-pocket relative flex h-full w-full items-center justify-center overflow-hidden rounded-[3px] p-1.5 md:p-2">
-      {/* เส้นช่องสอดรูปด้านบนของซองใส */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-2 top-[3px] z-20 h-px bg-gradient-to-r from-transparent via-ink/18 to-transparent"
-      />
-      {/* รูปถ่ายที่สอดอยู่ในซองใส (ไม่ตัดรูป คงสัดส่วนจริง) */}
+    <div className="relative flex h-full w-full items-center justify-center overflow-visible p-2 md:p-2.5">
+      {/* ชั้น 1: แผ่นหลังซองพลาสติกใสแบบฝ้าโปร่ง */}
+      <span aria-hidden className="sleeve-pocket-back pointer-events-none absolute inset-0 rounded-[4px]" />
+
+      {/* ชั้น 2: ตัวรูปถ่าย (เลื่อนขึ้นพ้นขอบซองด้านบนได้ตอน hover เพราะ container เป็น overflow-visible) */}
       {/* eslint-disable-next-line @next/next/no-img-element -- สเปกให้ใช้ <img> เพราะรูปจริงเป็น blob: URL */}
       <img
         src={item.photo.url}
@@ -56,26 +55,27 @@ function SleevePocket({
         width={item.photo.width}
         height={item.photo.height}
         draggable={false}
-        className="sleeve-photo relative z-10 block max-h-full max-w-full h-auto w-auto object-contain shadow-[0_1px_4px_rgba(30,24,16,0.16)]"
+        className="sleeve-photo relative z-10 block max-h-full max-w-full h-auto w-auto object-contain"
       />
-      {/* ฟิล์มพลาสติกใสทับหน้ารูปพร้อมแสงสะท้อนเฉียงบางเฉียบ */}
-      <span aria-hidden className="sleeve-glare pointer-events-none absolute inset-0 z-20" />
+
+      {/* ชั้น 3: แผ่นฟิล์มพลาสติกใสด้านหน้าพร้อมขอบปากซอง (ตรึงอยู่กับที่ ขณะที่รูปเลื่อนขึ้นทะลุปากซอง) */}
+      <span aria-hidden className="sleeve-front-film pointer-events-none absolute inset-0 z-20 rounded-[4px]" />
     </div>
   )
 
   return (
-    <figure className="flex h-full min-h-0 min-w-0 w-full flex-col">
+    <figure className="flex h-full min-h-0 min-w-0 w-full flex-col overflow-visible">
       {onOpenPhoto ? (
         <button
           type="button"
           onClick={() => onOpenPhoto(item.photo.id)}
-          aria-label={item.photo.caption ? `ดูรูปขนาดเต็ม: ${item.photo.caption}` : 'ดูรูปขนาดเต็ม'}
-          className="sleeve-card flex min-h-0 w-full flex-1 cursor-zoom-in focus-visible:outline-ink"
+          aria-label={item.photo.caption ? `หยิบดูรูปขนาดเต็ม: ${item.photo.caption}` : 'หยิบดูรูปขนาดเต็ม'}
+          className="sleeve-card flex min-h-0 w-full flex-1 cursor-pointer overflow-visible focus-visible:outline-ink"
         >
           {pocketContent}
         </button>
       ) : (
-        <div className="flex min-h-0 w-full flex-1">{pocketContent}</div>
+        <div className="flex min-h-0 w-full flex-1 overflow-visible">{pocketContent}</div>
       )}
       {hasNote && (
         // ช่องกระดาษโน้ตใต้ซองใสแบบสมุด MUJI
@@ -97,10 +97,9 @@ function SleevePocket({
 function EmptyPocket({ slotNumber }: { slotNumber: number }) {
   return (
     <div aria-hidden className="flex h-full min-h-0 w-full flex-col">
-      <div className="sleeve-pocket-empty relative flex flex-1 items-center justify-center overflow-hidden rounded-[3px]">
-        <span className="pointer-events-none absolute inset-x-2 top-[3px] h-px bg-gradient-to-r from-transparent via-ink/12 to-transparent" />
-        <span className="sleeve-glare pointer-events-none absolute inset-0 opacity-45" />
-        <span className="text-[11px] tracking-[0.2em] text-muted/30 tabular-nums">{pageNum(slotNumber)}</span>
+      <div className="sleeve-pocket-empty relative flex flex-1 items-center justify-center overflow-hidden rounded-[4px]">
+        <span className="sleeve-front-film pointer-events-none absolute inset-0 opacity-45" />
+        <span className="text-[11px] tracking-[0.2em] text-muted/35 tabular-nums">{pageNum(slotNumber)}</span>
       </div>
     </div>
   )
@@ -126,9 +125,9 @@ function SleeveSheet({
 
   if (isHeroCover) {
     return (
-      <div className={`relative flex h-full flex-col px-4 py-4 md:py-6 ${spinePad}`}>
+      <div className={`relative flex h-full flex-col px-4 py-6 md:py-7 ${spinePad}`}>
         <BindingStrip isLeftPage={isLeftPage} />
-        <div className="min-h-0 flex-1">
+        <div className="min-h-0 flex-1 overflow-visible">
           {items[0] && <SleevePocket item={items[0]} onOpenPhoto={onOpenPhoto} />}
         </div>
       </div>
@@ -143,15 +142,15 @@ function SleeveSheet({
 
       <div
         aria-hidden
-        className={`flex items-center pt-3 pb-1.5 text-[11px] tracking-[0.16em] text-muted/55 ${
+        className={`flex items-center pt-3 pb-2 text-[11px] tracking-[0.16em] text-muted/55 ${
           isLeftPage ? 'justify-start' : 'justify-end'
         }`}
       >
         <span>{isLeftPage ? `${MONTH_NAMES[place.month - 1]} ${place.year}` : place.name}</span>
       </div>
 
-      {/* แผ่นซองใส 2×2 (4 ช่องต่อหน้า) รอยซีลเชื่อมกันกลางแผ่น */}
-      <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2.5 pb-1 md:gap-3">
+      {/* แผ่นซองใส 2×2 (4 ช่องต่อหน้า) เผื่อช่องว่างด้านบนให้รูปเลื่อนโผล่พ้นปากซองได้ไม่โดนตัด */}
+      <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-3 pt-1 pb-1 md:gap-3.5">
         {items.map((item) => (
           <SleevePocket key={item.photo.id} item={item} isDense onOpenPhoto={onOpenPhoto} />
         ))}

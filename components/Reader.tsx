@@ -76,8 +76,23 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
     if (found >= 0) setLightboxIndex(found)
   }
 
+  const backdropUrl = orderedPhotos[0]?.url
+
   return (
-    <main className="desk-reader flex min-h-dvh flex-col gap-3 overflow-x-clip px-3 pt-2.5 pb-5 md:h-dvh md:overflow-hidden md:px-10 md:pt-4">
+    <main className="desk-reader relative isolate flex min-h-dvh flex-col gap-3 overflow-x-clip px-3 pt-2.5 pb-5 md:h-dvh md:overflow-hidden md:px-10 md:pt-4">
+      {/* พื้นหลังเบลอนุ่มจากรูปปกของทริป ให้แผ่นซองใสแบบฝ้าโปร่งแสงรับสีบรรยากาศด้านหลังบางๆ */}
+      {backdropUrl && (
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
+          <img
+            src={backdropUrl}
+            alt=""
+            className="h-full w-full scale-115 object-cover opacity-35 blur-3xl saturate-125"
+          />
+          <div className="absolute inset-0 bg-[#eae4d9]/65 backdrop-blur-2xl" />
+        </div>
+      )}
+
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100">
         <Link href={`/${place.year}?m=${place.month}`} className="text-link">
           <span aria-hidden>‹</span> กลับไป{MONTH_NAMES[place.month - 1]}
