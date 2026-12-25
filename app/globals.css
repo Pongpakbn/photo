@@ -67,6 +67,19 @@ body {
     transition: --ambient 0.55s ease;
   }
 
+  /* พื้นโต๊ะแกลเลอรีสงบสำหรับหน้าอ่านเล่ม: โทนหินอุ่นเข้มขึ้นนิดเพื่อให้กระดาษและรูปสว่างเด่นเป็นจุดเดียว */
+  .desk-reader {
+    background-color: #e4ded3;
+    background-image: radial-gradient(ellipse 80% 65% at 50% 42%, #ece7dd 0%, #e4ded3 58%, #dad3c6 100%);
+  }
+
+  /* ภาพพิมพ์ fine-art ตรงบนกระดาษงาช้าง: คม เรียบ ไม่แย่งความเด่นจากตัวรูป */
+  .fine-plate {
+    box-shadow:
+      0 0 0 1px rgb(30 27 23 / 0.08),
+      0 3px 12px -4px rgb(30 24 16 / 0.16);
+  }
+
   /* กระดาษคอตตอนงาช้างพร้อมลายเส้นใยละเอียด (inline SVG, ไม่ดึงไฟล์ภายนอก) */
   .paper {
     background-color: var(--color-paper);
@@ -175,14 +188,20 @@ body {
   .photo-print-hover:is(:hover, :focus-within) {
     transform: translateY(-4px) rotate(0deg) scale(1.02);
   }
-  /* มุมกระดาษแง้มเวลาชี้ขอบล่างขวา/ซ้ายของเล่ม */
+  .fine-plate-hover {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fine-plate-hover:is(:hover, :focus-visible) {
+    transform: scale(1.015);
+  }
+  /* มุมกระดาษแง้มเวลาชี้ขอบล่างขวา/ซ้ายของเล่ม (ซ่อนไว้จนกว่าจะเอาเมาส์ไปชี้ เพื่อไม่ให้รบกวนสายตาตอนดูรูป) */
   .corner-curl {
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-    opacity: 0.42;
-    transform: scale(0.72);
+    opacity: 0;
+    transform: scale(0.6);
   }
   .corner-hit:is(:hover, :focus-visible) .corner-curl {
-    opacity: 1;
+    opacity: 0.92;
     transform: scale(1);
   }
 }

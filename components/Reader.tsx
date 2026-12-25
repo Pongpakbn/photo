@@ -3,7 +3,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import BookShell from '@/components/BookShell'
 import FlipPages from '@/components/FlipPages'
 import PhotoLightbox from '@/components/PhotoLightbox'
@@ -77,11 +77,8 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
   }
 
   return (
-    <main
-      className="desk flex min-h-dvh flex-col gap-4 overflow-x-clip px-3 pt-3 pb-6 md:px-14 md:pt-6"
-      style={{ '--ambient': place.color } as CSSProperties}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-4">
+    <main className="desk-reader flex min-h-dvh flex-col gap-3 overflow-x-clip px-3 pt-2.5 pb-5 md:px-10 md:pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100">
         <Link href={`/${place.year}?m=${place.month}`} className="text-link">
           <span aria-hidden>‹</span> กลับไป{MONTH_NAMES[place.month - 1]}
         </Link>
@@ -90,13 +87,14 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
 
       <BookShell
         color={place.color}
+        variant="reader"
         canPrev={!isFirst}
         canNext={!isLast}
         onPrev={() => turn(-1)}
         onNext={() => turn(1)}
       >
         <div
-          className="h-[calc(100dvh-204px)] min-h-[480px] touch-pan-y select-none md:min-h-[560px]"
+          className="h-[calc(100dvh-160px)] min-h-[500px] touch-pan-y select-none md:min-h-[600px]"
           onPointerDown={(event) => {
             didSwipe.current = false
             swipeStart.current = { x: event.clientX, y: event.clientY }
@@ -129,7 +127,7 @@ function Book({ place, photos }: { place: PlaceWithPhotos; photos: ReaderPhoto[]
         </div>
       </BookShell>
 
-      <nav aria-label="พลิกหน้า" className="flex items-center justify-center gap-2 pt-2 text-[17px] md:gap-6">
+      <nav aria-label="พลิกหน้า" className="flex items-center justify-center gap-2 pt-1 text-[16px] opacity-75 transition-opacity hover:opacity-100 focus-within:opacity-100 md:gap-5">
         <button type="button" onClick={() => turn(-1)} aria-disabled={isFirst} className="turn-button">
           <span aria-hidden>‹</span> ก่อนหน้า
         </button>
