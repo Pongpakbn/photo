@@ -59,11 +59,12 @@ export function advance(timeline: Timeline, time: number, seconds: number, state
     const { slide } = segments[index]
     return slide === undefined ? 'ready' : stateOf(slide)
   }
-  const skipFrom = (index: number) => {
+  const firstPresent = (index: number) => {
     let next = index
     while (next < segments.length && stateAt(next) === 'missing') next += 1
-    return next < segments.length ? segments[next].at : total
+    return next
   }
+  const skipFrom = (index: number) => segments[firstPresent(index)]?.at ?? total
 
   const index = segmentAt(timeline, time)
   if (stateAt(index) === 'missing') return skipFrom(index)
@@ -71,8 +72,9 @@ export function advance(timeline: Timeline, time: number, seconds: number, state
   const next = Math.min(total, time + Math.min(seconds, MAX_STEP))
   const following = segments[index + 1]
   if (!following || next < following.at) return next
-  if (stateAt(index + 1) === 'waiting') return Math.max(time, following.at - EDGE)
-  return stateAt(index + 1) === 'missing' ? skipFrom(index + 1) : next
+  const arriving = firstPresent(index + 1) // ช่วงถัดไปจริงๆ หลังข้ามรูปที่ถูกลบ
+  if (arriving < segments.length && stateAt(arriving) === 'waiting') return Math.max(time, following.at - EDGE)
+  return arriving === index + 1 ? next : skipFrom(index + 1)
 }
 
 // กดข้ามหรือย้อน คืนเวลาใหม่ เท่ากับ total คือจบ

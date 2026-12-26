@@ -114,6 +114,14 @@ describe('รูปที่ถูกลบ', () => {
     expect(stepTime(timeline, timeOfSlide(timeline, 3), -1, gone)).toBe(timeOfSlide(timeline, 0))
   })
 
+  it('ใบถัดจากที่ถูกลบยังไม่มา เวลาหยุดรอก่อนถึง', () => {
+    const stateOf = (slide: number) => (gone(slide) ? ('missing' as const) : slide === 3 ? ('waiting' as const) : ('ready' as const))
+    let time = 0
+    for (let frame = 0; frame < 2000; frame += 1) time = advance(timeline, time, 1 / 60, stateOf)
+    expect(time).toBeLessThan(timeOfSlide(timeline, 1))
+    expect(timeline.segments[segmentAt(timeline, time)].slide).toBe(0)
+  })
+
   it('ใบสุดท้ายถูกลบก็ยังเล่นถึงจบ', () => {
     const only = toTimeline([{ kind: 'photo', slide: 0, duration: 3 }])
     expect(advance(only, 0, 1 / 60, () => 'missing')).toBe(only.total)
