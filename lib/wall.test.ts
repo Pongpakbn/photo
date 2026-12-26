@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { frameRatio, groupByDay, isEveningHour, MAX_RATIO, MIN_RATIO, packDayRows, packRows } from './wall'
+import { frameRatio, groupByDay, isEveningHour, justifyRows, MAX_RATIO, MIN_RATIO, packDayRows, packRows } from './wall'
 
 describe('กรอบรูปบนผนัง', () => {
   it('อยู่ในช่วง 3:4 ถึง 16:9 รูปนอกช่วงใช้ขอบของช่วง', () => {
@@ -93,4 +93,37 @@ describe('จัดวันลงราว', () => {
 
 it('เช้า 06:00 ถึง 17:59 นอกนั้นเป็นค่ำ', () => {
   expect([0, 5, 6, 17, 18, 23].map(isEveningHour)).toEqual([true, true, false, false, true, true])
+})
+
+describe('justifyRows', () => {
+  const run = (ratios: number[], width = 1000, target = 200) => justifyRows(ratios, (ratio) => ratio, width, target, 10)
+  const widthOfRow = (row: ReturnType<typeof run>[number]) => row.items.reduce((total, item) => total + item.width, 0) + 10 * (row.items.length - 1)
+  const mixed = [1.5, 0.75, 1.5, 1.33, 0.5625, 1.78, 1, 1.5, 0.75, 4, 1.5]
+
+  it('ครบทุกใบ ลำดับเดิม ไม่เกินความกว้าง และแถวที่ไม่ใช่แถวสุดท้ายเต็มพอดี', () => {
+    const rows = run(mixed)
+    expect(rows.flatMap((row) => row.items.map((item) => item.item))).toEqual(mixed)
+    rows.forEach((row, index) => {
+      expect(widthOfRow(row)).toBeLessThanOrEqual(1000.001)
+      if (index < rows.length - 1) expect(widthOfRow(row)).toBeCloseTo(1000)
+    })
+    for (const row of rows) for (const { item, width } of row.items) expect(width / row.height).toBeCloseTo(item)
+  })
+
+  it('แถวสุดท้ายไม่ยืด และรูปใบเดียวไม่สูงเกินที่กำหนด', () => {
+    expect(run([1.5, 1.5])).toMatchObject([{ height: 200 }])
+    expect(run([0.5])).toMatchObject([{ height: 200, items: [{ width: 100 }] }])
+    for (const row of run([1.5, 1.5, 1.5, 1.5])) expect(row.height).toBeLessThanOrEqual(300)
+  })
+
+  it('พาโนรามาที่กว้างเกินแถวถูกย่อให้พอดีความกว้าง', () => {
+    const [row] = run([8])
+    expect(row.height).toBeCloseTo(125)
+    expect(row.items[0].width).toBeCloseTo(1000)
+  })
+
+  it('รูปไม่มีขนาดใช้สัดส่วนจัตุรัส และไม่มีรูปได้รายการว่าง', () => {
+    expect(run([Number.NaN, 0])[0].items.map((item) => item.width)).toEqual([200, 200])
+    expect(run([])).toEqual([])
+  })
 })

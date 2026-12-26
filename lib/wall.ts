@@ -74,6 +74,50 @@ export function packDayRows<T>(groups: DayGroup<T>[], widthOf: (item: T) => numb
   return rows
 }
 
+export type JustifiedRow<T> = { height: number; items: { item: T; width: number }[] }
+
+// จัดรูปเป็นแถวเต็มความกว้าง ทุกใบในแถวสูงเท่ากันและกว้างตามสัดส่วนจริง (กว้าง/สูง) จึงไม่ต้องตัดขอบ
+// แถวสุดท้ายไม่ยืด และไม่มีแถวไหนสูงเกิน maxHeight
+export function justifyRows<T>(
+  items: T[],
+  ratioOf: (item: T) => number,
+  width: number,
+  targetHeight: number,
+  gap: number,
+  maxHeight = targetHeight * 1.5,
+): JustifiedRow<T>[] {
+  const ratios = items.map((item) => {
+    const ratio = ratioOf(item)
+    return ratio > 0 && Number.isFinite(ratio) ? ratio : 1
+  })
+  const sum = (from: number, to: number) => ratios.slice(from, to).reduce((total, ratio) => total + ratio, 0)
+  // ความสูงที่ทำให้รูปช่วง [from, to) กว้างพอดีแถว
+  const fitHeight = (from: number, to: number) => (width - gap * (to - from - 1)) / sum(from, to)
+
+  const rows: JustifiedRow<T>[] = []
+  function push(from: number, to: number, height: number) {
+    rows.push({ height, items: items.slice(from, to).map((item, index) => ({ item, width: ratios[from + index] * height })) })
+  }
+
+  let start = 0
+  for (let end = 1; end <= items.length; end++) {
+    const height = fitHeight(start, end)
+    if (height > targetHeight) continue
+    // ใส่ใบนี้แล้วแถวเต็ม เลือกระหว่างรวมใบนี้กับไม่รวม อันที่สูงใกล้เป้ากว่า
+    const without = end - 1 > start ? fitHeight(start, end - 1) : Infinity
+    if (without <= maxHeight && without - targetHeight < targetHeight - height) {
+      push(start, end - 1, without)
+      start = end - 1
+      end -= 1
+    } else {
+      push(start, end, height)
+      start = end
+    }
+  }
+  if (start < items.length) push(start, items.length, Math.min(targetHeight, fitHeight(start, items.length)))
+  return rows
+}
+
 // แสงห้อง: เช้า 06:00 ถึง 17:59 นอกนั้นเป็นค่ำ ตามเวลาเครื่อง
 export function isEveningHour(hour: number): boolean {
   return hour < 6 || hour >= 18

@@ -296,6 +296,41 @@
   --color-danger: #7a2216;
 }
 
+[data-theme="timeline"] {
+  --color-desk: #faf8f0;
+  --color-ink: #272a24;
+  --color-muted: #646559;
+  --color-line: #cecbbb;
+  --color-field: #8c8c7e;
+  --color-paper: #fffdf7;
+  --color-surface: #ffffff;
+  --color-danger: #a3301d;
+  --color-on-print-danger: #a3301d;
+  --color-notice: #fbeabf;
+  --color-primary: #282e26;
+  --color-on-primary: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-mark: #ffdf8a;
+  --color-scrim: rgb(35 38 32 / 0.53);
+  --color-viewer: #faf8f0;
+  --color-on-viewer: #272a24;
+  --color-print: #ffffff;
+  --color-on-print: #272a24;
+  --color-on-print-muted: #646559;
+  --color-stage: #f6f3e8;
+  --color-stage-edge: #e8e4d5;
+  --color-stage-shadow: rgb(51 40 21 / 0.25);
+  --color-page-shade: rgb(51 40 21 / 0.18);
+  --shadow-button: 0 1px 2px rgb(30 27 23 / 0.06);
+  --shadow-print: 0 6px 25px rgb(51 40 21 / 0.09);
+  --shadow-viewer: 0 6px 25px rgb(51 40 21 / 0.18);
+  --viewer-gutter: 22px 18px;
+  --viewer-dot: inline-block;
+  --viewer-solid: 98%;
+  --font-sans: "IBM Plex Sans Thai", sans-serif;
+  --font-display: "Chonburi", serif;
+}
+
 body {
   background: var(--color-desk);
   color: var(--color-ink);

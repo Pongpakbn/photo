@@ -1,0 +1,305 @@
+/* ธีมไทม์ไลน์ ถอดจาก docs/design/timeline.html ชื่อคลาสขึ้นต้น tl- */
+[data-theme="timeline"] .th-solid {
+  border-radius: 3px;
+}
+
+/* หน้าแรก */
+.tl-home {
+  display: grid;
+  grid-template-columns: 60% 34%;
+  justify-content: space-between;
+  align-items: start;
+  margin: 3vh 5.5% 0;
+}
+.tl-only-years {
+  grid-template-columns: minmax(0, 640px);
+  justify-content: center;
+}
+.tl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 9vh;
+}
+.tl-head h1 {
+  font-size: clamp(34px, 3.4vw, 56px);
+  line-height: 1.45;
+}
+.tl-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #a6361a;
+  text-align: right;
+}
+.tl-label i,
+.tl-ruler .tl-active::after {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d85125;
+}
+.tl-frame {
+  display: block;
+  height: min(49vh, 34vw);
+  margin-top: 1.5vh;
+  overflow: hidden;
+}
+.tl-frame .time-pair-stage {
+  height: 100%;
+}
+a.tl-frame .th-cover {
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+a.tl-frame:hover .th-cover {
+  transform: scale(1.025);
+}
+.tl-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 1.5vh;
+}
+.tl-name {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  font: 22px/1.6 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.tl-ruler {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5vh;
+  border-top: 1px solid var(--color-field);
+  background: repeating-linear-gradient(90deg, var(--color-line) 0 1px, transparent 1px 1.25%) top / 100% 8px no-repeat;
+}
+.tl-ruler span {
+  position: relative;
+  padding-top: 14px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.tl-ruler .tl-active {
+  color: #a6361a;
+  font-weight: 600;
+}
+.tl-ruler .tl-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  border-radius: 1px;
+  transform: translateX(-50%) rotate(45deg);
+}
+.tl-pair-caps {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+}
+.tl-pair-caps a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+}
+.tl-pair-caps a:last-child {
+  align-items: flex-end;
+  text-align: right;
+}
+.tl-pair-caps .tl-name {
+  font-size: 19px;
+}
+.tl-gap {
+  text-align: center;
+}
+
+.tl-years {
+  position: relative;
+  margin-top: 1.5vh;
+}
+.tl-years::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 10%;
+  bottom: 10%;
+  border-left: 1px solid var(--color-field);
+}
+.tl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: clamp(104px, 15.2vh, 170px);
+  border-top: 1px solid var(--color-line);
+}
+.tl-row:last-child {
+  border-bottom: 1px solid var(--color-line);
+}
+.tl-year-link {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 15px minmax(0, 1fr) 40% 22px;
+  gap: 14px;
+  align-items: center;
+  min-height: 44px;
+}
+.tl-year-link > span {
+  display: flex;
+  flex-direction: column;
+}
+.tl-node {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--c, var(--color-field));
+  border-radius: 50%;
+  background: var(--color-desk);
+}
+.tl-row:first-child .tl-node,
+.tl-row:hover .tl-node {
+  background: var(--c, var(--color-field));
+}
+.tl-num {
+  font-family: Georgia, var(--font-display);
+  font-size: clamp(32px, 3.2vw, 54px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.tl-thumb {
+  height: 10vh;
+}
+
+/* หน้าปี */
+.tl-axis {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(20vh, auto) auto minmax(20vh, auto);
+  margin: 0 5.5%;
+}
+.tl-month {
+  display: contents;
+}
+.tl-point {
+  position: relative;
+  grid-column: var(--col);
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-field);
+  background: repeating-linear-gradient(90deg, var(--color-line) 0 1px, transparent 1px 10%) top / 100% 8px no-repeat;
+}
+.tl-point::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  translate: -50% 0;
+  border: 1px solid var(--color-field);
+  border-radius: 50%;
+  background: var(--color-desk);
+}
+.tl-point[data-busy]::before {
+  border-color: var(--c);
+  background: var(--c);
+}
+.tl-month-name {
+  font-size: 14px;
+}
+.tl-add {
+  color: var(--color-muted);
+}
+/* การ์ดกว้าง 155% ของช่องเดือน เดือนที่อยู่แถวเดียวกันห่างกันอย่างน้อยสองช่องจึงไม่ชนกัน */
+.tl-event {
+  grid-column: var(--col);
+  grid-row: 1;
+  align-self: end;
+  justify-self: center;
+  width: 155%;
+  padding-bottom: 20px;
+}
+.tl-event.tl-low {
+  grid-row: 3;
+  align-self: start;
+  padding: 14px 0 0;
+}
+.tl-month[data-month="1"] .tl-event {
+  justify-self: start;
+}
+.tl-month[data-month="12"] .tl-event {
+  justify-self: end;
+}
+.tl-lead {
+  display: block;
+  height: 13vh;
+  margin-bottom: 4px;
+  overflow: hidden;
+}
+.tl-when {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+/* เทียบเดือนข้ามปี */
+.tl-compare-title {
+  margin: 3vh 5.5% 1vh;
+  font-size: 36px;
+}
+.tl-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 28px;
+  margin: 0 5.5%;
+}
+.tl-compare section {
+  border-top: 1px solid var(--color-field);
+  padding-top: 8px;
+}
+.tl-compare .tl-num {
+  font-size: 34px;
+}
+.tl-compare .tl-num a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.tl-compare .tl-lead {
+  height: 19vh;
+}
+.tl-none {
+  min-height: 19vh;
+  color: var(--color-muted);
+}
+
+/* หน้าสถานที่ */
+.tl-days {
+  margin: 1vh 5.5% 0;
+}
+.tl-day {
+  margin-top: 2vh;
+  border-top: 1px solid var(--color-line);
+  padding-top: 8px;
+}
+.tl-strip {
+  margin-top: 8px;
+}
+.tl-strip time {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.tl-frame .th-cover {
+    transition: none;
+  }
+}
