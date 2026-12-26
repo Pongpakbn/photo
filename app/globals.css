@@ -178,7 +178,7 @@
 .time-pair-stage .time-pair-side img {
   position: absolute;
   top: 0;
-  width: 66cqw;
+  width: max(66cqw, var(--split));
   max-width: none;
   height: 100%;
   object-fit: cover;
@@ -203,6 +203,9 @@
   cursor: ew-resize;
   touch-action: none;
 }
+.time-pair-stage .time-pair-right img {
+  width: max(66cqw, 100cqw - var(--split));
+}
 .time-pair-handle::before {
   content: "";
   position: absolute;
@@ -226,7 +229,9 @@
 /* เวทีตัดของที่ล้นขอบ กรอบโฟกัสจึงอยู่ด้านในรูป และรอบปุ่มกลางเส้น (เจาะจงกว่ากรอบโฟกัสของธีม) */
 .time-pair-stage .time-pair-side:focus-visible {
   outline-offset: -6px;
+  --edge: 30px; /* เส้นชิดขอบแล้วปุ่มยังอยู่ในเวทีเต็มวง */
 }
+  translate: calc(max(0px, var(--edge) - var(--split)) - max(0px, var(--edge) - 100cqw + var(--split))) 0;
 .time-pair-stage .time-pair-side:focus-visible::after {
   content: "";
   position: absolute;

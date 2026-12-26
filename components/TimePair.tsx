@@ -3,9 +3,9 @@
 import Link from 'next/link'
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 
-// รูปแต่ละใบกว้าง 66% ของเวที (ดู .time-pair-side ใน globals.css) เส้นแบ่งจึงเลื่อนได้แค่ช่วงนี้โดยไม่มีที่ว่างโผล่
-const MIN = 34
-const MAX = 66
+// เลื่อนได้สุดสองข้าง รูปที่เปิดกว้างกว่า 66% ของเวทีขยายตามเส้นแบ่ง (ดู .time-pair-side ใน globals.css) จึงไม่มีที่ว่างโผล่
+const MIN = 0
+const MAX = 100
 const CENTER = 50
 const STEP = 4
 const DRAG_MIN_PX = 6
@@ -49,6 +49,12 @@ export default function TimePair({ left, right }: { left: TimePairSide; right: T
 
   const release = () => void (press.current = null)
 
+  function onPointerUp(event: PointerEvent) {
+    // สะบัดแล้วปล่อยเร็ว ตำแหน่งสุดท้ายอาจมากับการปล่อย ไม่ใช่การเลื่อน
+    if (press.current?.isDragging && wasDragged.current) moveTo(event.clientX)
+    release()
+  }
+
   function onClickCapture(event: MouseEvent) {
     // detail เป็น 0 เมื่อกดด้วยแป้น ไม่เกี่ยวกับการลาก
     if (wasDragged.current && event.detail !== 0) {
@@ -72,16 +78,23 @@ export default function TimePair({ left, right }: { left: TimePairSide; right: T
     <div
       ref={stage}
       className="time-pair-stage"
-      style={{ '--split': `${split}%` } as CSSProperties}
+      style={{ '--split': `${split}cqw` } as CSSProperties}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={release}
+      onPointerUp={onPointerUp}
       onPointerCancel={release}
       onClickCapture={onClickCapture}
       onDragStart={(event) => event.preventDefault()}
     >
       {[left, right].map((side, index) => (
-        <Link key={index} href={side.href} className={`time-pair-side ${index ? 'time-pair-right' : 'time-pair-left'}`} aria-label={side.label} draggable={false}>
+        <Link
+          key={index}
+          href={side.href}
+          className={`time-pair-side ${index ? 'time-pair-right' : 'time-pair-left'}`}
+          style={{ visibility: split === (index ? MAX : MIN) ? 'hidden' : undefined }} // ปิดสนิทแล้วต้องไม่รับโฟกัส
+          aria-label={side.label}
+          draggable={false}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
           <img src={side.url} alt="" draggable={false} />
         </Link>
