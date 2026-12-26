@@ -106,6 +106,11 @@ const INFO: Record<ThemeId, Omit<ThemeInfo, 'id'>> = {
     preview: '/themes/magazine.webp',
     load: () => import('../components/themes/magazine'),
   },
+  minimal: {
+    name: 'มินิมอล',
+    preview: '/themes/minimal.webp',
+    load: () => import('../components/themes/minimal'),
+  },
   classic: {
     name: 'เล่มเดิม',
     preview: '/themes/classic.webp',
