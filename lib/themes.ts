@@ -96,6 +96,11 @@ const INFO: Record<ThemeId, Omit<ThemeInfo, 'id'>> = {
     preview: '/themes/postcard.webp',
     load: () => import('../components/themes/postcard'),
   },
+  scrapbook: {
+    name: 'สแครปบุ๊ก',
+    preview: '/themes/scrapbook.webp',
+    load: () => import('../components/themes/scrapbook'),
+  },
   classic: {
     name: 'เล่มเดิม',
     preview: '/themes/classic.webp',

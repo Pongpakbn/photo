@@ -402,6 +402,41 @@
   --font-display: "Chonburi", serif;
 }
 
+[data-theme="scrapbook"] {
+  --color-desk: #d2bc98;
+  --color-ink: #243931;
+  --color-muted: #47544a;
+  --color-line: #b9ab8d;
+  --color-field: #7d735c;
+  --color-paper: #faf5e5;
+  --color-surface: #fffdf5;
+  --color-danger: #973623;
+  --color-on-print-danger: #973623;
+  --color-notice: #fbeabf;
+  --color-primary: #234739;
+  --color-on-primary: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-mark: #ffdf8a;
+  --color-scrim: rgb(35 38 32 / 0.53);
+  --color-viewer: #233c33;
+  --color-on-viewer: #ffffff;
+  --color-print: #fffef7;
+  --color-on-print: #243931;
+  --color-on-print-muted: #55635b;
+  --color-stage: #f1ead4;
+  --color-stage-edge: #e4d9bb;
+  --color-stage-shadow: rgb(51 40 21 / 0.25);
+  --color-page-shade: rgb(51 40 21 / 0.18);
+  --shadow-button: 0 1px 2px rgb(30 27 23 / 0.06);
+  --shadow-print: 0 6px 25px rgb(51 40 21 / 0.09);
+  --shadow-viewer: 0 6px 25px rgb(51 40 21 / 0.18);
+  --viewer-gutter: 22px 18px;
+  --viewer-dot: inline-block;
+  --viewer-solid: 98%;
+  --font-sans: "Anuphan", "IBM Plex Sans Thai", sans-serif;
+  --font-display: "Chonburi", serif;
+}
+
 body {
   background: var(--color-desk);
   color: var(--color-ink);
