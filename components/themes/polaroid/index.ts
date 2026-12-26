@@ -4,8 +4,10 @@ import '@fontsource/anuphan/400.css'
 import '@fontsource/anuphan/600.css'
 import './polaroid.css'
 import { coversOfMonth, MONTHS, yearCoverPhoto } from '@/lib/covers'
+import { buildTableScene } from '@/lib/slideshow-table'
 import type { PlaceWithPhotos, YearSummary } from '@/lib/store'
-import type { ViewPhoto } from '@/lib/themes'
+import type { SlideshowStage, ViewPhoto } from '@/lib/themes'
+import Stage from './SlideshowStage'
 
 export { default as Home } from './Home'
 export { default as Place } from './Place'
@@ -13,6 +15,7 @@ export { default as Year } from './Year'
 
 export const placeImages = 'thumbs'
 export const hasTimePair = true
+export const slideshow: SlideshowStage = { buildTimeline: (slides) => buildTableScene(slides).timeline, Stage, hasNotes: true }
 export const fonts = ['400 16px Anuphan', '600 16px Anuphan', '400 16px Chonburi']
 
 export function homeThumbIds(years: YearSummary[]): string[] {

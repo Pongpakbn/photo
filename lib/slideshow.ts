@@ -1,7 +1,7 @@
 // เลือกและเรียงรูปสำหรับ "ฉายรูป" เป็น pure function
 import { coverPhotoOf } from './sort'
 import type { PlaceWithPhotos } from './store'
-import { longDate, MONTH_ABBRS } from './thai-date'
+import { coverDate, longDate, MONTH_ABBRS } from './thai-date'
 
 export const YEAR_LIMIT = 40
 export const PLACE_LIMIT = 5 // ฉายทั้งปี ที่ละไม่เกินเท่านี้
@@ -11,6 +11,8 @@ export type Slide = {
   placeId: string
   placeName: string
   color: string // สีประจำสถานที่
+  placeStory?: string
+  placeDates: string // ช่วงวันของทุกรูปในสถานที่ ไม่ใช่เฉพาะใบที่เลือกมาฉาย
   month: number
   year: number
   takenAt?: string
@@ -27,11 +29,15 @@ function pickEvenly<T>(items: T[], count: number): T[] {
 }
 
 function toSlide(place: PlaceWithPhotos, { id, takenAt, caption, note, width, height }: PlaceWithPhotos['photos'][number]): Slide {
+  const takenAts = place.photos.map((photo) => photo.takenAt)
+  const dates = coverDate(takenAts, place.year, place.month)
   return {
     photoId: id,
     placeId: place.id,
     placeName: place.name,
     color: place.color,
+    placeStory: place.story,
+    placeDates: takenAts.some(Boolean) ? `${dates} ${place.year}` : dates,
     month: place.month,
     year: place.year,
     takenAt,

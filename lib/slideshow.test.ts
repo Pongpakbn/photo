@@ -37,6 +37,15 @@ describe('placeSlides', () => {
       expect(slides[0]).toMatchObject({ caption: 'ใต้รูป', note: 'หลังรูป', width: 1600, height: 900 })
     }
   })
+
+  it('เรื่องของที่กับช่วงวันคิดจากทุกรูปในที่ แม้ฉายทั้งปีจะเลือกมาบางรูป', () => {
+    const source = place('a', 4, 9, { story: 'ซากุระ' })
+    source.photos = source.photos.map((photo, index) => ({ ...photo, takenAt: `2026-04-0${index + 1}T10:00:00` }))
+    for (const slides of [placeSlides(source), yearSlides([source])]) {
+      expect(slides[0]).toMatchObject({ placeStory: 'ซากุระ', placeDates: '1 ถึง 9 เม.ย. 2026' })
+    }
+    expect(placeSlides(place('b', 4, 1))[0].placeDates).toBe('เม.ย. 2026')
+  })
 })
 
 describe('yearSlides', () => {
