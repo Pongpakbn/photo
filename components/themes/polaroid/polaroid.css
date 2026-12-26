@@ -709,6 +709,7 @@ button.pl-print:focus-visible {
   -webkit-line-clamp: 3;
 }
 .pl-show-time {
+  opacity: var(--day, 1);
   flex: none;
   margin-left: auto;
   color: #6d6153;
@@ -798,6 +799,64 @@ button.pl-print:focus-visible {
   color: #1f4a43;
   font-family: var(--font-display);
   font-size: clamp(90px, 21vh, 260px);
+/* ฉากจบ: กองละสถานที่ ตำแหน่งคิดใน lib/slideshow-piles.ts ทั้งกองเป็นเลเยอร์เดียว */
+.pl-show-pile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.pl-show-piled {
+  position: absolute;
+  border-radius: 3px;
+  box-shadow: calc(var(--u) * 0.5) calc(var(--u) * 0.9) calc(var(--u) * 2.6) calc(var(--u) * 0.3) #3a271470;
+}
+.pl-show-piled .pl-show-face {
+  backface-visibility: visible; /* ไม่พลิก ถ้าซ่อนด้านหลังเบราว์เซอร์แยกเลเยอร์ให้ทุกใบ */
+}
+.pl-show-tape {
+  position: absolute;
+  overflow: hidden;
+  padding: 3px 14px;
+  background: #eac774;
+  box-shadow: 0 1px 3px #3a271466;
+  font-weight: 600;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+.pl-show-tape small {
+  margin-left: 0.5em;
+  color: #5b4720;
+  font-size: 0.82em;
+  font-weight: 400;
+}
+/* ชิดซ้ายแนวเดียวกับปุ่มตอนจบซึ่งอยู่กลางจอ */
+.pl-show-summary {
+  position: absolute;
+  bottom: 30px;
+  left: 5%;
+  max-width: 32%;
+  margin: 0;
+  overflow: hidden;
+  color: #4a3d2e;
+  font-size: clamp(15px, 2.1vh, 22px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pl-show-summary b {
+  margin-right: 0.5em;
+  color: #1f4a43;
+  font-family: var(--font-display);
+  font-size: 1.6em;
+  font-weight: 400;
+  line-height: 1.4;
+}
   font-weight: 400;
   line-height: 1.1;
 }

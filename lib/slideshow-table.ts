@@ -11,7 +11,8 @@ const CELL = { x: 90, y: 82 }
 const TABLE_STEP = { x: 360, y: 46 }
 const TITLE_CARD = { w: 100, h: 79 }
 const NARROWEST_PIC = 50 // การ์ดของรูปแนวตั้งแคบกว่านี้ไม่ได้ คำบรรยายจะล้น
-const FILL = 0.93 // สัดส่วนของจอที่การ์ดหรือโต๊ะกินได้
+export const FILL = 0.93 // สัดส่วนของจอที่การ์ดหรือโต๊ะกินได้
+export const WIDE_DRIFT = 0.96 // ภาพรวมถอยต่อช้าๆ จนเหลือเท่านี้
 
 export type TableCard = {
   slide: number // การ์ดชื่อคือรูปแรกของโต๊ะ
@@ -35,7 +36,7 @@ export type TableScene = {
 }
 
 // เลขสุ่มคงที่ -1 ถึง 1 การ์ดใบเดิมจึงวางที่เดิมทุกครั้ง
-function jitter(seed: number): number {
+export function jitter(seed: number): number {
   const x = Math.sin(seed * 127.1 + 11.7) * 43758.5453
   return (x - Math.floor(x)) * 2 - 1
 }
@@ -77,7 +78,7 @@ export function splitTables(slides: Slide[]): { slides: number[]; isFirstOfPlace
   )
 }
 
-function photoSize({ width, height }: Slide) {
+export function photoSize({ width, height }: Slide) {
   const ratio = width > 0 && height > 0 ? width / height : 1.5
   const pic = ratio >= 1.2 ? { w: 92, h: 92 / ratio } : { w: 70 * ratio, h: 70 }
   return { w: Math.max(pic.w, NARROWEST_PIC) + 8, h: pic.h + 18, pic }
@@ -93,7 +94,7 @@ export function buildTableScene(slides: Slide[]): TableScene {
   }
 
   add('intro', 2.6, { table: 0 })
-  splitTables(slides).forEach((split, table) => {
+  splitTables(slides).forEach((split, table, all) => {
     const items: (number | 'title')[] = split.isFirstOfPlace ? ['title', ...split.slides] : split.slides
     const rows = Math.ceil(items.length / COLUMNS)
     const cards = items.map((item, at): TableCard => {
@@ -125,7 +126,7 @@ export function buildTableScene(slides: Slide[]): TableScene {
         isNewDay: !isTitle && slides[slide].takenAt !== undefined && startsChapter(slides, slide),
       }
     })
-    add('wide', 3.8, { table })
+    add('wide', table === all.length - 1 ? 2.6 : 3.8, { table }) // โต๊ะสุดท้ายฉากจบถอยต่อเลย ไม่ต้องหยุดดูนาน
     tables.push({
       cards,
       box: [
@@ -136,13 +137,13 @@ export function buildTableScene(slides: Slide[]): TableScene {
       ],
     })
   })
-  add('end', 4, { table: Math.max(0, tables.length - 1) }) // ตอนจบเห็นเฉพาะโต๊ะสุดท้าย
+  add('end', 4.2, { table: Math.max(0, tables.length - 1) }) // กล้องลอยขึ้นจากโต๊ะสุดท้าย ดู slideshow-piles.ts
 
   return { tables, shots, timeline: toTimeline(parts) }
 }
 
-const clamp = (x: number) => Math.min(1, Math.max(0, x))
-const lerp = (a: number, b: number, k: number) => a + (b - a) * k
+export const clamp = (x: number) => Math.min(1, Math.max(0, x))
+export const lerp = (a: number, b: number, k: number) => a + (b - a) * k
 function ease(x: number): number {
   const t = clamp(x)
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
@@ -174,10 +175,10 @@ function poses({ tables, shots, timeline }: TableScene, index: number, view: Vie
     const empty = { x: first.x - 40, y: first.y - 20, zoom: 0.8, rotate: 0 }
     return [empty, empty]
   }
-  if (kind === 'end') return [fit(table.box, view), fit(table.box, view)]
-  if (kind === 'wide') {
+  if (kind === 'wide' || kind === 'end') {
     const whole = fit(table.box, view)
-    return [whole, { ...whole, zoom: whole.zoom * 0.96 }]
+    const drifted = { ...whole, zoom: whole.zoom * WIDE_DRIFT }
+    return [kind === 'end' ? drifted : whole, drifted] // ฉากจบเริ่มจากท่านี้ ที่เหลือ endPose คิดต่อ
   }
   const card = table.cards[shots[index].card!]
   const zoom = Math.min(1, (view.height * FILL) / (card.h * view.unit))

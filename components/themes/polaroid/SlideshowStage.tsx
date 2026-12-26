@@ -4,9 +4,10 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProp
 import { flushSync } from 'react-dom'
 import type { Slide } from '@/lib/slideshow'
 import { segmentAt } from '@/lib/slideshow-timeline'
-import { buildTableScene, cameraAt, cardPose, drawnTables, viewOf, type TableCard } from '@/lib/slideshow-table'
+import { endPiles, endPose, soft } from '@/lib/slideshow-piles'
+import { buildTableScene, cameraAt, cardPose, drawnTables, lerp, viewOf, type TableCard } from '@/lib/slideshow-table'
 import type { StageProps } from '@/lib/themes'
-import { clockTime, countLetters, longDate, shortDate } from '@/lib/thai-date'
+import { clockTime, countLetters, longDate, MONTH_ABBRS, shortDate } from '@/lib/thai-date'
 
 const GRAIN = 300 // ขนาดลายพื้นโต๊ะหนึ่งแผ่น (px)
 
@@ -25,7 +26,7 @@ function TitleFace({ slide }: { slide: Slide }) {
   )
 }
 
-function PhotoFace({ slide, card, url }: { slide: Slide; card: TableCard; url?: string }) {
+function PhotoFace({ slide, card, url }: { slide: Slide; card: Pick<TableCard, 'w' | 'pic'> & { isNewDay?: boolean }; url?: string }) {
   const time = slide.takenAt && clockTime(slide.takenAt)
   return (
     <div className="pl-show-face">
@@ -113,39 +114,65 @@ function Rehearsal({ url }: { url?: string }) {
 export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: StageProps) {
   const scene = useMemo(() => buildTableScene(slides), [slides])
   const [drawn, setDrawn] = useState<number[]>(() => (scene.tables.length > 1 ? [0, 1] : [0]))
+  const [size, setSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }))
+  // ถึงโต๊ะสุดท้ายแล้วค่อยวาดกองของฉากจบรอไว้ ถึงเวลาจะได้ไม่ค้าง
+  const lastTable = scene.tables.length - 1
+  const isNearEnd = drawn.includes(lastTable)
+  const end = useMemo(() => (isNearEnd ? endPiles(scene, slides, viewOf(size.width, size.height)) : undefined), [isNearEnd, scene, slides, size])
   const cards = useRef(new Map<TableCard['segment'], HTMLDivElement>())
   const stage = useRef<HTMLDivElement>(null)
   const world = useRef<HTMLDivElement>(null)
   const rehearsal = useRef<HTMLDivElement>(null)
   const grain = useRef<HTMLDivElement>(null)
   const intro = useRef<HTMLDivElement>(null)
+  const heap = useRef<HTMLDivElement>(null)
+  const tapes = useRef<HTMLDivElement>(null)
+  const summary = useRef<HTMLParagraphElement>(null)
 
   // การ์ดที่ยังวางอยู่บนโต๊ะต้องมีรูปย่อ แม้จะผ่านใบนั้นไปไกลแล้ว
   // ถือของโต๊ะก่อนหน้าไว้อีกโต๊ะ กดย้อนข้ามโต๊ะจะได้ไม่เห็นการ์ดเปล่า
   useEffect(() => {
     const held = scene.tables.slice(Math.max(0, drawn[0] - 1), drawn[drawn.length - 1] + 1)
-    onNeedThumbs(held.flatMap((table) => table.cards.flatMap((card) => (card.isTitle ? [] : slides[card.slide].photoId))))
-  }, [drawn, scene, slides, onNeedThumbs])
+    const onTables = held.flatMap((table) => table.cards.flatMap((card) => (card.isTitle ? [] : slides[card.slide].photoId)))
+    const inPiles = end?.piles.flatMap((pile) => pile.cards.map((card) => slides[card.slide].photoId)) ?? []
+    onNeedThumbs([...onTables, ...inPiles])
+  }, [drawn, scene, slides, end, onNeedThumbs])
 
   useImperativeHandle(ref, () => ({
     draw(time) {
       const wanted = drawnTables(scene, time)
       // ต้องมีการ์ดในเฟรมนี้เลย ไม่งั้นกดข้ามไปโต๊ะอื่นแล้วเห็นโต๊ะเปล่าหนึ่งเฟรม
-      if (wanted.join() !== drawn.join()) flushSync(() => setDrawn(wanted))
+      const { innerWidth: width, innerHeight: height } = window
+      if (wanted.join() !== drawn.join() || width !== size.width || height !== size.height) {
+        flushSync(() => {
+          setDrawn(wanted)
+          setSize({ width, height })
+        })
+      }
 
-      const view = viewOf(window.innerWidth, window.innerHeight)
-      const { width, height, unit } = view
-      const { x, y, zoom, rotate } = cameraAt(scene, time, view)
+      const view = viewOf(width, height)
+      const { unit } = view
+      const { segments } = scene.timeline
+      const index = segmentAt(scene.timeline, time)
+      const start = cameraAt(scene, time, view)
+      const pose = end && segments[index].kind === 'end' ? endPose(scene, end, view, time - segments[index].at) : undefined
+      const { x, y, zoom, rotate } = pose?.camera ?? start
       stage.current!.style.setProperty('--u', `${unit}px`)
       const board = world.current!
       board.style.transform = `translate(${width / 2}px,${height / 2}px) scale(${zoom}) rotate(${rotate}deg) translate(${-x * unit}px,${-y * unit}px)`
-      grain.current!.style.transform = `translate(${-(x * unit * zoom) % GRAIN}px,${-(y * unit * zoom) % GRAIN}px)`
+      // ฉากจบซูมออกไกล ลายโต๊ะเลื่อนตามจุดที่กล้องเริ่มลอย ไม่งั้นลายวิ่งเร็วจนลายตา
+      const drift = pose?.centres[pose.centres.length - 1] ?? { x: width / 2, y: height / 2 }
+      const grainX = drift.x - width / 2 - start.x * unit * start.zoom
+      const grainY = drift.y - height / 2 - start.y * unit * start.zoom
+      grain.current!.style.transform = `translate(${grainX % GRAIN}px,${grainY % GRAIN}px)`
 
-      const { segments } = scene.timeline
-      const opening = segmentAt(scene.timeline, time) === 0
+      const opening = index === 0
       intro.current!.style.opacity = String(opening ? clamp(time / 0.5) * clamp((segments[0].duration - time) / 0.4) : 0)
       rehearsal.current!.style.display = opening ? '' : 'none'
 
+      const [boxLeft, boxTop, boxRight, boxBottom] = scene.tables[lastTable].box
+      const middle = { x: (boxLeft + boxRight) / 2, y: (boxTop + boxBottom) / 2 }
+      const piled = new Map(end?.piles[end.piles.length - 1].cards.map((card) => [card.slide, card]))
       for (const at of wanted) {
         for (const card of scene.tables[at].cards) {
           const element = cards.current.get(card.segment)
@@ -153,9 +180,16 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
           // ไฟล์สำรองที่นำเข้าอาจมีโน้ตเป็นข้อความว่าง ต้องไม่พลิกไปหลังการ์ดที่ไม่มี
           const hasNote = !card.isTitle && Boolean(slides[card.slide].note)
           const { opacity, up, side, rotate: tilt, turn } = cardPose(card, segments[card.segment], time, hasNote)
+          // ฉากจบ การ์ดของโต๊ะสุดท้ายเลื่อนมารวมเป็นกอง การ์ดชื่อสอดเข้าใต้กองแล้วจางหาย
+          const gather = pose?.gather ?? 0
+          const spot = end && pose && (piled.get(card.slide) ?? end.piles[end.piles.length - 1].cards[0])
+          const left = spot ? lerp(card.x, middle.x + spot.x, gather) : card.x
+          const top = spot ? lerp(card.y, middle.y + spot.y, gather) : card.y
+          const lean = spot ? (spot.rot - card.rot) * gather : 0
+          element.style.setProperty('--day', String(1 - gather)) // กองอื่นไม่มีป้ายวัน
           element.style.visibility = opacity === 0 ? 'hidden' : ''
-          element.style.opacity = String(opacity)
-          element.style.transform = `translate(${(card.x - card.w / 2) * unit}px,${(card.y - card.h / 2) * unit}px)`
+          element.style.opacity = String(card.isTitle ? opacity * (1 - soft((gather - 0.82) / 0.18)) : opacity)
+          element.style.transform = `translate(${(left - card.w / 2) * unit}px,${(top - card.h / 2) * unit}px) rotate(${lean}deg)`
           const [shade, flip] = element.children as unknown as HTMLElement[]
           shade.style.transform = `translate(${(up * 22 + 0.5) * unit}px,${(up * 30 + 0.9) * unit}px) rotate(${tilt}deg) scale(${1 + up * 0.3})`
           shade.style.opacity = String(0.42 - up * 0.3)
@@ -165,6 +199,23 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
             (turn ? ` perspective(${160 * unit}px) rotateY(${turn}deg)` : '')
         }
       }
+
+      ;[...(heap.current?.children ?? [])].forEach((element, at) => {
+        const { style } = element as HTMLElement
+        const centre = pose?.centres[at] ?? { x: width / 2, y: height / 2 }
+        style.opacity = pose ? '1' : '0.004' // วาดรอไว้ก่อน 0 เบราว์เซอร์ไม่วาด
+        style.transform = `translate(${centre.x}px,${centre.y}px) scale(${pose?.zoom ?? 1})`
+      })
+      ;[...(tapes.current?.children ?? [])].forEach((element, at) => {
+        const pile = end?.piles[at]
+        if (!pile) return // เฟรมที่ flushSync เพิ่งสร้างป้าย ค่า end ในฟังก์ชันนี้ยังเป็นของรอบก่อน เฟรมถัดไปจึงวาด
+        const { style } = element as HTMLElement
+        const stuck = pose?.tapes[at] ?? 0
+        style.opacity = String(stuck)
+        style.transform = `translate(${-100 * pile.tape.anchor}%,${(stuck - 1) * 10}px) rotate(${pile.tape.rot}deg) scale(${1.18 - 0.18 * stuck})`
+      })
+      summary.current!.style.opacity = String(pose?.summary ?? 0)
+      summary.current!.style.visibility = pose ? '' : 'hidden' // โปรแกรมอ่านหน้าจอไม่อ่านสรุปก่อนจบ
     },
   }))
 
@@ -174,6 +225,30 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
     <div ref={stage} className="pl-show">
       <div ref={grain} className="pl-show-grain" />
       <div className="pl-show-sun" />
+      {end && (
+        // กองสุดท้ายคือการ์ดจริงบนโต๊ะสุดท้าย จึงไม่อยู่ในนี้
+        <div ref={heap} aria-hidden style={{ '--u': `${end.unit}px` } as CSSProperties}>
+          {end.piles.slice(0, -1).map((pile) => (
+            <div key={pile.slide} className="pl-show-pile" style={{ opacity: 0.004 }}>
+              {pile.cards.map((card) => (
+                <div
+                  key={card.slide}
+                  className="pl-show-piled"
+                  style={{
+                    left: units(card.x - card.w / 2),
+                    top: units(card.y - card.h / 2),
+                    width: units(card.w),
+                    height: units(card.h),
+                    transform: `rotate(${card.rot}deg)`,
+                  }}
+                >
+                  <PhotoFace slide={slides[card.slide]} card={card} url={urls[slides[card.slide].photoId]} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
       <div ref={world} className="pl-show-world">
         {drawn.flatMap((at) =>
           scene.tables[at].cards.map((card) => {
@@ -198,6 +273,30 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
           }),
         )}
       </div>
+      {end && (
+        <div ref={tapes} aria-hidden style={{ fontSize: end.font }}>
+          {end.piles.map(({ slide: at, tape }) => {
+            const slide = slides[at]
+            const day = slide.takenAt && shortDate(slide.takenAt)
+            const isByTable = places === 1 && end.piles.length > 1 // ที่เดียวหลายโต๊ะ ป้ายบอกวันแทนชื่อที่ซ้ำกัน
+            return (
+              <div
+                key={at}
+                className="pl-show-tape"
+                style={{ left: tape.x, top: tape.y, maxWidth: tape.width, opacity: 0, display: isByTable && !day ? 'none' : undefined }}
+              >
+                {isByTable ? day : slide.placeName}
+                {!isByTable && <small>{MONTH_ABBRS[slide.month - 1]}</small>}
+              </div>
+            )
+          })}
+        </div>
+      )}
+      <p ref={summary} className="pl-show-summary" style={{ opacity: 0, visibility: 'hidden' }}>
+        <b>{places > 1 ? slides[0].year : slides[0].placeName}</b>
+        {places > 1 && `${places} สถานที่ `}
+        {slides.length} รูป
+      </p>
       <div ref={rehearsal} aria-hidden className="pl-show-rehearsal">
         <Rehearsal url={urls[slides[0].photoId]} />
       </div>

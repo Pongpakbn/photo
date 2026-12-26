@@ -94,7 +94,7 @@ describe('จัดการ์ดบนโต๊ะ', () => {
 
   it('เวลาตามต้นแบบ', () => {
     const { segments } = buildTableScene([slide(0), slide(1, { caption: 'ก' }), slide(2, { caption: 'ข', note: 'ค' })]).timeline
-    expect(segments.map((segment) => Number(segment.duration.toFixed(1)))).toEqual([2.6, 4, 2.8, 3.6, 7.2, 3.8, 4])
+    expect(segments.map((segment) => Number(segment.duration.toFixed(1)))).toEqual([2.6, 4, 2.8, 3.6, 7.2, 2.6, 4.2])
   })
 
   it('จอใดก็ตาม การ์ดที่กำลังดูอยู่กลางจอและไม่สูงล้น', () => {
