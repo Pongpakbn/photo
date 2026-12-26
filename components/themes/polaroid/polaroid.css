@@ -5,9 +5,6 @@
   outline: 3px solid #00619b;
   outline-offset: 3px;
 }
-[data-theme="polaroid"] .turn-button {
-  border-radius: 6px;
-}
 
 .pl-wall {
   position: relative;
@@ -80,7 +77,7 @@
   gap: 9px;
   min-height: 44px;
   font: 25px/1.5 var(--font-display);
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 .pl-brand svg {
   width: 38px;
@@ -115,13 +112,10 @@
   gap: 9px;
   min-height: 44px;
   padding: 0 19px;
-  border-radius: 6px;
+  border-radius: var(--radius-button);
   font-weight: 600;
   background: var(--color-primary);
   color: var(--color-on-primary);
-}
-.pl-solid:hover {
-  background: #123d37;
 }
 
 /* รูปโพลารอยด์ */
@@ -238,7 +232,7 @@ button.pl-print:focus-visible {
   position: relative;
   width: fit-content;
   font: 3.8vw/1.5 var(--font-display);
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 .pl-hero p {
   margin: 5px 0 18px;
@@ -249,7 +243,7 @@ button.pl-print:focus-visible {
   gap: 22px;
   border-bottom: 1px solid;
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 .pl-rays,
 .pl-curve {
@@ -418,7 +412,7 @@ button.pl-print:focus-visible {
   margin: 8vh 6% 0;
 }
 .pl-backup select {
-  border-radius: 6px;
+  border-radius: var(--radius-button);
 }
 
 /* หน้าปี */
@@ -436,7 +430,7 @@ button.pl-print:focus-visible {
   align-items: center;
   font-size: 40px;
   line-height: 1.5;
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 .pl-intro p {
   max-width: 58vw;
@@ -505,7 +499,7 @@ button.pl-print:focus-visible {
 }
 .pl-empty-title {
   font: 24px/1.6 var(--font-display);
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 .pl-places {
   display: flex;
@@ -548,7 +542,7 @@ button.pl-print:focus-visible {
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--color-field);
-  border-radius: 6px;
+  border-radius: var(--radius-button);
   background: var(--color-paper);
   font-size: 14px;
 }
@@ -709,13 +703,13 @@ button.pl-print:focus-visible {
   -webkit-line-clamp: 3;
 }
 .pl-show-time {
-  opacity: var(--day, 1);
   flex: none;
   margin-left: auto;
   color: #6d6153;
   font-size: calc(var(--u) * 2.4);
 }
 .pl-show-day {
+  opacity: var(--day, 1);
   position: absolute;
   top: calc(var(--u) * -3.5);
   left: calc(var(--u) * -3);
@@ -799,6 +793,12 @@ button.pl-print:focus-visible {
   color: #1f4a43;
   font-family: var(--font-display);
   font-size: clamp(90px, 21vh, 260px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.pl-show-year span {
+  font-size: clamp(18px, 2.6vh, 28px);
+}
 /* ฉากจบ: กองละสถานที่ ตำแหน่งคิดใน lib/slideshow-piles.ts ทั้งกองเป็นเลเยอร์เดียว */
 .pl-show-pile {
   position: absolute;
@@ -856,10 +856,4 @@ button.pl-print:focus-visible {
   font-size: 1.6em;
   font-weight: 400;
   line-height: 1.4;
-}
-  font-weight: 400;
-  line-height: 1.1;
-}
-.pl-show-year span {
-  font-size: clamp(18px, 2.6vh, 28px);
 }

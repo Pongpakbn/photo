@@ -8,7 +8,8 @@
 }
 
 @theme {
-  --color-desk: #f3efe7;
+  --color-page: #f4f1ea; /* พื้นหลังของธีมพื้นสว่างทั้งหมด ยกเว้นธีมที่พื้นเป็นวัสดุ (ผนัง โต๊ะไม้ พื้นมืด) */
+  --color-desk: var(--color-page);
   --color-ink: #1e1b17;
   --color-muted: #655d52;
   --color-line: #ddd6ca;
@@ -25,8 +26,11 @@
   --color-danger: #b8351f;
   --color-on-print-danger: #b8351f; /* ข้อความผิดพลาดบนขอบขาวของรูป (หลังรูป) ธีมมืดที่ใช้แดงอ่อนอ่านบนกระดาษไม่ออก */
   --color-notice: #fbeabf; /* แถบเตือนสำรองข้อมูล */
-  --color-primary: var(--color-ink); /* ปุ่มหลัก */
-  --color-on-primary: var(--color-paper);
+  --color-primary: #24231f; /* ปุ่มหลัก ปุ่มที่เลือกอยู่ และเครื่องหมายเพิ่ม สีเดียวกันทุกธีม ธีมพื้นมืดเท่านั้นที่กลับเป็นสีอ่อน */
+  --color-on-primary: #ffffff;
+  --color-accent: var(--color-primary); /* สีประจำธีม ใช้กับโลโก้ หัวเรื่อง และของตกแต่ง ไม่ใช้กับปุ่ม */
+  --radius-button: 6px; /* มุมปุ่ม ช่องเลือก และชิป เท่ากันทุกธีม */
+  --font-ui: "IBM Plex Sans Thai", sans-serif; /* ปุ่มและเมนู เหมือนกันทุกธีม หัวเรื่องและเนื้อความใช้ฟอนต์ของธีม */
   --color-on-ink: #ffffff;
   --color-mark: #ffe39a; /* เน้นคำที่ค้นเจอ */
   --color-scrim: rgb(30 22 12 / 0.45); /* พื้นหลังช่องค้นหา */
@@ -44,6 +48,14 @@
     0 0 0 1px rgb(30 27 23 / 0.07),
     0 12px 24px -10px rgb(30 24 16 / 0.34),
     0 3px 7px -2px rgb(30 24 16 / 0.16);
+}
+
+/* ปุ่มรูป (data-photo-id) มีคำบรรยายอยู่ข้างใน ใช้ฟอนต์ของธีม
+   อยู่ใน layer components กับ :where คลาสที่ตั้งฟอนต์เองจึงชนะ ทั้งของธีมและ utility */
+@layer components {
+  :where(button:not([data-photo-id]), select, .th-button, .th-solid, .th-chip, .pl-button, .pl-solid, .pl-chip) {
+    font-family: var(--font-ui);
+  }
 }
 
 /* หน้าดูรูป: กรอบรอบรูป ระยะรอบกรอบ และจุดสีประจำสถานที่ ค่าที่เห็นคือ "เล่มเดิม" (ไม่มีกรอบ) */
@@ -151,7 +163,7 @@
   box-shadow: -2px -2px 4px var(--color-page-shade);
 }
 
-/* เวลาซ้อน (components/TimePair.tsx): สองรูปกว้าง 66% ของเวที ตัดที่ --split ความสูงของเวทีธีมกำหนด */
+/* เวลาซ้อน (components/TimePair.tsx): ตัดสองรูปที่ --split (หน่วย cqw คือส่วนของความกว้างเวที) ความสูงของเวทีธีมกำหนด */
 .time-pair-stage {
   container-type: inline-size;
   position: relative;
@@ -174,7 +186,8 @@
   right: 0;
   width: calc(100% - var(--split));
 }
-/* เลือกให้เจาะจงกว่ากติการูปของธีม ขนาดรูปในเวทีต้องคุมที่นี่ที่เดียว */
+/* กว้างอย่างน้อย 66% ของเวที เส้นอยู่กลางจึงยังเห็นรูปเกือบครบ เปิดกว้างกว่านั้นรูปขยายตามจนเต็มเวที
+   เลือกให้เจาะจงกว่ากติการูปของธีม ขนาดรูปในเวทีต้องคุมที่นี่ที่เดียว */
 .time-pair-stage .time-pair-side img {
   position: absolute;
   top: 0;
@@ -190,6 +203,9 @@
 .time-pair-right img {
   right: 0;
 }
+.time-pair-stage .time-pair-right img {
+  width: max(66cqw, 100cqw - var(--split));
+}
 .time-pair-handle {
   position: absolute;
   top: 0;
@@ -203,9 +219,6 @@
   cursor: ew-resize;
   touch-action: none;
 }
-.time-pair-stage .time-pair-right img {
-  width: max(66cqw, 100cqw - var(--split));
-}
 .time-pair-handle::before {
   content: "";
   position: absolute;
@@ -216,7 +229,9 @@
   background: var(--color-print);
 }
 .time-pair-knob {
+  --edge: 30px; /* เส้นชิดขอบแล้วปุ่มยังอยู่ในเวทีเต็มวง */
   position: relative;
+  translate: calc(max(0px, var(--edge) - var(--split)) - max(0px, var(--edge) - 100cqw + var(--split))) 0;
   display: grid;
   place-items: center;
   width: 48px;
@@ -229,9 +244,7 @@
 /* เวทีตัดของที่ล้นขอบ กรอบโฟกัสจึงอยู่ด้านในรูป และรอบปุ่มกลางเส้น (เจาะจงกว่ากรอบโฟกัสของธีม) */
 .time-pair-stage .time-pair-side:focus-visible {
   outline-offset: -6px;
-  --edge: 30px; /* เส้นชิดขอบแล้วปุ่มยังอยู่ในเวทีเต็มวง */
 }
-  translate: calc(max(0px, var(--edge) - var(--split)) - max(0px, var(--edge) - 100cqw + var(--split))) 0;
 .time-pair-stage .time-pair-side:focus-visible::after {
   content: "";
   position: absolute;
@@ -262,8 +275,7 @@
   --color-danger: #922d1f;
   --color-on-print-danger: #922d1f;
   --color-notice: #fbeabf;
-  --color-primary: #1d5047; /* ต้นแบบ #20574e ได้ 4.3:1 ตรงแถบเงา */
-  --color-on-primary: #ffffff;
+  --color-accent: #1d5047; /* ต้นแบบ #20574e ได้ 4.3:1 ตรงแถบเงา */
   --color-on-ink: #ffffff;
   --color-mark: #ffda8d;
   --color-scrim: rgb(25 25 17 / 0.5);
@@ -297,12 +309,12 @@
   --color-desk: #dfc8ab;
   --color-viewer: #dfc8ab;
   --color-muted: #43392a;
-  --color-primary: #17453d;
+  --color-accent: #17453d;
   --color-danger: #7a2216;
 }
 
 [data-theme="timeline"] {
-  --color-desk: #faf8f0;
+  --color-desk: var(--color-page);
   --color-ink: #272a24;
   --color-muted: #646559;
   --color-line: #cecbbb;
@@ -312,12 +324,11 @@
   --color-danger: #a3301d;
   --color-on-print-danger: #a3301d;
   --color-notice: #fbeabf;
-  --color-primary: #282e26;
-  --color-on-primary: #ffffff;
+  --color-accent: #282e26;
   --color-on-ink: #ffffff;
   --color-mark: #ffdf8a;
   --color-scrim: rgb(35 38 32 / 0.53);
-  --color-viewer: #faf8f0;
+  --color-viewer: var(--color-page);
   --color-on-viewer: #272a24;
   --color-print: #ffffff;
   --color-on-print: #272a24;
@@ -348,8 +359,9 @@
   --color-danger: #ff9a86;
   --color-on-print-danger: #a3301d;
   --color-notice: #4a3b14;
-  --color-primary: #ffb34d;
+  --color-primary: #f8f3e6;
   --color-on-primary: #171916;
+  --color-accent: #ffb34d;
   --color-on-ink: #171916;
   --color-mark: #7a5a10;
   --color-scrim: rgb(0 0 0 / 0.66);
@@ -373,7 +385,7 @@
 }
 
 [data-theme="postcard"] {
-  --color-desk: #f7f4eb;
+  --color-desk: var(--color-page);
   --color-ink: #253931;
   --color-muted: #55635b;
   --color-line: #d8d7cb;
@@ -383,12 +395,11 @@
   --color-danger: #a3301d;
   --color-on-print-danger: #a3301d;
   --color-notice: #fbeabf;
-  --color-primary: #ae3926;
-  --color-on-primary: #ffffff;
+  --color-accent: #ae3926;
   --color-on-ink: #ffffff;
   --color-mark: #ffdf8a;
   --color-scrim: rgb(35 38 32 / 0.53);
-  --color-viewer: #f7f4eb;
+  --color-viewer: var(--color-page);
   --color-on-viewer: #253931;
   --color-print: #fffdf6;
   --color-on-print: #253931;
@@ -418,8 +429,7 @@
   --color-danger: #973623;
   --color-on-print-danger: #973623;
   --color-notice: #fbeabf;
-  --color-primary: #234739;
-  --color-on-primary: #ffffff;
+  --color-accent: #234739;
   --color-on-ink: #ffffff;
   --color-mark: #ffdf8a;
   --color-scrim: rgb(35 38 32 / 0.53);
@@ -443,7 +453,7 @@
 }
 
 [data-theme="magazine"] {
-  --color-desk: #f8f6ee;
+  --color-desk: var(--color-page);
   --color-ink: #1c211f;
   --color-muted: #54554e;
   --color-line: #aaa99f;
@@ -453,12 +463,11 @@
   --color-danger: #af321e;
   --color-on-print-danger: #af321e;
   --color-notice: #fbeabf;
-  --color-primary: #1c211f;
-  --color-on-primary: #ffffff;
+  --color-accent: #1c211f;
   --color-on-ink: #ffffff;
   --color-mark: #ffdf8a;
   --color-scrim: rgb(35 38 32 / 0.53);
-  --color-viewer: #f8f6ee;
+  --color-viewer: var(--color-page);
   --color-on-viewer: #1c211f;
   --color-print: #ffffff;
   --color-on-print: #1c211f;
@@ -478,7 +487,7 @@
 }
 
 [data-theme="minimal"] {
-  --color-desk: #faf9f6;
+  --color-desk: var(--color-page);
   --color-ink: #212320;
   --color-muted: #64655f;
   --color-line: #cccfc7;
@@ -488,12 +497,11 @@
   --color-danger: #a3301d;
   --color-on-print-danger: #a3301d;
   --color-notice: #fbeabf;
-  --color-primary: #212320;
-  --color-on-primary: #ffffff;
+  --color-accent: #212320;
   --color-on-ink: #ffffff;
   --color-mark: #ffdf8a;
   --color-scrim: rgb(35 38 32 / 0.53);
-  --color-viewer: #faf9f6;
+  --color-viewer: var(--color-page);
   --color-on-viewer: #212320;
   --color-print: #ffffff;
   --color-on-print: #272a24;
@@ -555,8 +563,8 @@ body {
       radial-gradient(
         ellipse 88% 62% at 50% -4%,
         color-mix(in srgb, var(--ambient) 10%, #fbf8f1) 0%,
-        color-mix(in srgb, var(--ambient) 4%, #f3efe7) 48%,
-        #ebe4d8 100%
+        color-mix(in srgb, var(--ambient) 4%, var(--color-page)) 48%,
+        var(--color-page) 100%
       );
     transition: --ambient 0.55s ease;
   }
@@ -698,7 +706,7 @@ body {
   }
 
   .turn-button {
-    @apply inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-line/90 bg-paper/85 px-3.5 font-medium text-ink shadow-button backdrop-blur-xs transition-colors hover:border-ink/30 hover:bg-paper aria-disabled:opacity-35 aria-disabled:shadow-none aria-disabled:hover:border-line/90 aria-disabled:hover:bg-paper/85 md:px-4;
+    @apply inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-button border border-line/90 bg-paper/85 px-3.5 font-medium text-ink shadow-button backdrop-blur-xs transition-colors hover:border-ink/30 hover:bg-paper aria-disabled:opacity-35 aria-disabled:shadow-none aria-disabled:hover:border-line/90 aria-disabled:hover:bg-paper/85 md:px-4;
   }
   .text-link {
     @apply inline-flex min-h-11 items-center gap-1.5 text-[16px] text-ink/85 underline-offset-4 transition-colors hover:text-ink hover:underline md:text-[17px];

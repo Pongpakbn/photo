@@ -21,7 +21,7 @@ export function MonthPicker({ month, onChange }: MonthPickerProps) {
               onChange={() => onChange(index + 1)}
               className="peer sr-only"
             />
-            <span className="flex min-h-11 items-center justify-center rounded-full border border-line transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-on-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink hover:border-ink">
+            <span className="flex min-h-11 items-center justify-center rounded-button font-ui border border-line transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-on-primary peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink hover:border-ink">
               {abbr}
             </span>
           </label>

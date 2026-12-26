@@ -16,7 +16,7 @@ export default function Home({ years, isEmpty, memory, yearColors, onPickYearCol
         <div className="flex flex-wrap items-center gap-3">
           <SearchButton className="turn-button min-h-12" />
           {themePicker}
-          <Link href="/add" className="inline-flex min-h-12 items-center rounded-full bg-ink px-6 text-[17px] font-medium text-paper shadow-[0_10px_20px_-10px_rgba(30,24,16,.65)] transition-transform hover:-translate-y-0.5 focus-visible:outline-ink motion-reduce:transition-none">
+          <Link href="/add" className="inline-flex min-h-12 items-center rounded-button bg-primary px-6 text-[17px] font-medium text-on-primary shadow-[0_10px_20px_-10px_rgba(30,24,16,.65)] transition-transform hover:-translate-y-0.5 focus-visible:outline-ink motion-reduce:transition-none">
             {isEmpty ? 'เพิ่มที่แรก' : 'เพิ่มสถานที่'}
           </Link>
         </div>

@@ -31,7 +31,7 @@ export default function MonthRows({ year, month, places, hasFlight, isClosing, o
         <p className="text-[18px] text-muted">เดือน{MONTH_NAMES[month - 1]}ยังรอเรื่องแรกอยู่</p>
         <Link
           href={`/add?year=${year}&month=${month}`}
-          className="mt-2 inline-flex min-h-12 items-center rounded-full bg-ink px-6 text-[16px] font-medium text-paper shadow-[0_10px_20px_-10px_rgba(30,24,16,.6)] transition-transform hover:-translate-y-0.5 focus-visible:outline-ink motion-reduce:transition-none"
+          className="mt-2 inline-flex min-h-12 items-center rounded-button bg-primary px-6 text-[16px] font-medium text-on-primary shadow-[0_10px_20px_-10px_rgba(30,24,16,.6)] transition-transform hover:-translate-y-0.5 focus-visible:outline-ink motion-reduce:transition-none"
         >
           เพิ่มสถานที่ในเดือน{MONTH_NAMES[month - 1]}
         </Link>

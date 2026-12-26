@@ -217,7 +217,7 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
           <h2 className="font-medium">รูป</h2>
           <PhotoGrid photos={photos} selectedId={selectedId} coverId={cover?.id} onSelect={setSelectedId} onMove={move} />
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex min-h-12 cursor-pointer items-center border-2 border-dashed border-field px-5 font-medium focus-within:outline-3 focus-within:outline-ink">
+            <label className="inline-flex min-h-12 cursor-pointer items-center rounded-button border-2 border-dashed font-ui border-field px-5 font-medium focus-within:outline-3 focus-within:outline-ink">
               เพิ่มรูป
               <input
                 ref={fileInput}
@@ -320,10 +320,10 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
         {errorMessage && <p role="alert" className="font-medium text-danger">{errorMessage}</p>}
 
         <div className="flex flex-wrap items-center gap-6">
-          <button type="submit" disabled={!canSave} className="min-h-[50px] rounded-full bg-primary px-8 font-semibold text-on-primary focus-visible:outline-ink disabled:opacity-40">
+          <button type="submit" disabled={!canSave} className="min-h-[50px] rounded-button bg-primary px-8 font-semibold text-on-primary focus-visible:outline-ink disabled:opacity-40">
             วางลงในเล่ม
           </button>
-          <Link href={backHref} onClick={cancel} className="inline-flex min-h-[50px] items-center underline">ยกเลิก</Link>
+          <Link href={backHref} onClick={cancel} className="inline-flex min-h-[50px] items-center font-ui underline">ยกเลิก</Link>
           {place && (
             <button type="button" onClick={remove} className="ml-auto min-h-[50px] text-danger underline">
               ลบสถานที่นี้

@@ -2,10 +2,6 @@
 [data-theme="magazine"] .th-header {
   border-bottom: 5px double var(--color-ink);
 }
-[data-theme="magazine"] .th-solid,
-[data-theme="magazine"] .turn-button {
-  border-radius: 0;
-}
 [data-theme="magazine"] .th-brand {
   font-size: 32px;
 }

@@ -106,7 +106,7 @@ export default function SearchDialog({ onClose, onPick }: { onClose: () => void;
           <h2 id="search-title" className="font-display text-[24px] leading-[1.5]">
             ค้นหาข้ามปี
           </h2>
-          <button type="button" onClick={() => dialog.current?.close()} className="min-h-11 rounded-full px-3 font-medium underline-offset-4 hover:underline">
+          <button type="button" onClick={() => dialog.current?.close()} className="min-h-11 rounded-button px-3 font-medium underline-offset-4 hover:underline">
             ปิด
           </button>
         </div>

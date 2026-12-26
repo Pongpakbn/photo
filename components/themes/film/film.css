@@ -5,9 +5,6 @@
 [data-theme="film"] .th-empty-title {
   font-weight: 600;
 }
-[data-theme="film"] .turn-button {
-  border-radius: 4px;
-}
 /* สีประจำที่บางสีเข้มจนกลืนพื้น จึงมีขอบอ่อน */
 .fm-dot,
 [data-theme="film"] .th-dot {
@@ -206,7 +203,7 @@
 }
 .fm-edge h2 {
   width: max-content;
-  color: var(--color-primary);
+  color: var(--color-accent);
   font-size: 16px;
   line-height: 1.6;
   white-space: nowrap;
@@ -216,7 +213,7 @@
 }
 .fm-no {
   margin-right: 8px;
-  color: var(--color-primary);
+  color: var(--color-accent);
   font-variant-numeric: tabular-nums;
 }
 .fm-strip .th-tile:has(.th-caption) .note-fold {
@@ -232,6 +229,9 @@
   flex: 1;
   min-height: 44px;
   accent-color: var(--color-primary);
+}
+.fm-slider span {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ฉากฉายรูป (SlideshowStage) ถอดจาก docs/design/slideshow.html#film สีเป็นของโต๊ะไฟ
@@ -516,7 +516,4 @@
   inset: 0;
   opacity: 0.004; /* 0 เบราว์เซอร์ไม่วาด */
   pointer-events: none;
-}
-.fm-slider span {
-  font-variant-numeric: tabular-nums;
 }

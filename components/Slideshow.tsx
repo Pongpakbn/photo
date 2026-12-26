@@ -24,7 +24,7 @@ const IDLE_MS = 2000
 const SLIP_DECAY = 4.5 // ฉากที่เลื่อนต่อเนื่อง กดข้ามแล้วระยะที่เหลือลดแบบ exp(-4.5·dt)
 const HISTORY_KEY = '__yearBookSlideshow'
 const BUTTON =
-  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-on-viewer/30 px-4 font-medium text-on-viewer transition-colors hover:bg-on-viewer/15 focus-visible:outline-on-viewer aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent'
+  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-button border border-on-viewer/30 px-4 font-medium text-on-viewer transition-colors hover:bg-on-viewer/15 focus-visible:outline-on-viewer aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent'
 
 // เปิดฉายซ้อนประวัติหนึ่งชั้น ปุ่ม Back ของเบราว์เซอร์จึงปิดได้ ปุ่มปิดก็ย้อนประวัติชั้นนั้น
 export function useSlideshow() {
@@ -529,7 +529,7 @@ export default function Slideshow({ slides, stage, onClose }: { slides: Slide[];
           <p aria-live="polite" className={scene ? 'sr-only' : 'font-display text-[32px] leading-[1.5]'}>
             จบแล้ว
           </p>
-          <div className={`flex flex-wrap items-center justify-center gap-3 ${scene ? 'rounded-full bg-viewer/85 p-2' : ''}`}>
+          <div className={`flex flex-wrap items-center justify-center gap-3 ${scene ? 'rounded-[14px] bg-viewer/85 p-2' : ''}`}>
             <button ref={replayButton} type="button" onClick={replay} className={BUTTON}>
               ดูอีกครั้ง
             </button>

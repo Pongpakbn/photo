@@ -74,7 +74,7 @@
   cursor: pointer;
 }
 .th-button:hover {
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 .th-button[aria-disabled="true"] {
   opacity: 0.35;
@@ -89,7 +89,7 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 18px;
-  border-radius: 4px;
+  border-radius: var(--radius-button);
   font-weight: 600;
   background: var(--color-primary);
   color: var(--color-on-primary);
@@ -107,7 +107,7 @@
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--color-field);
-  border-radius: 4px;
+  border-radius: var(--radius-button);
   background: var(--color-surface);
   font-size: 14px;
 }
@@ -297,7 +297,7 @@
   border: 1px dashed var(--color-field);
 }
 .th-empty:hover {
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 .th-empty-title {
   font: 24px/1.6 var(--font-display);
@@ -307,12 +307,9 @@
   margin: 8vh 5% 0;
 }
 .th-backup select {
-  border-radius: 4px;
+  border-radius: var(--radius-button);
 }
 
 .th-tile:has(.th-caption) .note-fold {
   bottom: 30px;
-}
-.th-page .turn-button {
-  border-radius: 4px;
 }

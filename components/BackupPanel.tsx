@@ -115,7 +115,7 @@ export default function BackupPanel({ years, placeCount, photoCount }: BackupPan
             disabled={isBusy}
             value={String(activeScope)}
             onChange={(event) => setSelectedScope(event.target.value === 'all' ? 'all' : Number(event.target.value))}
-            className="min-h-11 rounded-full border border-line bg-surface px-4 font-medium"
+            className="min-h-11 rounded-button border border-line bg-surface px-4 font-medium"
           >
             <option value="all">ส่งออกทุกปี</option>
             {[...years].reverse().map((year) => (

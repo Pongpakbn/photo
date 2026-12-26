@@ -220,7 +220,7 @@ function YearBoard({ year, color, places, onPlay }: Omit<YearProps, 'thumbUrls'>
             <span aria-hidden>‹</span> ก่อนหน้า
           </button>
 
-          <div className="flex items-center gap-1 rounded-full border border-line/85 bg-paper/75 p-1 shadow-[0_1px_2px_rgba(30,27,23,0.05)] backdrop-blur-xs">
+          <div className="flex items-center gap-1 rounded-[10px] border border-line/85 bg-paper/75 p-1 shadow-[0_1px_2px_rgba(30,27,23,0.05)] backdrop-blur-xs">
             {SPREAD_LABELS.map((label, index) => {
               const hasEntries = places.some((place) => spreadOf(place.month) === index)
               const isActive = spread === index
@@ -230,8 +230,8 @@ function YearBoard({ year, color, places, onPlay }: Omit<YearProps, 'thumbUrls'>
                   type="button"
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => setSpread(index)}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium transition-colors ${
-                    isActive ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-button px-3 text-[14px] font-medium transition-colors ${
+                    isActive ? 'bg-primary text-on-primary' : 'text-muted hover:text-ink'
                   }`}
                 >
                   <span className="opacity-70">{SPREAD_ROMAN[index]}</span>
@@ -273,7 +273,7 @@ function YearBoard({ year, color, places, onPlay }: Omit<YearProps, 'thumbUrls'>
               </Link>
               <Link
                 href={`/add?year=${year}&month=${shownMonth}`}
-                className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-[15px] font-medium text-paper shadow-[0_8px_16px_-8px_rgba(30,24,16,.55)] transition-transform hover:-translate-y-0.5 focus-visible:outline-ink motion-reduce:transition-none"
+                className="inline-flex min-h-11 items-center rounded-button bg-primary px-5 text-[15px] font-medium text-on-primary shadow-[0_8px_16px_-8px_rgba(30,24,16,.55)] transition-transform hover:-translate-y-0.5 focus-visible:outline-ink motion-reduce:transition-none"
               >
                 เพิ่มสถานที่
               </Link>

@@ -40,11 +40,22 @@ function variablesOf(id: string): string[] {
   return [...(block?.[1] ?? '').matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]).sort()
 }
 
+const BUTTON = ['--color-primary', '--color-on-primary', '--radius-button', '--font-ui']
+
 describe('ไฟล์ของธีม', () => {
   it('ทุกธีมนอกจากเล่มเดิมตั้งตัวแปรครบชุดเดียวกัน', () => {
     const wanted = variablesOf('polaroid')
     expect(wanted.length).toBeGreaterThan(20)
-    for (const id of THEME_IDS.filter((id) => id !== 'classic')) expect({ id, variables: variablesOf(id) }).toEqual({ id, variables: wanted })
+    for (const id of THEME_IDS.filter((id) => id !== 'classic')) {
+      expect({ id, variables: variablesOf(id).filter((name) => !BUTTON.includes(name)) }).toEqual({ id, variables: wanted })
+    }
+  })
+
+  it('สีและมุมปุ่มเป็นของส่วนกลาง มีแต่ธีมพื้นมืดที่กลับสีปุ่ม', () => {
+    for (const id of THEME_IDS) {
+      const changed = variablesOf(id).filter((name) => BUTTON.includes(name))
+      expect({ id, changed }).toEqual({ id, changed: id === 'film' ? ['--color-on-primary', '--color-primary'] : [] })
+    }
   })
 
   it('ภาพตัวอย่างมีไฟล์จริงและถูกเก็บไว้ใช้ออฟไลน์', () => {

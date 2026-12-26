@@ -27,10 +27,6 @@
   box-shadow: none;
   color: var(--color-muted);
 }
-[data-theme="minimal"] .th-solid {
-  background: transparent;
-  color: var(--color-ink);
-}
 
 /* หน้าแรก: รูปวันนี้ 63% ปีด้านขวา */
 .mn-home {

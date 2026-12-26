@@ -12,7 +12,7 @@ import { usePhotoUrlCache } from '@/lib/use-photo-urls'
 const SWIPE_MIN_PX = 50
 const DISCARD_MESSAGE = 'บันทึกโน้ตหลังรูปไม่สำเร็จ ทิ้งข้อความที่พิมพ์ไว้แล้วไปต่อไหม'
 const BUTTON =
-  'inline-flex min-h-11 items-center gap-2 rounded-full border border-on-viewer/30 px-4 font-medium text-on-viewer transition-colors hover:bg-on-viewer/15 focus-visible:outline-on-viewer aria-disabled:opacity-35 aria-disabled:hover:bg-transparent'
+  'inline-flex min-h-11 items-center gap-2 rounded-button border border-on-viewer/30 px-4 font-medium text-on-viewer transition-colors hover:bg-on-viewer/15 focus-visible:outline-on-viewer aria-disabled:opacity-35 aria-disabled:hover:bg-transparent'
 
 type PhotoLightboxProps = {
   photos: ViewPhoto[]

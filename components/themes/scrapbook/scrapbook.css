@@ -1,7 +1,4 @@
 /* ธีมสแครปบุ๊ก ถอดจาก docs/design/scrapbook.html ชื่อคลาสขึ้นต้น sb- เงาและลายกระดาษอยู่กับหน้าสมุด ไม่ขยับแยก */
-[data-theme="scrapbook"] .turn-button {
-  border-radius: 4px;
-}
 
 /* สมุดกาง: ปกผ้าเขียวรอบกระดาษสองหน้า มีร่องกลางกับห่วง */
 .sb-book {

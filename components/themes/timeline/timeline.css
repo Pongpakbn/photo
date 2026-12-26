@@ -1,7 +1,4 @@
 /* ธีมไทม์ไลน์ ถอดจาก docs/design/timeline.html ชื่อคลาสขึ้นต้น tl- */
-[data-theme="timeline"] .th-solid {
-  border-radius: 3px;
-}
 
 /* หน้าแรก */
 .tl-home {

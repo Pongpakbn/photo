@@ -14,7 +14,7 @@ type PhotoDetailProps = {
 }
 
 // ใช้ aria-disabled เพื่อให้โฟกัสคีย์บอร์ดไม่หลุดเมื่อปุ่มกลายเป็นกดไม่ได้
-const BUTTON = 'min-h-11 rounded-full border border-field px-4 aria-disabled:opacity-40'
+const BUTTON = 'min-h-11 rounded-button border border-field px-4 aria-disabled:opacity-40'
 
 // เปลี่ยนเฉพาะวัน เวลาเดิมยังอยู่ รูปในวันเดียวกันจะได้ไม่สลับ
 function withDate(takenAt: string | undefined, date: string): string | undefined {

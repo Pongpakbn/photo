@@ -1,7 +1,4 @@
 /* ธีมโปสการ์ด ถอดจาก docs/design/a.html ชื่อคลาสขึ้นต้น pc- */
-[data-theme="postcard"] .turn-button {
-  border-radius: 4px;
-}
 
 /* หน้าแรก: โปสการ์ดซ้าย 58% รายการปีขวา */
 .pc-home {
@@ -76,7 +73,7 @@
   top: -46px;
   right: -40px;
   width: 190px;
-  color: var(--color-primary);
+  color: var(--color-accent);
   font-family: var(--font-sans);
   font-weight: 600;
   pointer-events: none;
@@ -92,7 +89,7 @@
   overflow-wrap: anywhere;
 }
 .pc-tag {
-  color: var(--color-primary);
+  color: var(--color-accent);
   font-family: var(--font-sans) !important;
   font-size: 16px;
   font-weight: 600 !important;
@@ -226,10 +223,10 @@
   top: 0;
   left: 0;
   width: max-content;
-  border: 1.5px solid var(--color-primary);
+  border: 1.5px solid var(--color-accent);
   border-radius: 4px;
   padding: 0 10px;
-  color: var(--color-primary);
+  color: var(--color-accent);
   font-size: 15px;
   line-height: 28px;
   rotate: -2deg;
@@ -262,7 +259,7 @@
 }
 .pc-caption b {
   margin-right: 8px;
-  color: var(--color-primary);
+  color: var(--color-accent);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
