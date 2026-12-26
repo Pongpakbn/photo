@@ -1,7 +1,9 @@
 // รายการธีมและสัญญาระหว่างส่วนกลางกับธีม
 // ส่วนกลางโหลดข้อมูล ธีมรับเป็น props อย่างเดียว ห้ามเรียก lib/store เอง
-import type { ComponentType, ReactNode } from 'react'
+import type { ComponentType, ReactNode, Ref } from 'react'
 import type { Memory } from './memory'
+import type { Slide } from './slideshow'
+import type { Timeline } from './slideshow-timeline'
 import type { PlaceWithPhotos, YearSummary } from './store'
 import type { TimePairMatch } from './time-pair'
 import { THEME_IDS, type ThemeId } from './theme-choice'
@@ -54,6 +56,27 @@ export type PlaceProps = {
   onPlay?: () => void // ฉายรูปของสถานที่ ไม่มีเมื่อไม่มีรูป
 }
 
+// ฉากฉายรูปของธีม ส่วนกลางคุมปุ่ม แป้นพิมพ์ นาฬิกา และการโหลดรูป ฉากวาดตามเวลาอย่างเดียว
+export type StageHandle = {
+  draw: (time: number, slip: number) => void // เรียกทุกเฟรม เขียนลง element ตรงๆ ห้ามผ่าน React state
+  // สำหรับฉากที่เลื่อนต่อเนื่อง: ตำแหน่ง (px) ที่เวลานั้น กดข้ามแล้วส่วนกลางส่ง slip ที่ลดลงจนเป็น 0 ให้ฉากวาดที่ positionAt(time) + slip
+  positionAt?: (time: number) => number | undefined
+}
+
+export type StageProps = {
+  slides: Slide[] // note มีเฉพาะตอนเปิดปุ่ม "โน้ต"
+  timeline: Timeline
+  urls: PhotoUrls // รูปที่ถอดรหัสแล้ว เป็นรูปเต็มถ้ามาแล้ว ไม่งั้นรูปย่อ ใบที่ไม่มีคือยังไม่มาหรือถูกลบ
+  onNeedThumbs: (photoIds: string[]) => void // รูปย่อที่ต้องใช้เพิ่มจากใบรอบรูปปัจจุบัน ส่งชุดที่ต้องใช้ตอนนี้ทั้งหมด
+  ref: Ref<StageHandle>
+}
+
+export type SlideshowStage = {
+  buildTimeline: (slides: Slide[]) => Timeline
+  Stage: ComponentType<StageProps>
+  hasNotes?: boolean // ฉากแสดงโน้ตหลังรูปได้ ปุ่ม "โน้ต" จึงขึ้นเมื่อชุดรูปมีโน้ต
+}
+
 // ทุกธีม export ครบตามนี้จาก index.ts ของตัวเอง จะได้โหลดทั้ง 3 หน้าในครั้งเดียว
 export type ThemeComponents = {
   Home: ComponentType<HomeProps>
@@ -64,6 +87,7 @@ export type ThemeComponents = {
   needsAllYears?: boolean // หน้าปีต้องใช้ข้อมูลของปีอื่นด้วย ไม่ตั้งคือส่วนกลางไม่โหลด
   placeImages: 'full' | 'thumbs' // หน้าสถานที่: รูปเต็มทุกใบ หรือรูปย่อเท่าที่ธีมขอ
   hasTimePair: boolean // หน้าแรกแสดง "เวลาซ้อน" ไหม ถ้าไม่ ส่วนกลางไม่จับคู่และไม่โหลดรูปที่สอง
+  slideshow?: SlideshowStage // ไม่มีคือฉายแบบจางสลับของส่วนกลาง
   fonts: string[] // ฟอนต์ของธีม เช่น '400 16px Anuphan' ส่วนกลางสั่งโหลดเมื่อแสดงธีม จะได้อยู่ในแคชไว้ใช้ออฟไลน์
   viewOrder: (photos: ViewPhoto[], coverPhotoId?: string) => ViewPhoto[] // ลำดับเลื่อนดูในหน้าดูรูป
 }

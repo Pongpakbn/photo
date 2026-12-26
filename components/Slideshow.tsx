@@ -1,11 +1,27 @@
 'use client'
 
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent,
+  type Ref,
+} from 'react'
 import { slideDate, startsChapter, type Slide } from '@/lib/slideshow'
-import { usePhotoUrlCache } from '@/lib/use-photo-urls'
+import { advance, imageWindow, MAX_STEP, sameMoment, segmentAt, slideAt, stepTime, timeOfSlide, type SlideState, type Timeline } from '@/lib/slideshow-timeline'
+import { WIDE_QUERY } from '@/lib/theme-choice'
+import type { SlideshowStage, StageHandle } from '@/lib/themes'
+import { usePhotoUrlCache, type PhotoUrls } from '@/lib/use-photo-urls'
 
 const SLIDE_MS = 4000 // การจางกับซูมอยู่ใน globals.css
 const IDLE_MS = 2000
+const SLIP_DECAY = 4.5 // ฉากที่เลื่อนต่อเนื่อง กดข้ามแล้วระยะที่เหลือลดแบบ exp(-4.5·dt)
 const HISTORY_KEY = '__yearBookSlideshow'
 const BUTTON =
   'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-on-viewer/30 px-4 font-medium text-on-viewer transition-colors hover:bg-on-viewer/15 focus-visible:outline-on-viewer aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent'
@@ -40,25 +56,27 @@ export function useSlideshow() {
   return { slides, play, close }
 }
 
+type PlayerHandle = { step: (direction: -1 | 1) => void; replay: () => void }
+
+// position คือรูปที่กำลังจะดู เท่ากับจำนวนรูปคือจบแล้ว shown คือรูปที่ขึ้นจอแล้ว
+type PlayerStatus = { position: number; isAtStart: boolean; shown?: { index: number; key: number } }
+
+type PlayerProps = {
+  slides: Slide[]
+  isPlaying: boolean
+  startAt?: number // สลับตัวเล่นระหว่างฉาย ให้ต่อที่รูปนี้ ไม่มีคือเริ่มใหม่
+  onStatus: (status: PlayerStatus) => void
+  ref: Ref<PlayerHandle>
+}
+
 type Frame = { key: number; index: number; url?: string; isFade: boolean }
 
-// ฉายรูปเต็มจอ โหลดเฉพาะรูปที่เห็นกับรูปถัดไป รูปถัดไปยังไม่พร้อมค้างรูปเดิมไว้
+// แบบจางสลับ โหลดเฉพาะรูปที่เห็นกับรูปถัดไป รูปถัดไปยังไม่พร้อมค้างรูปเดิมไว้
 // ไหลเองใช้จางสลับ กดข้ามเองเปลี่ยนทันที จะได้ไม่กะพริบเมื่อกดรัวๆ
-export default function Slideshow({ slides, onClose }: { slides: Slide[]; onClose: () => void }) {
-  // จำตอน render ครั้งแรก ก่อนที่หน้าข้างหลังจะกลายเป็น inert
-  const [opener] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null))
-  const root = useRef<HTMLDivElement>(null)
-  const playButton = useRef<HTMLButtonElement>(null)
-  const replayButton = useRef<HTMLButtonElement>(null)
-
+function FadePlayer({ slides, isPlaying, startAt = 0, onStatus, ref }: PlayerProps) {
   // index เท่ากับจำนวนรูปคือจบแล้ว
-  const [wanted, setWanted] = useState({ index: 0, isFade: true })
+  const [wanted, setWanted] = useState({ index: startAt, isFade: true })
   const [{ shown, leaving }, setFrames] = useState<{ shown?: Frame; leaving?: Frame }>({})
-  const [isPlaying, setIsPlaying] = useState(true)
-  const [isIdle, setIsIdle] = useState(false)
-  const [isFullscreen, setIsFullscreen] = useState(false)
-  const isEnded = wanted.index >= slides.length
-  const isRunning = isPlaying && !isEnded
 
   const needed = [leaving?.index, shown?.index, wanted.index, wanted.index + 1].flatMap((at) =>
     at !== undefined && slides[at] ? [slides[at].photoId] : [],
@@ -103,6 +121,218 @@ export default function Slideshow({ slides, onClose }: { slides: Slide[]; onClos
       remaining.current -= performance.now() - startedAt
     }
   }, [isPlaying, isSettled, wanted])
+
+  useImperativeHandle(ref, () => ({
+    step(direction) {
+      setWanted((current) => {
+        const index = Math.min(slides.length, Math.max(0, current.index + direction))
+        return index === current.index ? current : { index, isFade: false }
+      })
+    },
+    replay() {
+      setWanted({ index: 0, isFade: true })
+      // มีใบเดียว ใบที่จะเล่นคือใบที่ค้างอยู่ ต้องสร้างใหม่ ซูมจึงเริ่มใหม่
+      setFrames(({ shown }) => ({ shown: shown?.index === 0 ? { ...shown, key: shown.key + 1, isFade: true } : shown }))
+    },
+  }))
+
+  useEffect(() => {
+    onStatus({ position: wanted.index, isAtStart: wanted.index === 0, shown: shown && { index: shown.index, key: shown.key } })
+  }, [wanted, shown, onStatus])
+
+  const caption = shown && slides[shown.index].caption
+
+  return (
+    <>
+      {/* กล่องรูปกับกรอบใช้ตัวแปรชุดเดียวกับหน้าดูรูป ธีมจึงเปลี่ยนได้ */}
+      <div className="viewer-stage grid min-h-0 flex-1 place-items-center">
+        {[leaving, shown].map(
+          (frame) =>
+            frame && (
+              <div
+                key={frame.key}
+                aria-hidden={frame === leaving || undefined}
+                data-fade={(frame === shown && frame.isFade) || undefined}
+                data-leaving={frame === leaving || undefined}
+                data-slide={frame.index}
+                className="slide col-start-1 row-start-1"
+                onAnimationEnd={(event) => {
+                  if (event.target === event.currentTarget && frame === leaving) setFrames(({ shown }) => ({ shown }))
+                }}
+              >
+                {frame.url && (
+                  // eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL
+                  <img src={frame.url} alt={slides[frame.index].caption ?? ''} draggable={false} className="slide-photo" />
+                )}
+              </div>
+            ),
+        )}
+      </div>
+
+      <p className="flex min-h-14 items-center justify-center px-6 py-2 text-center text-[17px] leading-[1.6] wrap-anywhere">{caption}</p>
+    </>
+  )
+}
+
+// ส่งให้ฉากเฉพาะรูปที่ถอดรหัสแล้ว รูปที่กำลังจะเข้าจอจึงไม่ทำให้ค้าง
+function useDecodedUrls(urls: PhotoUrls | undefined): PhotoUrls {
+  const [done, setDone] = useState<ReadonlySet<string>>(() => new Set())
+  const started = useRef(new Set<string>())
+  useEffect(() => {
+    for (const url of Object.values(urls ?? {})) {
+      if (started.current.has(url)) continue
+      started.current.add(url)
+      const image = new Image()
+      image.src = url
+      const finish = () => setDone((current) => new Set(current).add(url))
+      image.decode().then(finish, finish)
+    }
+  }, [urls])
+  return useMemo(() => Object.fromEntries(Object.entries(urls ?? {}).filter(([, url]) => done.has(url))), [urls, done])
+}
+
+function viewAt(timeline: Timeline, time: number) {
+  const index = segmentAt(timeline, time)
+  return { current: slideAt(timeline, index), isAtStart: index === 0, isEnded: time >= timeline.total }
+}
+
+// แบบมีฉากของธีม นาฬิกาอยู่ใน ref แล้วสั่งฉากวาดทุกเฟรม React render ใหม่เฉพาะตอนรูปหรือสถานะเปลี่ยน
+function ScenePlayer({ stage, slides, isPlaying, startAt, onStatus, ref }: PlayerProps & { stage: SlideshowStage }) {
+  const { buildTimeline, Stage } = stage
+  const timeline = useMemo(() => buildTimeline(slides), [buildTimeline, slides])
+  const scene = useRef<StageHandle>(null)
+  const [initialTime] = useState(() => {
+    if (startAt === undefined) return 0
+    return startAt >= slides.length ? timeline.total : timeOfSlide(timeline, startAt)
+  })
+  const clock = useRef({ timeline, time: initialTime, slip: 0 })
+  const [view, setView] = useState(() => viewAt(timeline, initialTime))
+  const latestView = useRef(view)
+
+  function sync() {
+    const next = viewAt(clock.current.timeline, clock.current.time)
+    const last = latestView.current
+    if (next.current === last.current && next.isAtStart === last.isAtStart && next.isEnded === last.isEnded) return
+    latestView.current = next
+    setView(next)
+  }
+
+  // เปิดปิดโน้ตทำให้เส้นเวลาเปลี่ยน อยู่ที่ช่วงเดิม
+  useLayoutEffect(() => {
+    const now = clock.current
+    if (now.timeline === timeline) return
+    clock.current = { timeline, time: sameMoment(now.timeline, timeline, now.time), slip: 0 }
+  }, [timeline])
+
+  const [extraIds, setExtraIds] = useState<string[]>([])
+  const keep = imageWindow(view.current, slides.length)
+  const thumbIds = [...new Set([...keep.thumbs.map((index) => slides[index].photoId), ...extraIds])]
+  const fullIds = view.isEnded ? [] : [...new Set(keep.full.map((index) => slides[index].photoId))]
+  const thumbs = usePhotoUrlCache(thumbIds, 'thumb')
+  const full = usePhotoUrlCache(fullIds, 'full')
+  const readyThumbs = useDecodedUrls(thumbs.urls)
+  const readyFull = useDecodedUrls(full.urls)
+  const urls = useMemo(() => ({ ...readyThumbs, ...readyFull }), [readyThumbs, readyFull]) // รูปเต็มยังไม่มาใช้รูปย่อไปก่อน
+
+  // ขอไปแล้วแต่ไม่ได้กลับมาคือรูปถูกลบ จำไว้ จะได้ข้ามตอนย้อนด้วย
+  const [missing, setMissing] = useState<ReadonlySet<string>>(() => new Set())
+  if (thumbs.isCurrent) {
+    const gone = thumbIds.filter((id) => !thumbs.urls?.[id] && !missing.has(id))
+    if (gone.length > 0) setMissing(new Set([...missing, ...gone]))
+  }
+
+  function stateOf(index: number): SlideState {
+    const id = slides[index].photoId
+    if (missing.has(id)) return 'missing'
+    return urls[id] ? 'ready' : 'waiting'
+  }
+
+  const tick = useEffectEvent((seconds: number) => {
+    const now = clock.current
+    // หยุดอยู่ก็ยังข้ามรูปที่ถูกลบ
+    now.time = advance(now.timeline, now.time, isPlaying ? seconds : 0, stateOf)
+    if (now.slip) now.slip = Math.abs(now.slip) < 0.3 ? 0 : now.slip * Math.exp(-SLIP_DECAY * Math.min(seconds, MAX_STEP))
+    scene.current?.draw(now.time, now.slip)
+    sync()
+  })
+  useEffect(() => {
+    let last: number | undefined
+    let frame = requestAnimationFrame(function loop(at) {
+      tick(last === undefined ? 0 : (at - last) / 1000)
+      last = at
+      frame = requestAnimationFrame(loop)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
+  useImperativeHandle(ref, () => ({
+    step(direction) {
+      const now = clock.current
+      const before = scene.current?.positionAt?.(now.time)
+      now.time = stepTime(now.timeline, now.time, direction, (index) => missing.has(slides[index].photoId))
+      const after = scene.current?.positionAt?.(now.time)
+      const reach = window.innerWidth * 1.1 // ข้ามไกลแค่ไหนก็เลื่อนตามไม่เกินราวหนึ่งจอ
+      now.slip = before === undefined || after === undefined ? 0 : Math.max(-reach, Math.min(reach, before + now.slip - after))
+      sync()
+    },
+    replay() {
+      clock.current.time = 0
+      clock.current.slip = 0
+      sync()
+    },
+  }))
+
+  useEffect(() => {
+    onStatus({
+      position: view.isEnded ? slides.length : view.current,
+      isAtStart: view.isAtStart,
+      shown: { index: view.current, key: 0 },
+    })
+  }, [view, slides.length, onStatus])
+
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <Stage ref={scene} slides={slides} timeline={timeline} urls={urls} onNeedThumbs={setExtraIds} />
+    </div>
+  )
+}
+
+function useMediaQuery(query: string): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const list = window.matchMedia(query)
+      list.addEventListener('change', onChange)
+      return () => list.removeEventListener('change', onChange)
+    },
+    [query],
+  )
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false)
+}
+
+// โครงฉายรูปเต็มจอ: ปุ่ม แป้นพิมพ์ เต็มจอ กันจอดับ จอจบ และการคืนโฟกัสอยู่ที่นี่ที่เดียว การเล่นอยู่ที่ตัวเล่น
+// ใช้ฉากของธีม (stage) บนจอกว้างที่ไม่ได้ลดการเคลื่อนไหว นอกนั้นใช้แบบจางสลับ
+export default function Slideshow({ slides, stage, onClose }: { slides: Slide[]; stage?: SlideshowStage; onClose: () => void }) {
+  // จำตอน render ครั้งแรก ก่อนที่หน้าข้างหลังจะกลายเป็น inert
+  const [opener] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null))
+  const root = useRef<HTMLDivElement>(null)
+  const playButton = useRef<HTMLButtonElement>(null)
+  const replayButton = useRef<HTMLButtonElement>(null)
+
+  const player = useRef<PlayerHandle>(null)
+  const [status, setStatus] = useState<PlayerStatus>()
+  const [isPlaying, setIsPlaying] = useState(true)
+  const [isIdle, setIsIdle] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [showNotes, setShowNotes] = useState(false) // โน้ตอาจเป็นเรื่องส่วนตัว ปิดไว้ทุกครั้งที่เริ่มฉาย
+  const isEnded = (status?.position ?? 0) >= slides.length
+  const isRunning = isPlaying && !isEnded
+
+  const isWide = useMediaQuery(WIDE_QUERY)
+  const isStill = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const scene = stage && isWide && !isStill ? stage : undefined
+  const hasNotes = scene?.hasNotes === true && slides.some((slide) => slide.note)
+  // ปิดโน้ตอยู่ ฉากไม่ได้ข้อความโน้ตเลย
+  const sceneSlides = useMemo(() => (showNotes ? slides : slides.map((slide) => ({ ...slide, note: undefined }))), [slides, showNotes])
 
   // ปุ่มควบคุมซ่อนเมื่อเมาส์นิ่ง กลับมาเมื่อขยับเมาส์หรือกดแป้น
   const idleTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -177,17 +407,13 @@ export default function Slideshow({ slides, onClose }: { slides: Slide[]; onClos
   }, [isEnded])
 
   function step(direction: -1 | 1) {
-    setWanted((current) => {
-      const index = Math.min(slides.length, Math.max(0, current.index + direction))
-      return index === current.index ? current : { index, isFade: false }
-    })
+    player.current?.step(direction)
   }
 
   function replay() {
     setIsPlaying(true)
-    setWanted({ index: 0, isFade: true })
-    // มีใบเดียว ใบที่จะเล่นคือใบที่ค้างอยู่ ต้องสร้างใหม่ ซูมจึงเริ่มใหม่
-    setFrames(({ shown }) => ({ shown: shown?.index === 0 ? { ...shown, key: shown.key + 1, isFade: true } : shown }))
+    setShowNotes(false)
+    player.current?.replay()
   }
 
   function toggleFullscreen() {
@@ -219,8 +445,11 @@ export default function Slideshow({ slides, onClose }: { slides: Slide[]; onClos
   })
 
   const isHidden = isIdle && !isEnded
-  const label = shown && startsChapter(slides, shown.index) ? slides[shown.index] : undefined
-  const caption = shown && slides[shown.index].caption
+  const shown = status?.shown
+  // ฉากของธีมเขียนชื่อที่กับวันที่เอง
+  const label = !scene && shown && startsChapter(slides, shown.index) ? slides[shown.index] : undefined
+  const fadeAway = isEnded ? 'invisible' : isHidden ? 'pointer-events-none opacity-0' : ''
+  const playerProps = { ref: player, isPlaying, startAt: status?.position, onStatus: setStatus }
   // คลิกด้วยเมาส์ไม่ย้ายโฟกัส Space จึงยังหยุดหรือเล่นหลังคลิกปุ่มอื่น
   const keepFocus = { onMouseDown: (event: { preventDefault: () => void }) => event.preventDefault() }
 
@@ -236,7 +465,12 @@ export default function Slideshow({ slides, onClose }: { slides: Slide[]; onClos
       onPointerMove={onPointerMove}
       onPointerDown={wake}
     >
-      <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
+      {/* ฉากของธีมเต็มจอ แถบปุ่มจึงลอยทับด้านล่างและหายไปทั้งแถบ */}
+      <div
+        className={`flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 ${
+          scene ? `absolute inset-x-0 bottom-0 z-10 bg-linear-to-t from-viewer/90 to-transparent pt-10 transition-opacity duration-300 ${fadeAway}` : ''
+        }`}
+      >
         <p className="min-w-0 text-[16px]">
           {label && (
             <span key={shown!.key} className="slide-label inline-flex flex-wrap items-center gap-x-3">
@@ -248,15 +482,11 @@ export default function Slideshow({ slides, onClose }: { slides: Slide[]; onClos
             </span>
           )}
         </p>
-        <div
-          className={`ml-auto flex flex-wrap items-center justify-end gap-2 transition-opacity duration-300 ${
-            isEnded ? 'invisible' : isHidden ? 'pointer-events-none opacity-0' : ''
-          }`}
-        >
+        <div className={`ml-auto flex flex-wrap items-center justify-end gap-2 transition-opacity duration-300 ${fadeAway}`}>
           <span className="mr-2 text-[15px] tabular-nums text-on-viewer/80">
             {(shown?.index ?? 0) + 1} / {slides.length}
           </span>
-          <button type="button" {...keepFocus} onClick={() => step(-1)} aria-disabled={wanted.index === 0} className={BUTTON}>
+          <button type="button" {...keepFocus} onClick={() => step(-1)} aria-disabled={status?.isAtStart ?? true} className={BUTTON}>
             <span aria-hidden>‹</span> ก่อนหน้า
           </button>
           <button
@@ -271,6 +501,17 @@ export default function Slideshow({ slides, onClose }: { slides: Slide[]; onClos
           <button type="button" {...keepFocus} onClick={() => step(1)} className={BUTTON}>
             ถัดไป <span aria-hidden>›</span>
           </button>
+          {hasNotes && (
+            <button
+              type="button"
+              {...keepFocus}
+              aria-pressed={showNotes}
+              onClick={() => setShowNotes((current) => !current)}
+              className={`${BUTTON} ${showNotes ? 'bg-on-viewer/25' : ''}`}
+            >
+              โน้ต
+            </button>
+          )}
           {document.fullscreenEnabled && (
             <button type="button" {...keepFocus} onClick={toggleFullscreen} className={BUTTON}>
               {isFullscreen ? 'ออกจากเต็มจอ' : 'เต็มจอ'}
@@ -282,39 +523,15 @@ export default function Slideshow({ slides, onClose }: { slides: Slide[]; onClos
         </div>
       </div>
 
-      {/* กล่องรูปกับกรอบใช้ตัวแปรชุดเดียวกับหน้าดูรูป ธีมจึงเปลี่ยนได้ */}
-      <div className="viewer-stage grid min-h-0 flex-1 place-items-center">
-        {[leaving, shown].map(
-          (frame) =>
-            frame && (
-              <div
-                key={frame.key}
-                aria-hidden={frame === leaving || undefined}
-                data-fade={(frame === shown && frame.isFade) || undefined}
-                data-leaving={frame === leaving || undefined}
-                data-slide={frame.index}
-                className="slide col-start-1 row-start-1"
-                onAnimationEnd={(event) => {
-                  if (event.target === event.currentTarget && frame === leaving) setFrames(({ shown }) => ({ shown }))
-                }}
-              >
-                {frame.url && (
-                  // eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL
-                  <img src={frame.url} alt={slides[frame.index].caption ?? ''} draggable={false} className="slide-photo" />
-                )}
-              </div>
-            ),
-        )}
-      </div>
-
-      <p className="flex min-h-14 items-center justify-center px-6 py-2 text-center text-[17px] leading-[1.6] wrap-anywhere">{caption}</p>
+      {scene ? <ScenePlayer stage={scene} slides={sceneSlides} {...playerProps} /> : <FadePlayer slides={slides} {...playerProps} />}
 
       {isEnded && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-viewer/85">
-          <p aria-live="polite" className="font-display text-[32px] leading-[1.5]">
+        // ฉากของธีมมีภาพตอนจบของตัวเอง จึงไม่ทับด้วยพื้นทึบ
+        <div className={`absolute inset-0 z-20 flex flex-col items-center gap-5 ${scene ? 'justify-end pb-6' : 'justify-center bg-viewer/85'}`}>
+          <p aria-live="polite" className={scene ? 'sr-only' : 'font-display text-[32px] leading-[1.5]'}>
             จบแล้ว
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className={`flex flex-wrap items-center justify-center gap-3 ${scene ? 'rounded-full bg-viewer/85 p-2' : ''}`}>
             <button ref={replayButton} type="button" onClick={replay} className={BUTTON}>
               ดูอีกครั้ง
             </button>

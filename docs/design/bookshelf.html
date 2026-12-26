@@ -1,0 +1,160 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><title>สมุดของเรา · เล่มเดิม</title>
+<style>
+@font-face{font-family:Ch;src:url(fonts/chonburi-latin-400-normal.woff2)}
+@font-face{font-family:Ch;src:url(fonts/chonburi-thai-400-normal.woff2);unicode-range:U+0E00-0E7F}
+@font-face{font-family:P;src:url(fonts/ibm-plex-sans-thai-latin-400-normal.woff2)}
+@font-face{font-family:P;src:url(fonts/ibm-plex-sans-thai-thai-400-normal.woff2);unicode-range:U+0E00-0E7F}
+@font-face{font-family:P;font-weight:600;src:url(fonts/ibm-plex-sans-thai-latin-600-normal.woff2)}
+@font-face{font-family:P;font-weight:600;src:url(fonts/ibm-plex-sans-thai-thai-600-normal.woff2);unicode-range:U+0E00-0E7F}
+*{box-sizing:border-box}body{min-height:100vh;margin:0;color:#322b21;font:16px/1.6 P;background:linear-gradient(120deg,#c6ac8626,transparent 38%,#ab8d6720),#f6f1e7;--h:min(53vh,35vw);--w:calc(var(--h)*.773)}
+body:before,.cloth:before{content:'';position:absolute;inset:0;pointer-events:none;background:none;opacity:.16;mix-blend-mode:multiply}
+body.dark{background:#282925;color:#fff6dc}button,input,select{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;padding:7px 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px}button:hover{text-decoration:underline;text-underline-offset:5px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #0073cd;outline-offset:4px;box-shadow:0 0 0 4px white;z-index:30}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+header,footer,.row,nav,.below{display:flex;align-items:center}header,footer{margin:auto;width:90%;justify-content:space-between}header{height:11vh;border-bottom:1px solid #937f604d}nav{gap:12px}.primary{background:#234a43;color:#fff9e8;border-radius:4px;padding:10px 19px}.dark .primary{background:#fff2ce;color:#263830}
+.logo{font:clamp(25px,2vw,36px) Ch;gap:14px}.logo svg{width:36px;height:36px;color:#ad522e}
+.stage{display:flex;align-items:end;justify-content:center;height:calc(var(--h) + 8vh);position:relative;background:linear-gradient(116deg,transparent 8%,#fff9 24%,transparent 25%,transparent 28%,#fff8 29%,transparent 56%);isolation:isolate}.dark .stage{background:none}
+.cloth{--gold:#ffe4a5;color:var(--gold);position:relative;background:repeating-linear-gradient(0deg,#fff1 0 1px,#0001 1px 2px,transparent 2px 3px),repeating-linear-gradient(90deg,#0001 0 1px,transparent 1px 3px),var(--c);text-shadow:0 1px 2px #0008;box-shadow:inset 1px 2px 2px #fff4,inset -2px -3px 4px #0005,3px 4px 6px #32180766,12px 10px 24px #351b0838}
+.cloth:before{opacity:.6}.cloth:hover,.volume:hover{text-decoration:none}.cover{height:var(--h);width:var(--w);border-radius:6px 3px 3px 6px;display:flex;flex-direction:column;gap:0;padding:0 0 0 4%;justify-content:space-evenly;align-items:center;flex:none}
+.cover:after,.spine:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0005,#fff2 2%,transparent 5%,#0005 6.1%,#fff2 7%,transparent 9%,transparent 98%,#0002);border-radius:inherit}
+.hero{padding:0;margin-right:calc(var(--h)*.125);position:relative;transition:transform .35s}.hero:hover{transform:translateY(-6px) rotate(-1deg)}
+.title{font:calc(var(--h)*.165)/1.06 Ch;letter-spacing:-.045em}.label{letter-spacing:3px;font-weight:600;font-size:max(14px,calc(var(--h)*.033))}.plate{width:81%;height:52%;object-fit:cover;outline:1px solid #e9c683;outline-offset:5px;box-shadow:0 1px 2px #fffc,0 -2px 4px #000a}.base{font-size:max(14px,calc(var(--h)*.036));letter-spacing:1px}
+.volume{position:relative;padding:0;width:calc(var(--h)*.173);height:calc(var(--h)*var(--s));transition:transform .32s;align-items:stretch}.spine{display:flex;flex-direction:column;align-items:center;justify-content:space-between;inset:0;position:absolute;border-radius:5px;padding:26px 0 23px}.spine:after{background:linear-gradient(90deg,#0007,#fff2 14%,transparent 40%,#0002 75%,#0007)}.spine b{font:calc(var(--h)*.098) Ch;transform:rotate(90deg)}.spine svg{width:52%;height:12%;stroke-width:1.15}.rule{width:75%;border-block:1px solid;height:5px}.peek{position:absolute;left:98%;bottom:10px;transform:perspective(900px) rotateY(88deg);transform-origin:left;opacity:0;transition:transform .32s,opacity .25s;pointer-events:none}
+.volume:is(:hover,:focus-visible){z-index:20}.spine{transition:transform .32s}.volume:is(:hover,:focus-visible) .spine{transform:translateY(-10px)}.volume:is(:hover,:focus-visible) .peek{bottom:10px;opacity:1;transform:perspective(900px) rotateY(39deg)}
+.many{--h:min(48vh,29vw);--w:calc(var(--h)*.773)}.many .volume{width:5vw}.many .stage{height:65vh}.many .volume:nth-last-child(-n+4) .peek{left:auto;right:98%;transform-origin:right}.many .volume:nth-last-child(-n+4):is(:hover,:focus-visible) .peek{transform:perspective(900px) rotateY(-39deg)}
+.shelf{width:78%;margin:auto;height:19px;position:relative;background:repeating-linear-gradient(2deg,#51290222 0 1px,transparent 2px 5px),linear-gradient(#d69e67,#a66a3c 25%,#88512a);box-shadow:0 3px 3px #42250a55,0 14px 22px #49280842,0 30px 42px #42220724}.shelf:before{content:'';position:absolute;bottom:100%;height:16px;width:100%;clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);background:linear-gradient(90deg,#dcb388,#795136 40%,#946241 65%,#e3b887);z-index:-1}.many .shelf{width:95%}.single .shelf{width:55%}.single .hero{margin:0}
+.below{justify-content:center;margin:4vh auto 0;gap:5vw}.below .row{gap:10px}.dot{padding:0;width:23px;height:23px;border-radius:50%;background:var(--c);box-shadow:inset 0 1px 3px #0004}.dot.active{outline:1px solid currentColor;outline-offset:3px}.today{border-left:1px solid #ac9679;padding:0 0 0 5vw;text-align:left;gap:18px}.today img{width:100px;height:69px;object-fit:cover}.today strong{display:block;font:19px/1.6 Ch}.small,footer{font-size:14px}footer{position:absolute;bottom:2vh;left:5%;border-top:1px solid #937f604d;padding-top:1vh}.selected{font-weight:600;text-decoration:underline;text-underline-offset:5px}
+.spread{width:91%;height:69vh;margin:4vh auto 2vh;display:flex;background:var(--c);padding:11px;border-radius:10px;box-shadow:0 14px 28px #29160040}.page{width:50%;background:linear-gradient(90deg,#fffdf5,#faf7ee 92%,#ede8dd 97%,#c9c3b8);padding:3vh 2.6vw;display:flex;flex-direction:column;gap:2vh;color:#30281e;box-shadow:0 3px #e1dacb,0 5px #fffdf4}.page+.page{background:linear-gradient(90deg,#bdb9af,#f4f0e7 4%,#fffdf6 10%)}.trip{flex:1;min-height:0;display:flex;flex-direction:column;padding:0;align-items:stretch;gap:6px}.trip img{width:100%;object-fit:cover;min-height:0;flex:1}.capt{display:flex;align-items:center;gap:15px}.capt b{font:22px/1.6 Ch}.capt span:last-child{margin-left:auto}.months{justify-content:center;gap:10px}.months button{border-bottom:1px solid #a48f71}
+dialog{background:#fffcf4;color:#312c24;border:0;padding:28px;width:min(580px,90vw);max-height:92vh}dialog::backdrop{background:#171511ba}dialog .row{justify-content:space-between}h2{font:24px Ch;margin:0}input,select{padding:9px;border:1px solid #a89a88;max-width:100%}form,label{display:grid;gap:9px}dialog img{max-width:100%;max-height:65vh;object-fit:contain}.viewer{width:80vw;text-align:center;background:#171714;color:white}.result{width:100%;justify-content:start}.result img{width:74px;height:54px;object-fit:cover}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- หนังสือสามมิติ: สันกับปกยึดกันที่ขอบเดียว หมุนไปด้วยกันทั้งเล่ม ---- */
+.slot{position:absolute;left:0;bottom:0;width:0;height:var(--h);perspective:2400px;perspective-origin:calc(var(--t)*-.45) 64%;transition:transform .85s cubic-bezier(.45,.05,.2,1)}
+.slot .hit{position:absolute;bottom:0;padding:0;z-index:2;outline:0!important;box-shadow:none!important}
+.book{position:absolute;left:0;bottom:0;width:0;height:100%;transform-style:preserve-3d;transform-origin:0 100%;transition:transform .85s cubic-bezier(.45,.05,.2,1);pointer-events:none}
+.book{transition:transform .38s cubic-bezier(.25,.7,.3,1)}.away .book{transition:transform .85s cubic-bezier(.45,.05,.2,1)}
+/* เล่มใหม่เลื่อนมาถึงที่ก่อนแล้วค่อยหันปก เล่มเก่าหันกลับเป็นสันก่อนแล้วค่อยเข้าชั้น ปกจะได้ไม่กวาดทับเล่มอื่น */
+.moving .slot{transition-duration:.6s;transition-delay:.16s}.moving .slot.front{transition-delay:0s}
+.moving .book{transition:transform .46s cubic-bezier(.45,.05,.3,1)}.moving .front .book{transition:transform .62s cubic-bezier(.4,.05,.2,1) .3s}
+.stage{z-index:1}
+.halo{position:absolute;left:calc(var(--t)*-1);top:4px;width:var(--t);height:calc(100% - 4px);border-radius:5px;box-shadow:-10px 5px 18px #2b140380,10px 5px 18px #2b140380;opacity:.004;transition:opacity .3s;will-change:opacity}.peeking .halo{opacity:1}
+.spine{inset:auto;left:calc(var(--t)*-1);top:0;width:var(--t);height:100%;border-radius:5px 0 0 5px;backface-visibility:hidden}
+.board,.leaf{position:absolute;left:0;top:0;width:var(--w);height:100%;transform-origin:0 50%;transform:rotateY(90deg)}
+.board{transform-style:preserve-3d;transition:transform .85s cubic-bezier(.4,0,.25,1)}
+.board>*{position:absolute;inset:0;backface-visibility:hidden}
+.board .cover{width:100%;height:100%;border-radius:1px 3px 3px 1px}
+.slot .cloth{box-shadow:inset 1px 2px 2px #fff4,inset -2px -3px 4px #0005}
+.lining{transform:rotateY(180deg);background:linear-gradient(90deg,#fffdf5,#faf7ee 90%,#cfc9bd);border:5px solid var(--c)}
+.leaf{transform:rotateY(90deg) translateZ(-4px);height:calc(100% - 6px);top:3px;background:linear-gradient(90deg,#bdb9af,#f4f0e7 5%,#fffdf6 12%);border:4px solid var(--c);border-left:0;opacity:0}
+.opened .leaf{opacity:1}
+.dim{position:absolute;inset:0;background:#1c1208;opacity:0;transition:opacity .6s;border-radius:inherit;z-index:1}
+
+.ground{position:absolute;bottom:-9px;left:0;height:20px;border-radius:50%;background:radial-gradient(closest-side,#2b140399,#2b140300);transition:opacity .5s;opacity:.5;will-change:opacity}
+.cast{position:absolute;left:0;bottom:0;width:var(--w);height:100%;box-shadow:14px 6px 34px #351b0855,4px 2px 8px #32180755;opacity:.004;will-change:opacity;transition:opacity .08s}
+.front .cast{opacity:1;transition:opacity .3s .1s}.moving .front .cast{transition:opacity .35s .86s}
+.front.opened .cast,.away .front .cast{opacity:0;transition:opacity .1s}
+html{overflow-x:clip}.stage{overflow:visible}.book{text-align:center}
+.hit:focus-visible~.book :is(.spine,.cover){outline:3px solid #0073cd;outline-offset:2px}
+.away>:not(.stage),.away .stage{transition:opacity .35s}.away .shelf,.away .below,.away footer,.away .slot:not(.front){opacity:0}
+.slot{transition-property:transform,opacity,perspective-origin}.slot.front{perspective-origin:1px 64%}.away .stage{background:none}
+.still .slot,.still .slot *{transition:none!important}
+.spread.arrive .trip,.arrive~.months{animation:arrive .4s backwards}@keyframes arrive{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<body><main></main><dialog></dialog><script src="bookshelf-data.js"></script><script>
+const main=document.querySelector('main'),d=document.querySelector('dialog'),months='มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' '),short='ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' '),colors=['#154d50','#913d2b','#344563','#635522','#672e43','#355933','#4b375a','#794423','#23506d','#644236','#463c30','#294944'],names='ทะเล อิฐ คราม มะกอก ไวน์ ป่า พลัม อบเชย ฟ้า กาแฟ ดิน สน'.split(' ')
+let count=4,y=2026,inside=false,paint={},places=PLACES.slice(),timer,slides=[],pos=0
+const paths={book:'M12 6Q7 2 2 4V19Q7 17 12 21Q17 17 22 19V4Q17 2 12 6V21',search:'M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15l6 6',plus:'M12 4v16M4 12h16',style:'M3 6h7m4 0h7M3 17h11m4 0h3M10 3v6m8 5v6',next:'M8 5l7 7-7 7',back:'M16 5l-7 7 7 7',play:'M6 3l14 9-14 9z',out:'M12 3v13m-5-5 5 5 5-5M3 16v5h18v-5',in:'M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5',mount:'M1 19l8-13 8 13H1m12-7 4-5 6 12h-6M6 11l3 2 3-2',sun:'M2 15h20M6 15a6 6 0 0 1 12 0M12 3v3M3 7l2 2m16-2-2 2M4 18h16M7 21h10',leaf:'M4 21L18 7M6 19Q0 6 21 3Q21 23 6 19'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>',btn=(t,f,k='',c='')=>'<button class="'+c+'" onclick="'+f+'">'+(k?icon(k):'')+t+'</button>',esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),list=a=>places.filter(p=>p.year===a),color=a=>paint[a]||colors[2026-a],years=()=>Array.from({length:count},(_,i)=>2027-count+i)
+function cover(a){let ps=list(a),photo=[22,12,38,47][(2026-a)%4];return '<span class="cloth cover" style="--c:'+color(a)+'"><span><span class="label">บันทึกการเดินทาง</span><br><span class="title">'+a+'</span></span><img class="plate" alt="" src="photos/mock-photo-'+photo+'.jpg"><span class="base">'+ps.length+' สถานที่　·　'+ps.flatMap(p=>p.photos).length+' ภาพ</span></span>'}
+function render(){
+main.className=inside?'':count===12?'many':count===1?'single':''
+main.innerHTML='<header>'+(inside?btn('กลับไปชั้นหนังสือ','home()','back')+'<div class="logo">'+y+'</div>':'<div class="row logo">'+icon('book')+'สมุดของเรา</div>')+'<nav>'+(inside?btn('ฉายรูป','show(list(y),true)','play'):btn('ค้นหา','search()','search')+btn('หน้าตา','styleBox()','style'))+btn('เพิ่มสถานที่','add()','plus','primary')+'</nav></header>'+(inside?spread():shelf())
+if(!inside){place(false);wire();main.querySelectorAll('.plate').forEach(i=>i.decode().catch(()=>{}))}
+}
+function shelf(){return '<section class="stage">'+years().reverse().map(a=>'<div class="slot" data-y="'+a+'" style="--c:'+color(a)+'"><span class="ground"></span><span class="cast"></span><button class="hit" onclick="pick('+a+')"></button><div class="book"><span class="halo"></span><span class="leaf"></span><span class="board">'+cover(a).replace('</span></span>','</span></span><i class="dim"></i>')+'<span class="lining"></span></span><span class="cloth spine"><i class="dim"></i><i class="rule"></i><b>'+a+'</b>'+icon(['sun','mount','leaf'][a%3])+'<i class="rule"></i></span></div></div>').join('')+'</section><div class="shelf"></div><div class="below"><div class="row" id="paint">'+paintRow()+'</div><button class="today" onclick="paris()"><img src="photos/mock-photo-38.jpg" alt=""><span>วันนี้ในสมุด · 26 ธ.ค. 2024<strong>ปารีส · วันนี้เมื่อ 2 ปีก่อน</strong></span>'+icon('next')+'</button></div><footer><div>'+[1,4,12].map(n=>btn(n+' ปี','test('+n+')','',count===n?'selected':'')).join('')+'</div><div>'+btn('ส่งออก','save()','out')+btn('นำเข้า','loadFile()','in')+'</div></footer>'}
+function palette(n){return colors.slice(0,n).map((c,i)=>'<button title="สี'+names[i]+'" aria-label="สี'+names[i]+'" class="dot '+(color(y)===c?'active':'')+'" style="--c:'+c+'" onclick="repaint('+i+')"></button>').join('')}
+function repaint(i){paint[y]=colors[i];render();if(d.open)styleBox();(d.open?d:main).querySelectorAll('.dot')[i]?.focus()}
+function test(n){count=n;y=2026;render();main.querySelector('.selected').focus()}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,paintRow=()=>'สีปก '+y+'　'+palette(6)
+let busy=false
+/* ทุกเล่มอยู่ใน DOM ตลอด เลือกเล่มใหม่แค่คำนวณที่วางใหม่ แล้วให้ transition พาไป */
+function layout(open=false){
+ const stage=main.querySelector('.stage');if(!stage)return
+ const vw=document.documentElement.clientWidth,vh=innerHeight,many=count===12,h=many?Math.min(vh*.48,vw*.29):Math.min(vh*.53,vw*.35),w=h*.773,t=h*.19,gap=h*.125
+ stage.style.setProperty('--t',t+'px')
+ const size=a=>.84+(a%4)*.035,row=years().reverse().filter(a=>a!==y),total=w+(row.length?gap:0)+row.reduce((n,a)=>n+t*size(a),0)
+ let x=(vw-total)/2,at=x+w+gap
+ for(const e of stage.querySelectorAll('.slot')){
+  const a=+e.dataset.y,front=a===y,hit=e.querySelector('.hit'),book=e.querySelector('.book'),ground=e.querySelector('.ground'),s=size(a)
+  let hinge=x;if(!front){hinge=(at+=t*s)}
+  const opened=front&&open,peek=!front&&e.matches('.peeking')
+  e.classList.toggle('front',front);e.classList.toggle('opened',opened)
+  if(opened){
+   const bottom=stage.getBoundingClientRect().bottom+scrollY
+   e.style.transform='translate('+vw/2+'px,'+(vh*.84-bottom)+'px)'
+   book.style.transform='scale('+vw*.455/w+','+vh*.69/h+') rotateY(-90deg)'
+  }else{
+   e.style.transform='translate('+hinge+'px,0px)'
+   book.style.transform=front?'translateZ(0px) scale(1) rotateY(-90deg)':'translateZ('+(peek?235:0)+'px) scale('+s+') rotateY(0deg)'
+  }
+  e.querySelector('.board').style.transform='rotateY('+(opened?-90:90)+'deg)'
+  e.style.zIndex=front?(open?50:20):peek?30:1
+  Object.assign(hit.style,front?{left:'0px',width:w+'px',height:h+'px'}:{left:-t*s+'px',width:t*s+'px',height:h*s+'px'})
+  Object.assign(ground.style,front?{left:-w*.04+'px',width:w*1.1+'px',opacity:opened?0:.5}:{left:-t*s*1.1+'px',width:t*s*1.2+'px',opacity:.5})
+  hit.setAttribute('aria-label',(front?'เปิดสมุดปี ':'เลือกปี ')+a)
+ }
+}
+function wire(){
+ for(const e of main.querySelectorAll('.slot')){
+  const hit=e.querySelector('.hit'),peek=on=>{if(on&&(busy||main.matches('.moving'))||on===e.matches('.peeking'))return;e.classList.toggle('peeking',on&&+e.dataset.y!==y);layout()}
+  hit.onpointerenter=hit.onpointermove=()=>peek(true);hit.onpointerleave=()=>peek(false)
+  hit.onfocus=()=>hit.matches(':focus-visible')&&peek(true);hit.onblur=()=>peek(false)
+ }
+}
+/* วางทันทีโดยไม่เคลื่อน ใช้ตอนวาดหน้าใหม่หรือย่อขยายจอ */
+function place(open){main.classList.add('still');layout(open);main.offsetWidth;main.classList.remove('still')}
+function pick(a){
+ if(busy)return
+ if(a===y)return openYear(a)
+ /* ดึงออกมาให้สุดก่อน แล้วค่อยหมุนมาแทนเล่มหน้า ถ้าชี้อยู่แล้วก็ไปต่อได้เลย */
+ const e=main.querySelector('.slot[data-y="'+a+'"]'),out=e.matches('.peeking')
+ const go=()=>{
+  busy=false;y=a;main.classList.add('moving');for(const e of main.querySelectorAll('.peeking'))e.classList.remove('peeking')
+  layout();document.getElementById('paint').innerHTML=paintRow()
+  clearTimeout(pick.t);pick.t=setTimeout(()=>main.classList.remove('moving'),1220)
+ }
+ if(out||calm)return go()
+ busy=true;e.classList.add('peeking');layout();setTimeout(go,300)
+}
+function home(){
+ const from=inside;inside=false;render()
+ const focus=()=>main.querySelector('.front .hit').focus({preventScroll:true})
+ if(!from||calm)return focus()
+ busy=true;place(true);main.classList.add('away');main.offsetWidth
+ layout(false);setTimeout(()=>main.classList.remove('away'),380);setTimeout(()=>{busy=false;focus()},860)
+}
+function openYear(a){
+ if(busy)return
+ const swap=()=>{busy=false;inside=true;y=a;render();main.querySelector('.spread').classList.add('arrive');main.querySelector('button').focus({preventScroll:true})}
+ if(inside||calm)return swap()
+ busy=true;main.classList.add('away');layout(true);setTimeout(swap,880)
+}
+onresize=()=>{if(!inside&&!busy)place(false)}
+function spread(){let ps=list(y).sort((a,b)=>a.month-b.month),half=Math.ceil(ps.length/2),pages=[ps.slice(0,half),ps.slice(half)]
+return '<div class="spread" style="--c:'+color(y)+'">'+pages.map(arr=>'<div class="page" style="overflow:auto">'+(arr.length?arr.map(p=>'<button class="trip" style="min-height:130px" onclick="show([places['+places.indexOf(p)+']])"><img alt="" src="'+esc(p.photos[0].src)+'"><span class="capt"><span>'+months[p.month-1]+'</span><b>'+esc(p.name)+'</b><span>'+p.photos.length+' ภาพ</span></span></button>').join(''):btn('เพิ่มสถานที่','add()','plus'))+'</div>').join('')+'</div><div class="row months">'+short.map((s,i)=>ps.some(p=>p.month===i+1)?'':btn('+ '+s,'add('+(i+1)+')')).join('')+'</div><div class="row months">'+(y>2027-count?btn('ปีก่อนหน้า','openYear(y-1)','back'):'')+(y<2026?btn('ปีถัดไป','openYear(y+1)','next'):'')+'</div>'}
+function box(title,html,v=false){clearInterval(timer);d.className=v?'viewer':'';d.innerHTML='<div class="row"><h2>'+esc(title)+'</h2>'+btn('ปิด ×','d.close()')+'</div>'+html;if(!d.open)d.showModal()}
+d.onclose=()=>clearInterval(timer)
+function styleBox(){box('หน้าตา','<p>สีปก '+y+'</p><div class="row">'+palette(12)+'</div><br>'+btn('สลับพื้นสว่าง / มืด',"document.body.classList.toggle('dark')",'style'))}
+function search(){box('ค้นหาสถานที่','<input style="width:100%" placeholder="ชื่อสถานที่ ปี หรือเรื่องราว" oninput="results(this.value)"><div id="resultsList"></div>');results('');d.querySelector('input').focus()}
+function results(q){document.getElementById('resultsList').innerHTML=places.map((p,i)=>[p.name,p.year,p.story].join(' ').includes(q)?btn('<img alt="" src="'+esc(p.photos[0].src)+'">'+esc(p.name)+' · '+p.year,'show([places['+i+']])','','result'):'').join('')||'ไม่พบสถานที่'}
+function paris(){show([PLACES.find(p=>p.name==='ปารีส')],false,PLACES.find(p=>p.name==='ปารีส').photos.findIndex(f=>f.takenAt.startsWith('2024-12-26')))}
+function show(ps,auto=false,start=0){slides=ps.flatMap(p=>p.photos.map(f=>({...f,name:p.name,story:p.story})));if(!slides.length)return box('ยังไม่มีภาพ',btn('เพิ่มสถานที่','add()','plus'));pos=Math.max(0,start);box('','<img id="frame" alt=""><div id="caption"></div>'+btn('ก่อนหน้า','step(-1)','back')+'<button id="toggle" onclick="play()">ฉายรูป</button>'+btn('ถัดไป','step(1)','next'),true);timer=null;step(0);if(auto)play()}
+function step(n){pos=(pos+n+slides.length)%slides.length;let f=slides[pos];d.querySelector('h2').textContent=f.name+' · '+(pos+1)+' / '+slides.length;d.querySelector('img').src=f.src;d.querySelector('#caption').textContent=f.caption||f.story||''}
+function play(){if(timer){clearInterval(timer);timer=null}else timer=setInterval(()=>step(1),3500);d.querySelector('#toggle').textContent=timer?'หยุดชั่วคราว':'ฉายรูป'}
+document.onkeydown=e=>{if(d.open&&d.className==='viewer'&&['ArrowLeft','ArrowRight'].includes(e.key))step(e.key==='ArrowLeft'?-1:1)}
+function add(m=1){box('เพิ่มสถานที่ · '+y,'<form><label>ชื่อสถานที่<input required maxlength="45"></label><label>เดือน<select>'+months.map((s,i)=>'<option '+(i+1===m?'selected':'')+'>'+s+'</option>').join('')+'</select></label><label>เลือกรูป<input type="file" accept="image/*" multiple required></label>ข้อมูลที่เพิ่มอยู่ในหน้านี้จนกว่าจะรีโหลด กรุณาส่งออกเพื่อเก็บไว้<button class="primary">เพิ่มลงสมุด</button></form>');d.querySelector('form').onsubmit=async e=>{e.preventDefault();let [name,month,files]=e.target.elements;let photos=await Promise.all([...files.files].map(file=>new Promise(resolve=>{let r=new FileReader;r.onload=()=>resolve({src:r.result});r.readAsDataURL(file)})));places.push({year:y,month:month.selectedIndex+1,name:name.value,photos});d.close();openYear(y)}}
+function save(){let a=document.createElement('a');a.download='album.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({places,paint})]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function loadFile(){box('นำเข้าสมุด','<p>เลือกไฟล์ JSON ที่ส่งออกไว้เพื่อแทนที่ข้อมูลในหน้านี้</p><input type="file" accept=".json"><p></p>');d.querySelector('input').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!data.places.every(p=>typeof p.name==='string'&&Number.isInteger(p.year)&&p.year>=2015&&p.year<=2026&&Number.isInteger(p.month)&&p.month>=1&&p.month<=12&&p.photos.length&&p.photos.every(f=>/^(photos\/mock-photo-\d+\.jpg$|data:image\/)/.test(f.src))))throw Error();paint=Object.fromEntries(Object.entries(data.paint).filter(([k,v])=>colors.includes(v)));places=data.places;d.close();render()}catch{d.lastChild.textContent='อ่านไฟล์ไม่ได้'}}}
+render()
+</script></body></html>
+

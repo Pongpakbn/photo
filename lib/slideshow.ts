@@ -14,7 +14,10 @@ export type Slide = {
   month: number
   year: number
   takenAt?: string
-  caption?: string // โน้ตหลังรูปไม่เอามาฉาย อาจเป็นเรื่องส่วนตัว
+  caption?: string
+  note?: string // โน้ตหลังรูป อาจเป็นเรื่องส่วนตัว ส่วนกลางส่งให้ฉากเฉพาะเมื่อกดเปิดปุ่ม "โน้ต"
+  width: number
+  height: number
 }
 
 // เอา count ชิ้นให้กระจายเท่าๆ กันตลอดรายการ คงลำดับเดิม
@@ -23,7 +26,7 @@ function pickEvenly<T>(items: T[], count: number): T[] {
   return Array.from({ length: count }, (_, index) => items[Math.floor(((index + 0.5) * items.length) / count)])
 }
 
-function toSlide(place: PlaceWithPhotos, { id, takenAt, caption }: PlaceWithPhotos['photos'][number]): Slide {
+function toSlide(place: PlaceWithPhotos, { id, takenAt, caption, note, width, height }: PlaceWithPhotos['photos'][number]): Slide {
   return {
     photoId: id,
     placeId: place.id,
@@ -33,6 +36,9 @@ function toSlide(place: PlaceWithPhotos, { id, takenAt, caption }: PlaceWithPhot
     year: place.year,
     takenAt,
     caption,
+    note,
+    width,
+    height,
   }
 }
 

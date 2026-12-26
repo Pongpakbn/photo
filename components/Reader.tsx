@@ -93,7 +93,7 @@ export default function Reader({ year, placeId }: { year: number; placeId: strin
           onClose={closeViewer}
         />
       )}
-      {slideshow.slides && <Slideshow slides={slideshow.slides} onClose={slideshow.close} />}
+      {slideshow.slides && <Slideshow slides={slideshow.slides} stage={theme.slideshow} onClose={slideshow.close} />}
     </>
   )
 }

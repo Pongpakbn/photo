@@ -38,7 +38,7 @@ export default function YearView({ year }: { year: number }) {
         </div>
       )}
       {/* อยู่นอกเงื่อนไขข้างบน สลับธีมขณะฉายจึงฉายต่อ */}
-      {slideshow.slides && <Slideshow slides={slideshow.slides} onClose={slideshow.close} />}
+      {slideshow.slides && <Slideshow slides={slideshow.slides} stage={theme?.slideshow} onClose={slideshow.close} />}
     </>
   )
 }

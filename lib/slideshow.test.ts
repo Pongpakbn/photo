@@ -30,11 +30,12 @@ describe('placeSlides', () => {
     expect(slides.map((slide) => slide.photoId)).toEqual(Array.from({ length: count }, (_, index) => `a-${index}`))
   })
 
-  it('ไม่พาโน้ตหลังรูปไปด้วย', () => {
+  it('พาคำบรรยาย โน้ตหลังรูป และขนาดรูปไปด้วย ทั้งฉายสถานที่และทั้งปี', () => {
     const source = place('a', 1, 1)
-    source.photos[0] = { ...source.photos[0], caption: 'ใต้รูป', note: 'ความลับ' }
-    expect(placeSlides(source)[0].caption).toBe('ใต้รูป')
-    expect(JSON.stringify(placeSlides(source))).not.toContain('ความลับ')
+    source.photos[0] = { ...source.photos[0], caption: 'ใต้รูป', note: 'หลังรูป', width: 1600, height: 900 }
+    for (const slides of [placeSlides(source), yearSlides([source])]) {
+      expect(slides[0]).toMatchObject({ caption: 'ใต้รูป', note: 'หลังรูป', width: 1600, height: 900 })
+    }
   })
 })
 
