@@ -22,7 +22,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) => Promise.all(keys.filter((key) => !ACTIVE_CACHES.includes(key)).map((key) => caches.delete(key))))
-      .then(dropPhotoEntries)
+      .then(dropQueryEntries)
       .then(() => self.clients.claim()),
   )
 })
@@ -47,10 +47,14 @@ async function cacheFirst(request, cacheName) {
   return response
 }
 
-// หน้าหนึ่งเก็บครั้งเดียว ไม่ว่าเปิดด้วย ?photo= ใบไหน เพราะหน้าอ่านค่าจาก URL เอง
+// ค่าที่หน้าอ่านจาก URL เองฝั่งเบราว์เซอร์ HTML จึงเหมือนกันทุกค่า
+const CLIENT_PARAMS = ['photo', 'm', 'compare', 'country', 'year', 'month', 'id']
+const hasClientParam = (url) => CLIENT_PARAMS.some((name) => url.searchParams.has(name))
+
+// หน้าหนึ่งเก็บครั้งเดียว ไม่ว่าเปิดด้วย query แบบไหน
 function pageKey(href) {
   const url = new URL(href)
-  url.searchParams.delete('photo')
+  for (const name of CLIENT_PARAMS) url.searchParams.delete(name)
   url.hash = ''
   return url.href
 }
@@ -71,23 +75,36 @@ async function cachePage(href) {
   }
 }
 
-// รุ่นก่อนเก็บแยกตาม ?photo= ย้ายมาใช้กุญแจเดียว หน้าที่เคยเปิดออฟไลน์ได้จะได้ยังเปิดได้
-async function dropPhotoEntries() {
-  for (const name of [PAGE_CACHE, RSC_CACHE]) {
-    const cache = await caches.open(name)
-    for (const request of await cache.keys()) {
-      if (!new URL(request.url).searchParams.has('photo')) continue
-      const key = pageKey(request.url)
-      if (name === PAGE_CACHE && !(await cache.match(key, { ignoreVary: true }))) {
-        await cache.put(key, await cache.match(request, { ignoreVary: true }))
-      }
-      await cache.delete(request, { ignoreVary: true })
-    }
+// รุ่นก่อนเก็บแยกตาม query ย้ายมาใช้กุญแจเดียว หน้าที่เคยเปิดออฟไลน์ได้จะได้ยังเปิดได้
+async function dropQueryEntries() {
+  const pages = await caches.open(PAGE_CACHE)
+  for (const request of await pages.keys()) {
+    if (!hasClientParam(new URL(request.url))) continue
+    const key = pageKey(request.url)
+    if (!(await pages.match(key, { ignoreVary: true }))) await pages.put(key, await pages.match(request, { ignoreVary: true }))
+    await pages.delete(request, { ignoreVary: true })
   }
+  const payloads = await caches.open(RSC_CACHE)
+  for (const request of await payloads.keys()) {
+    if (new URL(request.url).searchParams.has('photo')) await payloads.delete(request, { ignoreVary: true })
+  }
+}
+
+// ไฟล์ที่โหลดก่อน Service Worker เริ่มทำงานไม่ผ่าน fetch ข้างล่าง หน้าเว็บจึงส่งรายชื่อมาให้เก็บ
+async function cacheAssets(urls) {
+  const cache = await caches.open(ASSET_CACHE)
+  await Promise.all(
+    urls.map(async (href) => {
+      const url = new URL(href)
+      if (url.origin !== self.location.origin || !url.pathname.startsWith('/_next/static/')) return
+      if (!(await cache.match(href))) await cache.add(href).catch(() => {})
+    }),
+  )
 }
 
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'cache-page') event.waitUntil(cachePage(event.data.url))
+  if (event.data?.type === 'cache-assets') event.waitUntil(cacheAssets(event.data.urls))
 })
 
 async function pageNetworkFirst(request) {

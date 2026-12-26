@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { activeThemeId, DEFAULT_THEME_ID, readStoredTheme, storeTheme, THEME_IDS, toThemeId } from './theme-choice'
 import { THEMES } from './themes'
@@ -28,5 +29,29 @@ describe('การเลือกธีม', () => {
   it('ทุกรหัสธีมมีชื่อ ภาพตัวอย่าง และตัวโหลด', () => {
     expect(THEMES.map((theme) => theme.id)).toEqual([...THEME_IDS])
     for (const theme of THEMES) expect(theme.name && theme.preview && theme.load).toBeTruthy()
+  })
+})
+
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+
+// ตัวแปรที่บล็อก [data-theme="<id>"] { ... } ตั้งค่าไว้
+function variablesOf(id: string): string[] {
+  const block = read('app/globals.css').match(new RegExp(`\\[data-theme="${id}"\\]\\s*\\{([^}]*)\\}`))
+  return [...(block?.[1] ?? '').matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]).sort()
+}
+
+describe('ไฟล์ของธีม', () => {
+  it('ทุกธีมนอกจากเล่มเดิมตั้งตัวแปรครบชุดเดียวกัน', () => {
+    const wanted = variablesOf('polaroid')
+    expect(wanted.length).toBeGreaterThan(20)
+    for (const id of THEME_IDS.filter((id) => id !== 'classic')) expect({ id, variables: variablesOf(id) }).toEqual({ id, variables: wanted })
+  })
+
+  it('ภาพตัวอย่างมีไฟล์จริงและถูกเก็บไว้ใช้ออฟไลน์', () => {
+    const worker = read('public/sw.js')
+    for (const { preview } of THEMES) {
+      expect({ preview, exists: existsSync(new URL(`../public${preview}`, import.meta.url)) }).toEqual({ preview, exists: true })
+      expect(worker).toContain(`'${preview}'`)
+    }
   })
 })

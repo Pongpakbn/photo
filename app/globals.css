@@ -23,6 +23,7 @@
 @theme static {
   --color-surface: #ffffff; /* ช่องกรอก การ์ด กรอบรูปย่อ */
   --color-danger: #b8351f;
+  --color-on-print-danger: #b8351f; /* ข้อความผิดพลาดบนขอบขาวของรูป (หลังรูป) ธีมมืดที่ใช้แดงอ่อนอ่านบนกระดาษไม่ออก */
   --color-notice: #fbeabf; /* แถบเตือนสำรองข้อมูล */
   --color-primary: var(--color-ink); /* ปุ่มหลัก */
   --color-on-primary: var(--color-paper);
@@ -51,6 +52,7 @@
   --viewer-gutter: 0.75rem 0;
   --viewer-dot: none;
   --viewer-solid: 92%; /* ความทึบของพื้นหน้าดูรูป */
+  --photo-crop: 50% 35%; /* รูปที่ถูกตัดขอบเลื่อนกรอบตัดไปทางบน */
 }
 
 .viewer-backdrop {
@@ -180,6 +182,7 @@
   max-width: none;
   height: 100%;
   object-fit: cover;
+  object-position: var(--photo-crop);
 }
 .time-pair-left img {
   left: 0;
@@ -252,6 +255,7 @@
   --color-paper: #fffcf3;
   --color-surface: #fffefa;
   --color-danger: #922d1f;
+  --color-on-print-danger: #922d1f;
   --color-notice: #fbeabf;
   --color-primary: #1d5047; /* ต้นแบบ #20574e ได้ 4.3:1 ตรงแถบเงา */
   --color-on-primary: #ffffff;

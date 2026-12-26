@@ -37,7 +37,7 @@ export default function ThemePicker() {
         หน้าตา
       </button>
       {isOpen && (
-        <ul aria-label="เลือกหน้าตา" className="paper absolute top-full right-0 z-40 mt-2 flex w-max gap-3 rounded-2xl border border-line p-3">
+        <ul aria-label="เลือกหน้าตา" className="paper absolute top-full right-0 z-40 mt-2 grid max-h-[calc(100dvh-7rem)] w-max grid-cols-3 gap-2 overflow-y-auto rounded-2xl border border-line p-3 text-ink">
           {THEMES.map((theme) => (
             <li key={theme.id}>
               <button

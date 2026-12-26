@@ -36,7 +36,7 @@ export default function PhotoBack({ takenAt, text, draft, textRef, onChange, onR
       <div className="flex items-center justify-between gap-3 text-[13px] text-on-print-muted">
         {draft?.isFailed ? (
           <span className="flex flex-wrap items-center gap-x-3">
-            <span role="alert" className="text-[14px] font-medium text-danger">บันทึกไม่สำเร็จ ข้อความยังอยู่</span>
+            <span role="alert" className="text-[14px] font-medium text-on-print-danger">บันทึกไม่สำเร็จ ข้อความยังอยู่</span>
             <button type="button" onClick={onRetry} className="min-h-11 font-semibold underline">
               ลองใหม่
             </button>

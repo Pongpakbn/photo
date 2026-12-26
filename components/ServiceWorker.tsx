@@ -19,5 +19,27 @@ export default function ServiceWorker() {
     navigator.serviceWorker.ready.then((registration) => registration.active?.postMessage({ type: 'cache-page', url: location.href })).catch(() => {})
   }, [pathname])
 
+  // บอกไฟล์ /_next/static/ ที่โหลดไปแล้ว (โค้ด CSS ฟอนต์) ให้เก็บ เปิดครั้งแรกครั้งเดียวก็ใช้ออฟไลน์ได้
+  // ฟังต่อไปเรื่อยๆ ธีมหรือแผนที่ที่โหลดทีหลังจึงถูกส่งด้วย
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return
+    let observer: PerformanceObserver | undefined
+    let isCancelled = false
+    navigator.serviceWorker.ready
+      .then((registration) => {
+        if (isCancelled) return
+        observer = new PerformanceObserver((list) => {
+          const urls = list.getEntries().flatMap((entry) => (entry.name.includes('/_next/static/') ? [entry.name] : []))
+          if (urls.length > 0) registration.active?.postMessage({ type: 'cache-assets', urls })
+        })
+        observer.observe({ type: 'resource', buffered: true })
+      })
+      .catch(() => {})
+    return () => {
+      isCancelled = true
+      observer?.disconnect()
+    }
+  }, [])
+
   return null
 }

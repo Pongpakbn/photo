@@ -155,9 +155,8 @@ button.pl-print:focus-visible {
 }
 /* รูปที่ถูกตัด (รูปคู่ รูปใหญ่ ราวปี ราวเดือน) เลื่อนกรอบตัดไปทางบน ยอดของรูปแนวตั้งจะได้หายน้อยลง
    ต่ำกว่า 35% รูปแนวตั้งที่ของสำคัญอยู่ล่างเสียมากกว่าที่รูปของอยู่บนได้คืน รูปในหน้าสถานที่ไม่ถูกตัดจึงไม่เกี่ยว */
-.pl-print > img,
-.pl-pair .time-pair-side img {
-  object-position: 50% 35%;
+.pl-print > img {
+  object-position: var(--photo-crop);
 }
 .pl-plain .pl-print {
   box-shadow:
