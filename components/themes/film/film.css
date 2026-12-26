@@ -233,6 +233,290 @@
   min-height: 44px;
   accent-color: var(--color-primary);
 }
+
+/* ฉากฉายรูป (SlideshowStage) ถอดจาก docs/design/slideshow.html#film สีเป็นของโต๊ะไฟ
+   --h คือหน่วยของฟิล์ม (px) --grain กับ --rail คือลายที่ฉากสร้างเอง */
+.fm-show {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #100e0d;
+  color: #fff8ec;
+  user-select: none;
+}
+.fm-show-lamp {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--grain),
+    linear-gradient(0deg, #100e0d 0%, #211b17 10%, transparent 15%, transparent 95%, #4028179e 100%),
+    radial-gradient(ellipse 69% 85% at 49% 44%, #fffced 38%, #ffebc5 69%, #957458);
+}
+.fm-show-band {
+  position: absolute;
+  right: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.fm-show-belt {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  box-shadow: 0 3px 5px #18090392, 0 9px 24px #210e0570, 0 -2px 6px #27140780;
+  will-change: transform;
+}
+.fm-show-base {
+  position: absolute;
+  inset: 6% 0;
+  background: var(--grain), #150e0afb;
+}
+.fm-show-holes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 6.1%;
+  background-size: 100% 100%;
+}
+.fm-show-holes:last-child {
+  top: auto;
+  bottom: 0;
+  transform: scaleY(-1);
+}
+.fm-show-cell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.fm-show-cell > div:first-child {
+  position: absolute;
+  right: 0;
+  left: 0;
+  will-change: opacity;
+}
+.fm-show-frame {
+  position: absolute;
+  inset: 0;
+  background: #120e0c;
+}
+.fm-show-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 0 0 2px #090706, 0 0 5px 2px #080503;
+  pointer-events: none;
+}
+.fm-show-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* ห้ามตัดขอบ */
+}
+.fm-show-lead {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 calc(var(--h) * 0.09);
+  background:
+    var(--grain),
+    radial-gradient(ellipse at 78% 14%, transparent, #10090673),
+    linear-gradient(#150b082f, #13080556),
+    var(--c);
+  color: #fff8ec;
+}
+.fm-show-lead b {
+  line-height: 1.4;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.fm-show-lead i {
+  font-size: calc(var(--h) * 0.043);
+  font-style: normal;
+}
+.fm-show-lead em {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  margin-top: calc(var(--h) * 0.05);
+  overflow-wrap: anywhere;
+  font-size: calc(var(--h) * 0.039);
+  font-style: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.fm-show-edge {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  color: #ffb561;
+  font-size: max(14px, calc(var(--h) * 0.021));
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-shadow: 0 0 3px #fc621982;
+  white-space: nowrap;
+}
+.fm-show-edge span {
+  font-family: Consolas, monospace;
+  letter-spacing: 0.12em;
+}
+/* บาร์โค้ดสมมติ เฟรมแคบให้หดก่อนตัวหนังสือ */
+.fm-show-edge i {
+  flex: 0 1 calc(var(--h) * 0.142);
+  min-width: 0;
+  height: 0.82em;
+  background: repeating-linear-gradient(90deg, currentColor 0 2%, transparent 2% 5%, currentColor 5% 6%, transparent 6% 8%, currentColor 8% 12%, transparent 12% 15%, currentColor 15% 16%, transparent 16% 21%);
+  opacity: 0.85;
+}
+/* คำบรรยายอยู่เหนือแถบปุ่ม มีโน้ตแล้วสูงขึ้นไปทับขอบฟิล์มด้านล่างได้ */
+.fm-show-sub {
+  position: absolute;
+  right: 8%;
+  bottom: 56px;
+  left: 8%;
+  text-align: center;
+  font-size: clamp(18px, 2.8vh, 30px);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 4px #000, 0 0 10px #000;
+  pointer-events: none;
+}
+.fm-show-sub p,
+.fm-show-sub small {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  -webkit-box-orient: vertical;
+}
+.fm-show-sub p {
+  -webkit-line-clamp: 2;
+}
+.fm-show-sub small {
+  color: #f1debf;
+  font-size: max(14px, 0.78em);
+  -webkit-line-clamp: 3;
+}
+.fm-show-count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    var(--grain),
+    linear-gradient(transparent 82%, #110c09d9 92%),
+    radial-gradient(ellipse, #f5ecd5, #c7b697 68%, #71604e);
+  color: #1a1512;
+}
+.fm-show-count svg {
+  width: 78vmin;
+  height: 78vmin;
+  overflow: visible;
+}
+.fm-show-count text {
+  fill: currentColor;
+  font-family: var(--font-display);
+}
+/* ฉากจบ: ฟิล์มเรียงบนโต๊ะไฟ ตำแหน่งคิดใน endSheet (lib/slideshow-film.ts) สัดส่วนเท่าฟิล์มเส้นใหญ่ */
+.fm-show-sheet {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+/* เส้นยาวเลยขอบจอข้างละ --bleed เลื่อนเข้ามาแล้วไม่เห็นปลาย */
+.fm-show-strip {
+  --bleed: 60vw;
+  position: absolute;
+  right: calc(var(--bleed) * -1);
+  left: calc(var(--bleed) * -1);
+  will-change: transform;
+}
+.fm-show-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    var(--rail) calc(var(--bleed) + var(--origin)) 0 / var(--tile) 6.1% repeat-x,
+    var(--rail) calc(var(--bleed) + var(--origin)) 100% / var(--tile) 6.1% repeat-x,
+    linear-gradient(transparent 6%, #150e0afb 6% 94%, transparent 94%);
+  filter: drop-shadow(0 3px 5px #18090366);
+}
+.fm-show-mini {
+  position: absolute;
+  background: #120e0c;
+  box-shadow: 0 0 0 1px #090706;
+}
+.fm-show-mini img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* ห้ามตัดขอบ */
+}
+.fm-show-tag {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 8px 0 10px;
+  background:
+    linear-gradient(#150b082f, #13080556),
+    var(--c);
+  color: #fff8ec;
+}
+.fm-show-tag b {
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.fm-show-tag i {
+  font-size: 13px;
+  font-style: normal;
+  line-height: 1.4;
+}
+/* ชื่อสถานที่เขียนในช่องสว่างใต้เส้น ใช้เมื่อที่เยอะจนไม่มีเฟรมชื่อ */
+.fm-show-name {
+  position: absolute;
+  top: 100%;
+  overflow: hidden;
+  opacity: var(--names, 0);
+  color: #2a1b10;
+  font-size: clamp(14px, calc(var(--gap) * 0.56), 20px);
+  font-weight: 600;
+  line-height: var(--gap);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  will-change: opacity;
+}
+/* ชิดซ้ายแนวเดียวกับปุ่มตอนจบซึ่งอยู่กลางจอ */
+.fm-show-summary {
+  position: absolute;
+  bottom: 36px;
+  left: 5%;
+  max-width: 32%;
+  margin: 0;
+  overflow: hidden;
+  color: #d8cdb6;
+  font-size: clamp(15px, 1.9vh, 20px);
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fm-show-summary b {
+  margin-right: 0.6em;
+  color: #fff8ec;
+  font-size: 1.25em;
+  font-weight: 600;
+}
+.fm-show-rehearsal {
+  position: absolute;
+  inset: 0;
+  opacity: 0.004; /* 0 เบราว์เซอร์ไม่วาด */
+  pointer-events: none;
+}
 .fm-slider span {
   font-variant-numeric: tabular-nums;
 }

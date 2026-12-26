@@ -4,8 +4,10 @@ import '@fontsource/bai-jamjuree/600.css'
 import '../../theme-base.css'
 import './film.css'
 import { coversOfMonth, MONTHS, yearCoverPhoto } from '@/lib/covers'
+import { buildFilm } from '@/lib/slideshow-film'
 import type { PlaceWithPhotos, YearSummary } from '@/lib/store'
-import type { ViewPhoto } from '@/lib/themes'
+import type { SlideshowStage, ViewPhoto } from '@/lib/themes'
+import Stage from './SlideshowStage'
 
 export { default as Home } from './Home'
 export { default as Place } from './Place'
@@ -13,6 +15,7 @@ export { default as Year } from './Year'
 
 export const placeImages = 'thumbs'
 export const hasTimePair = true
+export const slideshow: SlideshowStage = { buildTimeline: (slides) => buildFilm(slides).timeline, Stage, hasNotes: true }
 export const fonts = ['400 16px "Bai Jamjuree"', '600 16px "Bai Jamjuree"']
 
 export function homeThumbIds(years: YearSummary[]): string[] {

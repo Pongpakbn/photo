@@ -23,7 +23,7 @@ export type Slide = {
 }
 
 // เอา count ชิ้นให้กระจายเท่าๆ กันตลอดรายการ คงลำดับเดิม
-function pickEvenly<T>(items: T[], count: number): T[] {
+export function pickEvenly<T>(items: T[], count: number): T[] {
   if (items.length <= count) return items
   return Array.from({ length: count }, (_, index) => items[Math.floor(((index + 0.5) * items.length) / count)])
 }
