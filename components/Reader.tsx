@@ -21,6 +21,13 @@ export default function Reader({ year, placeId }: { year: number; placeId: strin
   const searchParams = useSearchParams()
   const [viewingId, setViewingId] = useState(() => searchParams.get('photo') ?? undefined)
   const [thumbIds, setThumbIds] = useState<string[]>([])
+  const [fullIds, setFullIds] = useState<string[]>([])
+  // สลับธีมแล้วรูปเต็มที่ธีมก่อนขอไว้ไม่ใช้แล้ว ธีมใหม่จะขอเองถ้าต้องการ
+  const [fullFor, setFullFor] = useState(theme)
+  if (fullFor !== theme) {
+    setFullFor(theme)
+    setFullIds([])
+  }
   // เลือกผลค้นหาของสถานที่ที่เปิดอยู่แล้ว หน้านี้ไม่ mount ใหม่ จึงรับค่าตรงนี้
   // แล้วให้หน้าของธีม mount ใหม่ (visit) จะได้ไปที่รูปนั้นเหมือนเปิดจากลิงก์
   const { picked } = useSearch()
@@ -35,6 +42,7 @@ export default function Reader({ year, placeId }: { year: number; placeId: strin
   const wantsFull = theme?.placeImages === 'full'
   const full = usePhotoUrlCache(place && theme ? (wantsFull ? place.photos.map((photo) => photo.id) : []) : undefined, 'full')
   const thumbs = usePhotoUrlCache(place && theme && !wantsFull ? thumbIds : [], 'thumb')
+  const requested = usePhotoUrlCache(place && theme && !wantsFull ? fullIds : [], 'full')
 
   if (place === null || (place && place.year !== year)) notFound()
   if (!theme || !place) return <main className="min-h-dvh" />
@@ -66,6 +74,8 @@ export default function Reader({ year, placeId }: { year: number; placeId: strin
             photos={photos}
             thumbUrls={thumbs.urls ?? {}}
             onNeedThumbs={setThumbIds}
+            fullUrls={requested.urls ?? {}}
+            onNeedFull={setFullIds}
             onOpenPhoto={setViewingId}
             viewingPhotoId={isViewing ? viewingId : undefined}
             onPlay={photos.length > 0 ? () => slideshow.play(placeSlides(place)) : undefined}

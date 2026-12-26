@@ -331,6 +331,42 @@
   --font-display: "Chonburi", serif;
 }
 
+[data-theme="film"] {
+  color-scheme: dark;
+  --color-desk: #151819;
+  --color-ink: #f8f3e6;
+  --color-muted: #c3beb1;
+  --color-line: #3a3f40;
+  --color-field: #7d8283;
+  --color-paper: #202425;
+  --color-surface: #242829;
+  --color-danger: #ff9a86;
+  --color-on-print-danger: #a3301d;
+  --color-notice: #4a3b14;
+  --color-primary: #ffb34d;
+  --color-on-primary: #171916;
+  --color-on-ink: #171916;
+  --color-mark: #7a5a10;
+  --color-scrim: rgb(0 0 0 / 0.66);
+  --color-viewer: #0c0e0f;
+  --color-on-viewer: #f8f3e6;
+  --color-print: #fffdf6;
+  --color-on-print: #171916;
+  --color-on-print-muted: #55574f;
+  --color-stage: #1c2021;
+  --color-stage-edge: #2e3334;
+  --color-stage-shadow: rgb(0 0 0 / 0.5);
+  --color-page-shade: rgb(0 0 0 / 0.4);
+  --shadow-button: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-print: 0 6px 25px rgb(0 0 0 / 0.45);
+  --shadow-viewer: 0 8px 32px rgb(0 0 0 / 0.6);
+  --viewer-gutter: 22px 18px;
+  --viewer-dot: inline-block;
+  --viewer-solid: 98%;
+  --font-sans: "Bai Jamjuree", "IBM Plex Sans Thai", sans-serif;
+  --font-display: "Bai Jamjuree", sans-serif;
+}
+
 body {
   background: var(--color-desk);
   color: var(--color-ink);

@@ -6,12 +6,12 @@ import ThemeHeader from '@/components/ThemeHeader'
 import { clockTime, MONTH_NAMES } from '@/lib/thai-date'
 import type { PlaceProps } from '@/lib/themes'
 import { useBoxSize, useNearPhotos, useRevealPhoto } from '@/lib/use-near-photos'
-import { groupByDay, justifyRows } from '@/lib/wall'
+import { groupByDay, justifyRows, THUMB_WIDTH } from '@/lib/wall'
 import { BRAND } from './brand'
 
 const GAP = 12
 
-export default function Place({ place, photos, thumbUrls, onNeedThumbs, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
+export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls, onNeedFull, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
   const { element, setElement, size } = useBoxSize()
   const target = Math.round(Math.min(240, Math.max(150, (size?.viewportHeight ?? 0) * 0.22)))
   const numberOf = new Map(photos.map((photo, index) => [photo.id, index + 1]))
@@ -26,7 +26,15 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, onOpenPh
   }))
   const rows = days.flatMap((day) => day.rows)
 
-  useNearPhotos({ element, rows, onNeed: onNeedThumbs })
+  const widths = new Map(rows.flatMap((row) => row.items.map(({ item, width }) => [item.id, width] as const)))
+  useNearPhotos({
+    element,
+    rows,
+    onNeed: (ids) => {
+      onNeedThumbs(ids)
+      onNeedFull(ids.filter((id) => (widths.get(id) ?? 0) > THUMB_WIDTH))
+    },
+  })
   useRevealPhoto(element, rows.length > 0, viewingPhotoId)
 
   return (
@@ -63,7 +71,7 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, onOpenPh
             {day.rows.map((row) => (
               <div key={row.key} data-row={row.key} className="th-justified tl-strip" style={{ gap: GAP }}>
                 {row.items.map(({ item: photo, width }) => (
-                  <PhotoTile key={photo.id} photo={photo} url={thumbUrls[photo.id]} onOpen={onOpenPhoto} className="th-tile" style={{ width }} frameStyle={{ height: row.height }}>
+                  <PhotoTile key={photo.id} photo={photo} url={fullUrls[photo.id] ?? thumbUrls[photo.id]} onOpen={onOpenPhoto} className="th-tile" style={{ width }} frameStyle={{ height: row.height }}>
                     <span className="th-caption">
                       {photo.takenAt && clockTime(photo.takenAt) && <time>{clockTime(photo.takenAt)}</time>}
                       {photo.caption ? ` ${photo.caption}` : <span className="sr-only"> รูปที่ {numberOf.get(photo.id)}</span>}

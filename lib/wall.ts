@@ -3,6 +3,7 @@ import { shortDate } from './thai-date'
 
 export const MIN_RATIO = 3 / 4
 export const MAX_RATIO = 16 / 9
+export const THUMB_WIDTH = 480 // รูปย่อยาวเท่านี้ ใบที่แสดงกว้างกว่าควรใช้รูปเต็ม
 
 // สัดส่วนกรอบรูป รูปที่ผอมหรือกว้างกว่าช่วงนี้อยู่ในกรอบแบบเว้นขอบขาว ไม่ตัดขอบ
 export function frameRatio(width: number, height: number): number {

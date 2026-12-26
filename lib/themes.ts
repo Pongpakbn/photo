@@ -45,6 +45,9 @@ export type PlaceProps = {
   thumbUrls: PhotoUrls // เฉพาะรูปที่ธีมขอผ่าน onNeedThumbs
   onNeedThumbs: (photoIds: string[]) => void // ส่งชุดที่ต้องใช้ตอนนี้ทั้งหมด ใบที่ไม่อยู่ในชุดถูกคืนหน่วยความจำ
   onOpenPhoto: (photoId: string) => void // เปิดหน้าดูรูปของส่วนกลาง
+  // สำหรับธีมที่ใช้รูปย่อแต่ขอรูปเต็มบางใบ (ใบที่แสดงกว้างกว่ารูปย่อ) ส่งชุดที่ต้องใช้ตอนนี้ทั้งหมด ใบที่ไม่ขอแล้วถูกคืนหน่วยความจำ
+  fullUrls: PhotoUrls
+  onNeedFull: (photoIds: string[]) => void
   // รูปที่หน้าดูรูปเปิดทับอยู่ ธีมต้องหยุดฟังคีย์ลัดของตัวเอง ถ้าธีมเพิ่งถูกสลับเข้ามาให้แสดงรูปนี้
   // รูปย่อที่กดได้ต้องมี data-photo-id ส่วนกลางใช้คืนโฟกัส
   viewingPhotoId?: string
@@ -82,6 +85,11 @@ const INFO: Record<ThemeId, Omit<ThemeInfo, 'id'>> = {
     name: 'ไทม์ไลน์',
     preview: '/themes/timeline.webp',
     load: () => import('../components/themes/timeline'),
+  },
+  film: {
+    name: 'ม้วนฟิล์ม',
+    preview: '/themes/film.webp',
+    load: () => import('../components/themes/film'),
   },
   classic: {
     name: 'เล่มเดิม',

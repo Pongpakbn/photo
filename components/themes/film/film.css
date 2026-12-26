@@ -1,0 +1,238 @@
+/* ธีมม้วนฟิล์ม ถอดจาก docs/design/b.html ชื่อคลาสขึ้นต้น fm- ฉากมืดทั้งธีม */
+[data-theme="film"] .th-page h1,
+[data-theme="film"] .th-page h2,
+[data-theme="film"] .th-brand,
+[data-theme="film"] .th-empty-title {
+  font-weight: 600;
+}
+[data-theme="film"] .turn-button {
+  border-radius: 4px;
+}
+/* สีประจำที่บางสีเข้มจนกลืนพื้น จึงมีขอบอ่อน */
+.fm-dot,
+[data-theme="film"] .th-dot {
+  box-shadow: 0 0 0 1.5px rgb(248 243 230 / 0.7);
+}
+
+.fm-body {
+  margin: 3vh 5.5% 0;
+}
+.fm-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 61%;
+  gap: 4%;
+  height: 47vh;
+  min-height: 340px;
+  background: #212527;
+}
+.fm-hero article {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 8px 0 8px 3vw;
+}
+.fm-tag {
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.fm-hero h1 {
+  margin: 6px 0;
+  font-size: clamp(34px, 3.6vw, 62px);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.fm-open,
+.fm-side {
+  align-self: flex-start;
+  justify-content: flex-start;
+  margin-top: 8px;
+  text-align: left;
+}
+.fm-side {
+  margin-top: 2px;
+}
+.fm-side small {
+  display: block;
+}
+.fm-gap {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.fm-shot {
+  min-width: 0;
+  height: 100%;
+}
+.fm-shot > a {
+  display: block;
+  height: 100%;
+}
+.fm-shot .time-pair-stage {
+  height: 100%;
+}
+.fm-section {
+  margin-top: 2.5vh;
+}
+.fm-years {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 8px;
+}
+.fm-year > a {
+  position: relative;
+  display: block;
+  height: 16vh;
+  overflow: hidden;
+  background: #070909;
+}
+.fm-year > a .th-cover {
+  opacity: 0.66;
+}
+.fm-year > a:hover .th-cover,
+.fm-year > a:focus-visible .th-cover {
+  opacity: 1;
+}
+.fm-year b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 0 14px;
+  background: rgb(20 23 25 / 0.85);
+  color: #fff;
+  font-size: 34px;
+}
+
+/* หน้าปี */
+.fm-months {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px 12px;
+  margin: 0 5.5%;
+}
+.fm-month h2 {
+  border-top: 1px solid var(--color-line);
+  padding-top: 6px;
+  font-size: 18px;
+}
+.fm-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 24vh;
+}
+.fm-tiles a {
+  position: relative;
+  display: block;
+  flex: 1 0 auto;
+  height: 7vh;
+  min-height: 52px;
+  overflow: hidden;
+}
+.fm-tiles a:only-child {
+  height: 24vh;
+}
+.fm-tiles a:first-child:nth-last-child(2),
+.fm-tiles a:first-child:nth-last-child(2) ~ a {
+  height: 11.6vh;
+}
+.fm-tiles a .th-cover,
+.fm-tiles a .th-blank {
+  position: absolute;
+  inset: 0;
+}
+.fm-plate {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 8px);
+  padding: 1px 8px;
+  background: rgb(19 32 25 / 0.92);
+  color: #fff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.fm-plate > span {
+  min-width: 0;
+}
+.fm-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24vh;
+  border: 1px dashed var(--color-line);
+  color: var(--color-primary);
+}
+
+/* หน้าสถานที่: ฟิล์มเส้นเดียวเลื่อนแนวนอน รูเจาะบนล่างวาดด้วยพื้นหลังที่เลื่อนไปพร้อมฟิล์ม */
+.fm-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 1vh;
+  overflow-x: auto;
+  padding: 0 5.5%;
+  background: #070809;
+}
+.fm-cell {
+  position: relative;
+  flex: none;
+  padding-bottom: 26px;
+}
+.fm-cell::before,
+.fm-cell::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: -16px;
+  height: 11px;
+  background: repeating-linear-gradient(90deg, #c8bda2 0 14px, transparent 14px 28px);
+  opacity: 0.55;
+}
+.fm-cell::before {
+  top: 8px;
+}
+.fm-cell::after {
+  bottom: 8px;
+}
+.fm-edge {
+  height: 58px;
+  padding-top: 24px;
+}
+.fm-edge h2 {
+  width: max-content;
+  color: var(--color-primary);
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.fm-strip .th-frame {
+  background: #000;
+}
+.fm-no {
+  margin-right: 8px;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+.fm-strip .th-tile:has(.th-caption) .note-fold {
+  bottom: 30px;
+}
+.fm-slider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 1.5vh 5.5% 0;
+}
+.fm-slider input {
+  flex: 1;
+  min-height: 44px;
+  accent-color: var(--color-primary);
+}
+.fm-slider span {
+  font-variant-numeric: tabular-nums;
+}
