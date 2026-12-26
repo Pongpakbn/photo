@@ -16,7 +16,9 @@ export function createNoteSaver({ save, delayMs = 600, onUnsavedChange }: Option
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
   const running = new Map<string, Promise<boolean>>()
   const listeners = new Set<() => void>()
+  const shown = new Map<string, number>() // รูปที่หน้าดูรูปเปิดอยู่
   let hadUnsaved = false
+  const notify = () => listeners.forEach((listener) => listener())
 
   function put(photoId: string, draft: NoteDraft | undefined) {
     if (draft) drafts.set(photoId, draft)
@@ -26,7 +28,7 @@ export function createNoteSaver({ save, delayMs = 600, onUnsavedChange }: Option
       hadUnsaved = hasUnsaved
       onUnsavedChange?.(hasUnsaved)
     }
-    listeners.forEach((listener) => listener())
+    notify()
   }
 
   const isUnsaved = (photoId: string) => {
@@ -72,6 +74,19 @@ export function createNoteSaver({ save, delayMs = 600, onUnsavedChange }: Option
     isUnsaved,
     hasUnsaved: () => hadUnsaved, // ของรูปใบไหนก็ตาม
     flush,
+    // หน้าดูรูปบอกว่าเปิดใบไหนอยู่ ใบนั้นแจ้งผลการบันทึกในหน้าดูรูปเอง คืนฟังก์ชันสำหรับตอนเลิกเปิด
+    show(photoId: string) {
+      shown.set(photoId, (shown.get(photoId) ?? 0) + 1)
+      notify()
+      return () => {
+        const count = shown.get(photoId)! - 1
+        if (count > 0) shown.set(photoId, count)
+        else shown.delete(photoId)
+        notify()
+      }
+    },
+    // รูปที่บันทึกไม่สำเร็จและไม่ได้เปิดอยู่ คั่นด้วยช่องว่าง เป็นข้อความเดียวจะได้เทียบว่าเปลี่ยนหรือไม่
+    failedElsewhere: () => [...drafts].flatMap(([id, draft]) => (draft.isFailed && !shown.has(id) ? [id] : [])).join(' '),
     edit(photoId: string, text: string) {
       const draft = drafts.get(photoId)
       put(photoId, { text, phase: 'dirty', isFailed: draft?.isFailed ?? false })

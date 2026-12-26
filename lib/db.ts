@@ -1,13 +1,14 @@
 // ใช้จาก store.ts เท่านั้น
 import Dexie, { type EntityTable } from 'dexie'
 import { currentColor } from './cover-colors'
-import type { Photo, PhotoBlob, Place, YearCover } from './types'
+import type { Photo, PhotoBlob, PhotoViews, Place, YearCover } from './types'
 
 export const db = new Dexie('year-book') as Dexie & {
   places: EntityTable<Place, 'id'>
   photos: EntityTable<Photo, 'id'>
   blobs: EntityTable<PhotoBlob, 'photoId'>
   years: EntityTable<YearCover, 'year'>
+  views: EntityTable<PhotoViews, 'photoId'>
 }
 
 db.version(1).stores({
@@ -29,3 +30,6 @@ db.version(3)
         place.color = currentColor(place.color)
       }),
   )
+
+// เพิ่มตารางยอดเปิดรูปอย่างเดียว ไม่แตะแถวเดิม
+db.version(4).stores({ views: 'photoId' })

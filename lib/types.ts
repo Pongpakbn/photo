@@ -28,6 +28,9 @@ export type Photo = {
 
 export type PhotoBlob = { photoId: string; full: Blob; thumb: Blob }
 
+// จำนวนครั้งที่เปิดดูรูปบนเครื่องนี้ ใช้เลือกคู่ของ "เวลาซ้อน" ไม่เข้าไฟล์สำรอง
+export type PhotoViews = { photoId: string; count: number }
+
 // สีปกปีที่ผู้ใช้เลือกเอง ปีที่ไม่มีแถวใช้สีตั้งต้น
 export type YearCover = {
   year: number

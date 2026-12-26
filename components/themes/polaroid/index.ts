@@ -13,6 +13,7 @@ export { default as Place } from './Place'
 export { default as Year } from './Year'
 
 export const placeImages = 'thumbs'
+export const hasTimePair = true
 
 export function homeThumbIds(years: YearSummary[]): string[] {
   return years.flatMap((year) => {

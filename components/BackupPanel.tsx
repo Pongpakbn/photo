@@ -140,7 +140,7 @@ export default function BackupPanel({ years, placeCount, photoCount }: BackupPan
           }}
         />
       </div>
-      {hasData && <p className="text-center text-[15px] text-muted">ไฟล์ที่ส่งออกมีพิกัดของรูปและหมุด รวมถึงบ้าน ถ้าส่งให้คนอื่น เขาจะเห็น</p>}
+      {hasData && <p className="text-center text-[15px] text-muted">ไฟล์ที่ส่งออกมีโน้ตหลังรูป พิกัดของรูป และหมุดรวมถึงบ้าน ถ้าส่งให้คนอื่น เขาจะเห็น</p>}
       {hasData && (
         <p className="text-center text-[15px] text-muted">
           เก็บไว้ {placeCount} สถานที่ · {photoCount} รูป{usageLabel ? ` · ใช้พื้นที่ประมาณ ${usageLabel}` : ''}

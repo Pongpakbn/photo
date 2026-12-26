@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useThemeState } from '@/components/ThemeProvider'
 import type { ThemeId } from '@/lib/theme-choice'
 import { THEMES } from '@/lib/themes'
+import { usePopoverClose } from '@/lib/use-popover-close'
 
 // ปุ่ม "หน้าตา" ที่หน้าแรก ธีมเป็นคนวางตำแหน่ง มีธีมเดียวหรือจอเล็กไม่แสดง
 export default function ThemePicker() {
@@ -17,39 +18,10 @@ export default function ThemePicker() {
     pickerButtonRef.current?.focus()
   }, [refocusPickerRef, pickerButtonRef])
 
-  // ฟังทั้งหน้า Esc และการคลิกข้างนอกต้องปิดได้แม้โฟกัสไม่ได้อยู่ในรายการ
-  useEffect(() => {
-    if (!isOpen) return
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return
-      setIsOpen(false)
-      pickerButtonRef.current?.focus()
-    }
-    function onPointerDown(event: PointerEvent) {
-      if (!container.current?.contains(event.target as Node)) setIsOpen(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    window.addEventListener('pointerdown', onPointerDown, true)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-      window.removeEventListener('pointerdown', onPointerDown, true)
-    }
-  }, [isOpen, pickerButtonRef])
+  const close = useCallback(() => setIsOpen(false), [])
+  const leaveHandlers = usePopoverClose({ isOpen, close, container, button: pickerButtonRef })
 
   if (THEMES.length < 2 || !isWide) return null
-
-  // ปิดเมื่อโฟกัสย้ายไปที่อื่น ไม่มีปลายทางไม่นับ เช่น Safari ไม่โฟกัสปุ่มที่คลิก ถ้าปิดตอนนั้นคลิกจะหาย
-  function onBlur(event: FocusEvent<HTMLDivElement>) {
-    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setIsOpen(false)
-  }
-
-  // Tab ออกจากหน้าไปที่แถบของเบราว์เซอร์ก็ไม่มีปลายทางเหมือนกัน จึงดูหลังโฟกัสย้ายแล้วอีกชั้น
-  function onTab(event: ReactKeyboardEvent) {
-    if (event.key !== 'Tab') return
-    setTimeout(() => {
-      if (!container.current?.contains(document.activeElement)) setIsOpen(false)
-    })
-  }
 
   // เลือกธีมใหม่ให้รายการค้างไว้บอกว่ากำลังโหลด เลือกตัวที่ใช้อยู่ไม่มีอะไรต้องรอ ปิดเลย
   function choose(id: ThemeId) {
@@ -60,7 +32,7 @@ export default function ThemePicker() {
   }
 
   return (
-    <div ref={container} className="relative" onBlur={onBlur} onKeyDown={onTab}>
+    <div ref={container} className="relative" {...leaveHandlers}>
       <button ref={pickerButtonRef} type="button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)} className="turn-button min-h-12">
         หน้าตา
       </button>

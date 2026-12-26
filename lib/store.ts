@@ -5,6 +5,7 @@ import { recordChange, recordExport } from './backup-reminder'
 import { db } from './db'
 import { sortPhotos, sortPlaces } from './sort'
 import type { Photo, Place } from './types'
+import { nextUpdatedAt } from './updated-at'
 import { yearColor } from './year-color'
 import { createBookZip } from './zip-archive'
 
@@ -74,7 +75,30 @@ export async function getStorageEstimate(): Promise<StorageEstimate> {
   }
 }
 
-// ต้องเรียกภายใน transaction ที่ครอบ places, photos, blobs
+export async function getMissingPhotoIds(photoIds: string[]): Promise<string[]> {
+  const rows = await db.photos.bulkGet(photoIds)
+  return photoIds.filter((_, index) => !rows[index])
+}
+
+// ยอดเปิดรูปเป็นข้อมูลของเครื่องนี้ ไม่เข้าไฟล์สำรอง และไม่นับเป็นการเปลี่ยนแปลงที่ต้องสำรอง
+export async function getViewCounts(): Promise<Map<string, number>> {
+  return new Map((await db.views.toArray()).map((row) => [row.photoId, row.count]))
+}
+
+// นับเมื่อเปิดหน้าดูรูป นับไม่ได้ก็ดูรูปต่อได้ตามปกติ
+export async function countView(photoId: string): Promise<void> {
+  try {
+    await db.transaction('rw', db.photos, db.views, async () => {
+      if (!(await db.photos.get(photoId))) return // รูปถูกลบไปแล้ว ไม่สร้างแถวค้าง
+      const row = await db.views.get(photoId)
+      await db.views.put({ photoId, count: (row?.count ?? 0) + 1 })
+    })
+  } catch (error) {
+    console.warn(error)
+  }
+}
+
+// ต้องเรียกภายใน transaction ที่ครอบ places, photos, blobs, views
 async function writePlace(place: Place, photos: PhotoToSave[]): Promise<void> {
   const keptIds = new Set(photos.map((photo) => photo.id))
   const oldIds = await db.photos.where('placeId').equals(place.id).primaryKeys()
@@ -82,6 +106,7 @@ async function writePlace(place: Place, photos: PhotoToSave[]): Promise<void> {
 
   await db.photos.bulkDelete(removedIds)
   await db.blobs.bulkDelete(removedIds)
+  await db.views.bulkDelete(removedIds)
   await db.blobs.bulkPut(photos.flatMap((photo) => (photo.blobs ? [{ photoId: photo.id, ...photo.blobs }] : [])))
   await db.photos.bulkPut(photos.map(toPhotoRow))
   await db.places.put(place)
@@ -89,10 +114,14 @@ async function writePlace(place: Place, photos: PhotoToSave[]): Promise<void> {
 
 // ทำใน transaction เดียว ถ้าพื้นที่เต็มกลางทาง ของเดิมยังอยู่ครบ
 export async function savePlace(place: Place, photos: PhotoToSave[]): Promise<void> {
-  await db.transaction('rw', db.places, db.photos, db.blobs, async () => {
+  await db.transaction('rw', db.places, db.photos, db.blobs, db.views, async () => {
     // ฟอร์มไม่ได้แก้โน้ตหลังรูป ใช้ค่าล่าสุดในเครื่อง ไม่ใช่ค่าตอนเปิดฟอร์ม
     const current = await db.photos.bulkGet(photos.map((photo) => photo.id))
-    await writePlace(place, photos.map((photo, index) => (current[index] ? { ...photo, note: current[index].note } : photo)))
+    const saved = await db.places.get(place.id)
+    await writePlace(
+      { ...place, updatedAt: nextUpdatedAt(saved?.updatedAt, place.updatedAt) },
+      photos.map((photo, index) => (current[index] ? { ...photo, note: current[index].note } : photo)),
+    )
   })
   recordChange()
   // ขอให้เบราว์เซอร์ไม่ล้างข้อมูลเอง ถูกปฏิเสธก็ยังใช้งานได้
@@ -112,17 +141,17 @@ export async function savePhotoNote(photoId: string, note: string): Promise<void
     if (!photo || photo.note === text) return false // รูปถูกลบไปแล้วก็ไม่มีอะไรให้บันทึก
     const place = await db.places.get(photo.placeId)
     await db.photos.put(toPhotoRow({ ...photo, note: text }))
-    // บวกจากค่าเดิมด้วย นาฬิกาเครื่องที่ช้ากว่าเครื่องที่สร้างไฟล์สำรองจะได้ไม่ทำให้ค่าถอยหลัง
-    if (place) await db.places.put({ ...place, updatedAt: Math.max(Date.now(), place.updatedAt + 1) })
+    if (place) await db.places.put({ ...place, updatedAt: nextUpdatedAt(place.updatedAt, Date.now()) })
     return true
   })
   if (isChanged) recordChange()
 }
 
 export async function deletePlace(id: string): Promise<void> {
-  await db.transaction('rw', db.places, db.photos, db.blobs, async () => {
+  await db.transaction('rw', db.places, db.photos, db.blobs, db.views, async () => {
     const photoIds = await db.photos.where('placeId').equals(id).primaryKeys()
     await db.blobs.bulkDelete(photoIds)
+    await db.views.bulkDelete(photoIds)
     await db.photos.bulkDelete(photoIds)
     await db.places.delete(id)
   })
@@ -160,7 +189,7 @@ export async function importZip(file: File): Promise<ImportResult> {
   const toJpeg = (path: string) => new Blob([files[path] as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' })
   const photosByPlace = groupBy(photos, (photo) => photo.placeId)
 
-  const result = await db.transaction('rw', [db.places, db.photos, db.blobs, db.years], async () => {
+  const result = await db.transaction('rw', [db.places, db.photos, db.blobs, db.years, db.views], async () => {
     const counts = { added: 0, updated: 0, skipped: 0 }
     const existing = await db.places.bulkGet(places.map((place) => place.id))
     for (const [index, place] of places.entries()) {

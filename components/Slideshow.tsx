@@ -58,6 +58,7 @@ export default function Slideshow({ slides, onClose }: { slides: Slide[]; onClos
   const [isIdle, setIsIdle] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const isEnded = wanted.index >= slides.length
+  const isRunning = isPlaying && !isEnded
 
   const needed = [leaving?.index, shown?.index, wanted.index, wanted.index + 1].flatMap((at) =>
     at !== undefined && slides[at] ? [slides[at].photoId] : [],
@@ -149,6 +150,26 @@ export default function Slideshow({ slides, onClose }: { slides: Slide[]; onClos
   }, [])
 
   const wasEnded = useRef(false)
+  // กันจอดับเฉพาะขณะเล่น เบราว์เซอร์ที่ไม่รองรับหรือปฏิเสธก็ฉายต่อได้ตามปกติ
+  // ระบบปล่อยเองเมื่อซ่อนแท็บ ตอนนั้นการฉายหยุดด้วย กดเล่นต่อจึงได้ขอใหม่
+  useEffect(() => {
+    if (!isRunning || !('wakeLock' in navigator)) return
+    let lock: WakeLockSentinel | undefined
+    let isOver = false
+    const release = (held: WakeLockSentinel) => void held.release().catch(() => {})
+    navigator.wakeLock
+      .request('screen')
+      .then((held) => {
+        if (isOver) release(held)
+        else lock = held
+      })
+      .catch(() => {})
+    return () => {
+      isOver = true
+      if (lock) release(lock)
+    }
+  }, [isRunning])
+
   useEffect(() => {
     if (isEnded) replayButton.current?.focus()
     else if (wasEnded.current) playButton.current?.focus()

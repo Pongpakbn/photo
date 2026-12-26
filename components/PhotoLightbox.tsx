@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import PhotoBack from '@/components/PhotoBack'
+import { countView } from '@/lib/store'
 import { shortDate } from '@/lib/thai-date'
 import type { ViewPhoto } from '@/lib/themes'
 import { useLeaveGuard } from '@/lib/use-leave-guard'
@@ -51,11 +52,21 @@ export default function PhotoLightbox({ photos, index, color, onChangeIndex, onC
   // บันทึกไม่สำเร็จแล้วกด Back หรือปิดแท็บ ถามก่อน
   useLeaveGuard(draft?.isFailed ?? false)
 
+  // นับยอดเปิดรูป ใบละครั้งต่อการแสดงหนึ่งรอบ
+  const countedId = useRef<string>(undefined)
+  useEffect(() => {
+    if (!photoId || countedId.current === photoId) return
+    countedId.current = photoId
+    void countView(photoId)
+  }, [photoId])
+
   useEffect(() => {
     shownId.current = photoId
     if (!photoId) return
+    const hide = noteSaver.show(photoId)
     // เปลี่ยนรูปหรือหน้าดูรูปถูกปิด บันทึกทันที ที่บันทึกไม่ได้ยังค้างอยู่ใน noteSaver
     return () => {
+      hide()
       void noteSaver.flush(photoId).then((isSaved) => isSaved && noteSaver.release(photoId))
     }
   }, [photoId])

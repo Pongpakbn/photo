@@ -79,4 +79,29 @@ describe('createNoteSaver', () => {
     expect(save).not.toHaveBeenCalled()
     expect(unsaved).toEqual([true, false])
   })
+
+  it('รายการที่ต้องแจ้งมีเฉพาะรูปที่บันทึกไม่สำเร็จและหน้าดูรูปไม่ได้เปิดอยู่', async () => {
+    const save = vi.fn<Save>(async () => {
+      throw new Error('เต็ม')
+    })
+    const { saver } = setup(save)
+    const hideA = saver.show('a')
+    saver.edit('a', 'x')
+    saver.edit('b', 'y')
+    expect(saver.failedElsewhere()).toBe('') // ยังไม่ได้ลองบันทึก
+    await saver.flush('a')
+    await saver.flush('b')
+    expect(saver.failedElsewhere()).toBe('b')
+
+    const listener = vi.fn()
+    saver.subscribe(listener)
+    hideA()
+    expect(listener).toHaveBeenCalled()
+    expect(saver.failedElsewhere()).toBe('a b')
+
+    saver.discard('a')
+    save.mockImplementation(async () => {})
+    await saver.flush('b')
+    expect(saver.failedElsewhere()).toBe('')
+  })
 })

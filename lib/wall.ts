@@ -48,6 +48,32 @@ export function packRows<T>(items: T[], widthOf: (item: T) => number, maxWidth: 
   return rows
 }
 
+// ช่วงของวันหนึ่งบนราวหนึ่ง isStart คือช่วงแรกของวันนั้น (ที่ติดป้ายวันที่)
+export type RowSegment<T> = { key: string; label?: string; isStart: boolean; photos: T[] }
+
+// วันที่ใส่ในราวเดียวได้เป็นวันสั้น วันสั้นที่ติดกันเรียงต่อบนราวเดียวกัน ใส่ไม่พอทั้งวันก็ยกไปราวใหม่
+// วันที่ใช้เกินหนึ่งราวได้ราวของตัวเอง ไม่เอาวันอื่นมาต่อท้าย
+export function packDayRows<T>(groups: DayGroup<T>[], widthOf: (item: T) => number, maxWidth: number, gap: number): RowSegment<T>[][] {
+  const rows: RowSegment<T>[][] = []
+  let shared: RowSegment<T>[] | undefined // ราวล่าสุดที่ยังต่อวันสั้นได้
+  for (const { key, label, photos } of groups) {
+    const own = packRows(photos, widthOf, maxWidth, gap)
+    if (own.length > 1) {
+      own.forEach((part, index) => rows.push([{ key, label, isStart: index === 0, photos: part }]))
+      shared = undefined
+      continue
+    }
+    const segment = { key, label, isStart: true, photos }
+    if (shared && packRows([...shared.flatMap((item) => item.photos), ...photos], widthOf, maxWidth, gap).length === 1) {
+      shared.push(segment)
+    } else {
+      shared = [segment]
+      rows.push(shared)
+    }
+  }
+  return rows
+}
+
 // แสงห้อง: เช้า 06:00 ถึง 17:59 นอกนั้นเป็นค่ำ ตามเวลาเครื่อง
 export function isEveningHour(hour: number): boolean {
   return hour < 6 || hour >= 18

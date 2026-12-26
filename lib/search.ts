@@ -29,17 +29,19 @@ export function searchBook(years: YearSummary[], query: string): { results: Sear
   const words = searchWords(query)
   if (words.length === 0) return { results: [], total: 0 }
 
-  const hasAll = (...fields: string[]) => {
+  // beYear คือปี พ.ศ. ของเล่ม ต้องพิมพ์ครบ 4 หลัก ตัวเลขบางส่วนยังเทียบกับ ค.ศ. และข้อความอย่างเดิม
+  const hasAll = (beYear: string, ...fields: string[]) => {
     const text = fields.join('\n').toLowerCase()
-    return words.every((word) => text.includes(word))
+    return words.every((word) => word === beYear || text.includes(word))
   }
   const found: { rank: number; date: string; createdAt: number; result: SearchResult }[] = []
 
   for (const { places } of years) {
     for (const place of places) {
       const when = `${MONTH_NAMES[place.month - 1]} ${MONTH_ABBRS[place.month - 1]} ${place.year}`
+      const beYear = String(place.year + 543)
       const story = place.story ?? ''
-      if (hasAll(place.name, story, when)) {
+      if (hasAll(beYear, place.name, story, when)) {
         const rank = !containsAny(place.name, words) && containsAny(story, words) ? 1 : 0
         const date = place.photos.flatMap((photo) => photo.takenAt ?? []).sort()[0] ?? ''
         found.push({ rank, date, createdAt: place.createdAt, result: { place } })
@@ -48,7 +50,7 @@ export function searchBook(years: YearSummary[], query: string): { results: Sear
         const caption = photo.caption ?? ''
         const note = photo.note ?? ''
         // ต้องมีคำอยู่ที่ตัวรูปเองอย่างน้อยหนึ่งคำ ไม่อย่างนั้นพิมพ์ชื่อที่แล้วรูปทุกใบจะขึ้นมา
-        if (!containsAny(`${caption}\n${note}`, words) || !hasAll(caption, note, place.name, when)) continue
+        if (!containsAny(`${caption}\n${note}`, words) || !hasAll(beYear, caption, note, place.name, when)) continue
         found.push({ rank: 2, date: photo.takenAt ?? '', createdAt: photo.createdAt, result: { place, photo } })
       }
     }

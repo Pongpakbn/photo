@@ -149,6 +149,98 @@
   box-shadow: -2px -2px 4px var(--color-page-shade);
 }
 
+/* เวลาซ้อน (components/TimePair.tsx): สองรูปกว้าง 66% ของเวที ตัดที่ --split ความสูงของเวทีธีมกำหนด */
+.time-pair-stage {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+.time-pair-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+.time-pair-left {
+  left: 0;
+  width: var(--split);
+}
+.time-pair-right {
+  right: 0;
+  width: calc(100% - var(--split));
+}
+/* เลือกให้เจาะจงกว่ากติการูปของธีม ขนาดรูปในเวทีต้องคุมที่นี่ที่เดียว */
+.time-pair-stage .time-pair-side img {
+  position: absolute;
+  top: 0;
+  width: 66cqw;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+.time-pair-left img {
+  left: 0;
+}
+.time-pair-right img {
+  right: 0;
+}
+.time-pair-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  z-index: 2; /* อยู่เหนือกรอบโฟกัสของรูป */
+  display: grid;
+  place-items: center;
+  width: 54px;
+  translate: -50% 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.time-pair-handle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 4px);
+  width: 8px;
+  background: var(--color-print);
+}
+.time-pair-knob {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-print);
+  color: var(--color-on-print);
+  box-shadow: var(--shadow-print);
+}
+/* เวทีตัดของที่ล้นขอบ กรอบโฟกัสจึงอยู่ด้านในรูป และรอบปุ่มกลางเส้น (เจาะจงกว่ากรอบโฟกัสของธีม) */
+.time-pair-stage .time-pair-side:focus-visible {
+  outline-offset: -6px;
+}
+.time-pair-stage .time-pair-side:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow:
+    inset 0 0 0 6px var(--color-primary),
+    inset 0 0 0 9px var(--color-print);
+}
+.time-pair-stage .time-pair-handle:focus-visible {
+  outline: none;
+}
+.time-pair-handle:focus-visible .time-pair-knob {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
 /* ธีมโพลารอยด์ เปลี่ยนค่าทั้งชุด ต้นแบบอยู่ที่ docs/design/polaroid.html
    สีอยู่ในไฟล์นี้ ไม่ได้อยู่กับโค้ดธีม จอว่างระหว่างโหลดจะได้เป็นสีผนังของธีมตั้งแต่แรก */
 [data-theme="polaroid"] {

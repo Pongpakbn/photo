@@ -26,6 +26,19 @@ const ids = (results: SearchResult[]) => results.map((item) => item.photo?.id ??
 const search = (years: YearSummary[], query: string) => ids(searchBook(years, query).results)
 
 describe('searchBook', () => {
+  it('พิมพ์ปี พ.ศ. ได้เล่มปี ค.ศ. ที่ตรงกัน พิมพ์ ค.ศ. ได้ผลเดิม', () => {
+    const years = book(
+      place('a25', 2025, 4, { name: 'กระบี่', photos: [{ id: 'p25', caption: 'เรือ' }] }),
+      place('a26', 2026, 4, { name: 'กระบี่', photos: [{ id: 'p26', caption: 'เรือ' }] }),
+    )
+    expect(search(years, '2569')).toEqual(['a26'])
+    expect(search(years, '2569')).toEqual(search(years, '2026'))
+    expect(search(years, 'กระบี่ 2568')).toEqual(['a25'])
+    expect(search(years, 'เรือ 2569')).toEqual(['p26'])
+    expect(search(years, '256')).toEqual([])
+    expect(search(years, '202')).toEqual(['a26', 'a25'])
+  })
+
   it('เจอคำกลางประโยคไทยในชื่อ เรื่องเล่า คำบรรยาย และโน้ต จากหลายปี', () => {
     const years = book(
       place('ชื่อ', 2023, 1, { name: 'บ้านฝนตกชุก' }),

@@ -153,6 +153,12 @@ button.pl-print:focus-visible {
 .pl-blank {
   background: var(--color-stage-edge);
 }
+/* รูปที่ถูกตัด (รูปคู่ รูปใหญ่ ราวปี ราวเดือน) เลื่อนกรอบตัดไปทางบน ยอดของรูปแนวตั้งจะได้หายน้อยลง
+   ต่ำกว่า 35% รูปแนวตั้งที่ของสำคัญอยู่ล่างเสียมากกว่าที่รูปของอยู่บนได้คืน รูปในหน้าสถานที่ไม่ถูกตัดจึงไม่เกี่ยว */
+.pl-print > img,
+.pl-pair .time-pair-side img {
+  object-position: 50% 35%;
+}
 .pl-plain .pl-print {
   box-shadow:
     0 1px 2px rgb(53 30 21 / 0.25),
@@ -279,6 +285,63 @@ button.pl-print:focus-visible {
   margin-left: auto;
 }
 
+/* เวลาซ้อน: สองใบหนีบคู่กันแทนรูปใหญ่ */
+.pl-pair {
+  position: relative;
+  flex: none;
+  width: min(48vw, 80vh);
+  min-width: 460px;
+  padding: 13px 13px 0;
+  background: var(--color-print);
+  color: var(--color-on-print);
+  box-shadow: var(--shadow-print);
+  rotate: -1deg;
+}
+.pl-pair .time-pair-stage {
+  height: 29vh;
+  min-height: 220px;
+}
+.pl-pair-caps {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 6px;
+}
+.pl-pair-caps p {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: max(6vh, 52px);
+  margin: 0; /* กติกาย่อหน้าของ .pl-hero ไม่ใช้ตรงนี้ */
+  padding: 2px 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.pl-pair-caps p:last-child {
+  align-items: flex-end;
+  text-align: right;
+}
+.pl-pair-caps small {
+  font-weight: 400;
+}
+.pl-pair small {
+  color: var(--color-on-print-muted);
+}
+/* สองใบกว้างกว่าใบเดียว ลูกศรชี้ต้องสั้นลงจะได้ไม่ทับรูปขวา */
+.pl-pair + article .pl-curve {
+  left: -96px;
+  width: 80px;
+}
+.pl-hero p.pl-pair-note {
+  display: flex;
+  flex-direction: column;
+  margin-top: -10px;
+  font-size: 17px;
+}
+
 /* ราวกับไม้หนีบ */
 .pl-wire {
   position: relative;
@@ -301,7 +364,8 @@ button.pl-print:focus-visible {
   flex: none;
   text-align: center;
 }
-.pl-hanger::before {
+.pl-hanger::before,
+.pl-clip {
   content: "";
   position: absolute;
   z-index: 5;
@@ -491,19 +555,33 @@ button.pl-print:focus-visible {
 .pl-photos {
   margin: 0 6%;
 }
-.pl-day {
-  padding-bottom: 2vh;
-  scroll-margin-top: 130px;
-}
-.pl-day h2 {
-  width: fit-content;
-  margin-bottom: 2vh;
-  font-size: 18px;
-  font-weight: 600;
-}
 .pl-row {
   padding-top: 1vh;
   padding-bottom: 4vh;
+}
+/* ราวที่มีวันเริ่ม เว้นที่เหนือไม้หนีบไว้ติดป้าย */
+.pl-row.pl-tagged {
+  padding-top: calc(2vh + 56px); /* ไม้หนีบริมราวอยู่สูงกว่ากลางราว 2vh */
+}
+.pl-segment {
+  display: contents;
+}
+/* ป้ายวันที่เหนือรูปแรกของวัน อยู่พ้นไม้หนีบกับเชือก แคบกว่ารูปที่แคบสุดจึงไม่ชนป้ายข้างๆ
+   พื้นป้ายเป็นกระดาษเหมือนรูป อ่านได้ทั้งแสงเช้าและค่ำ */
+.pl-day-tag {
+  position: absolute;
+  bottom: calc(100% + 26px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: var(--color-print);
+  color: var(--color-on-print);
+  box-shadow: var(--shadow-print);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 26px;
+  white-space: nowrap;
 }
 .pl-row .pl-wire {
   justify-content: space-evenly;

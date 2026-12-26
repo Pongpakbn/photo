@@ -6,7 +6,8 @@ import BackupPanel from '@/components/BackupPanel'
 import ThemePicker from '@/components/ThemePicker'
 import { useThemeState } from '@/components/ThemeProvider'
 import { localDate, pickMemory } from '@/lib/memory'
-import { getYearColor, listYears, setYearColor } from '@/lib/store'
+import { getViewCounts, getYearColor, listYears, setYearColor } from '@/lib/store'
+import { pickPair } from '@/lib/time-pair'
 import { usePhotoUrlCache } from '@/lib/use-photo-urls'
 
 // ชั้นโหลดข้อมูลของหน้าแรก หน้าตาอยู่ที่ Home ของธีม
@@ -21,13 +22,23 @@ export default function Shelf() {
     async () => Object.fromEntries(await Promise.all(shownYears.map(async ({ year }) => [year, await getYearColor(year)] as const))),
     [shownYears.map((item) => item.year).join()],
   )
-  // ใช้แบบเก็บของเดิมไว้ นำเข้าไฟล์แล้วหน้าแรกจะไม่ว่างวูบจนข้อความของแผงสำรองหาย
   const picked = years && pickMemory(years, today)
-  const { urls: memoryUrls } = usePhotoUrlCache(years ? (picked ? [picked.photo.id] : []) : undefined, 'full')
+  // "เวลาซ้อน": คู่ที่เห็นอยู่ต้องไม่เปลี่ยนเองระหว่างดู จำไว้จนกว่าจะเปิดหน้าแรกใหม่ หรือใบนั้นจับคู่ไม่ได้แล้ว
+  const viewCounts = useLiveQuery(getViewCounts)
+  const [kept, setKept] = useState<{ leftId: string; rightId: string }>()
+  const keptId = kept && kept.leftId === picked?.photo.id ? kept.rightId : undefined
+  const match = theme?.hasTimePair && years && picked && viewCounts ? pickPair(picked.photo, years, viewCounts, keptId) : undefined
+  if (picked && match && match.photo.id !== keptId) setKept({ leftId: picked.photo.id, rightId: match.photo.id })
+  // รอธีมกับยอดเปิดรูปก่อน จะได้โหลดสองใบพร้อมกัน ไม่เห็นใบเดียวแวบก่อนเป็นคู่
+  // ใช้แบบเก็บของเดิมไว้ นำเข้าไฟล์แล้วหน้าแรกจะไม่ว่างวูบจนข้อความของแผงสำรองหาย
+  const wanted = theme && years && viewCounts ? [picked, match].flatMap((item) => (item ? [item.photo.id] : [])) : undefined
+  const { urls: memoryUrls } = usePhotoUrlCache(wanted, 'full')
   const { urls: thumbUrls } = usePhotoUrlCache(theme && years ? theme.homeThumbIds(years) : undefined, 'thumb')
   if (!theme || !years || !memoryUrls || !thumbUrls) return <main className="min-h-dvh" />
   const memoryUrl = picked && memoryUrls[picked.photo.id]
   const memory = picked && memoryUrl ? { ...picked, url: memoryUrl } : undefined
+  const pairUrl = match && memoryUrls[match.photo.id]
+  const pair = memory && match && pairUrl ? { ...match, url: pairUrl } : undefined
 
   const placeCount = years.reduce((sum, item) => sum + item.places.length, 0)
   const photoCount = years.reduce((sum, item) => sum + item.places.reduce((total, place) => total + place.photos.length, 0), 0)
@@ -38,6 +49,7 @@ export default function Shelf() {
       isEmpty={isEmpty === true}
       thumbUrls={thumbUrls}
       memory={memory}
+      pair={pair}
       yearColors={yearColors ?? {}}
       onPickYearColor={setYearColor}
       backupPanel={<BackupPanel years={years.map((item) => item.year)} placeCount={placeCount} photoCount={photoCount} />}

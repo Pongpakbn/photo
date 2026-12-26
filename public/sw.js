@@ -22,6 +22,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) => Promise.all(keys.filter((key) => !ACTIVE_CACHES.includes(key)).map((key) => caches.delete(key))))
+      .then(dropPhotoEntries)
       .then(() => self.clients.claim()),
   )
 })
@@ -46,25 +47,70 @@ async function cacheFirst(request, cacheName) {
   return response
 }
 
-// ลิงก์ ?photo= เปลี่ยนไปตามรูปของวัน ออฟไลน์ใช้หน้าของสถานที่เดียวกันที่เก็บไว้แล้วได้ เพราะหน้าอ่านค่าจาก URL เอง
-function matchWithoutPhoto(cache, href) {
+// หน้าหนึ่งเก็บครั้งเดียว ไม่ว่าเปิดด้วย ?photo= ใบไหน เพราะหน้าอ่านค่าจาก URL เอง
+function pageKey(href) {
   const url = new URL(href)
-  if (!url.searchParams.has('photo')) return
   url.searchParams.delete('photo')
-  return cache.match(url.href, { ignoreVary: true })
+  url.hash = ''
+  return url.href
 }
 
-async function networkFirst(request, cacheName, requireHtml) {
-  const cache = await caches.open(cacheName)
+async function putPage(cache, href, response) {
+  const contentType = response.headers.get('content-type') || ''
+  if (response.ok && !response.redirected && contentType.includes('text/html')) await cache.put(pageKey(href), response)
+}
+
+// กดลิงก์ในแอปไม่ได้โหลดหน้า HTML หน้าเว็บจึงส่ง URL ที่กำลังเปิดมาให้เก็บเอง
+async function cachePage(href) {
+  if (new URL(href).origin !== self.location.origin) return
+  try {
+    const response = await fetch(pageKey(href), { headers: { Accept: 'text/html' } })
+    await putPage(await caches.open(PAGE_CACHE), href, response)
+  } catch {
+    // ไม่มีเน็ต ใช้ของที่เก็บไว้เดิม
+  }
+}
+
+// รุ่นก่อนเก็บแยกตาม ?photo= ย้ายมาใช้กุญแจเดียว หน้าที่เคยเปิดออฟไลน์ได้จะได้ยังเปิดได้
+async function dropPhotoEntries() {
+  for (const name of [PAGE_CACHE, RSC_CACHE]) {
+    const cache = await caches.open(name)
+    for (const request of await cache.keys()) {
+      if (!new URL(request.url).searchParams.has('photo')) continue
+      const key = pageKey(request.url)
+      if (name === PAGE_CACHE && !(await cache.match(key, { ignoreVary: true }))) {
+        await cache.put(key, await cache.match(request, { ignoreVary: true }))
+      }
+      await cache.delete(request, { ignoreVary: true })
+    }
+  }
+}
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'cache-page') event.waitUntil(cachePage(event.data.url))
+})
+
+async function pageNetworkFirst(request) {
+  const cache = await caches.open(PAGE_CACHE)
   try {
     const response = await fetch(request)
-    const contentType = response.headers.get('content-type') || ''
-    if (response.ok && (!requireHtml || contentType.includes('text/html'))) {
-      cache.put(request, response.clone())
-    }
+    putPage(cache, request.url, response.clone()).catch(() => {})
     return response
   } catch {
-    const cached = (await cache.match(request)) || (requireHtml && (await matchWithoutPhoto(cache, request.url)))
+    const cached = await cache.match(pageKey(request.url), { ignoreVary: true })
+    if (cached) return cached
+    throw new Error('offline')
+  }
+}
+
+async function rscNetworkFirst(request) {
+  const cache = await caches.open(RSC_CACHE)
+  try {
+    const response = await fetch(request)
+    if (response.ok) cache.put(request, response.clone())
+    return response
+  } catch {
+    const cached = await cache.match(request)
     if (cached) return cached
     throw new Error('offline')
   }
@@ -83,11 +129,12 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request, PAGE_CACHE, true))
+    event.respondWith(pageNetworkFirst(request))
     return
   }
 
-  if (request.headers.get('RSC') === '1') {
-    event.respondWith(networkFirst(request, RSC_CACHE, false))
+  // RSC ของลิงก์ ?photo= ไม่เก็บ ออฟไลน์แล้ว Next จะโหลดทั้งหน้าแทน ซึ่งได้หน้าที่เก็บไว้ข้างบน
+  if (request.headers.get('RSC') === '1' && !url.searchParams.has('photo')) {
+    event.respondWith(rscNetworkFirst(request))
   }
 })

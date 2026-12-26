@@ -3,6 +3,7 @@
 import type { ComponentType, ReactNode } from 'react'
 import type { Memory } from './memory'
 import type { PlaceWithPhotos, YearSummary } from './store'
+import type { TimePairMatch } from './time-pair'
 import { THEME_IDS, type ThemeId } from './theme-choice'
 import type { PhotoUrls } from './use-photo-urls'
 
@@ -11,11 +12,15 @@ export type ViewPhoto = PlaceWithPhotos['photos'][number] & { url?: string } // 
 // รูป "วันนี้ในสมุด" ส่วนกลางเลือกและโหลดรูปเต็มใบเดียว ลิงก์ที่เปิดรูปนั้นคือ /[year]/[placeId]?photo=<id>
 export type MemoryPhoto = Memory & { url: string }
 
+// รูปขวาของ "เวลาซ้อน" คู่กับ memory ธีมวาดด้วย components/TimePair
+export type PairPhoto = TimePairMatch & { url: string }
+
 export type HomeProps = {
   years: YearSummary[] // เรียงเก่าไปใหม่ สมุดว่างจะมีปีปัจจุบันเปล่าๆ หนึ่งปี
   isEmpty: boolean
   thumbUrls: PhotoUrls // ของรูปที่ homeThumbIds ขอไว้
   memory?: MemoryPhoto // ไม่มีเมื่อไม่มีรูปที่เข้าเกณฑ์ ธีมไม่ต้องแสดงส่วนนี้
+  pair?: PairPhoto // มีเฉพาะธีมที่ตั้ง hasTimePair และหาคู่ได้ ไม่มีให้แสดง memory ใบเดียว
   yearColors: Partial<Record<number, string>> // ปีที่ยังไม่มีค่าคือกำลังโหลด
   onPickYearColor: (year: number, color: string) => void
   backupPanel: ReactNode
@@ -50,6 +55,7 @@ export type ThemeComponents = {
   homeThumbIds: (years: YearSummary[]) => string[]
   yearThumbIds: (places: PlaceWithPhotos[]) => string[]
   placeImages: 'full' | 'thumbs' // หน้าสถานที่: รูปเต็มทุกใบ หรือรูปย่อเท่าที่ธีมขอ
+  hasTimePair: boolean // หน้าแรกแสดง "เวลาซ้อน" ไหม ถ้าไม่ ส่วนกลางไม่จับคู่และไม่โหลดรูปที่สอง
   viewOrder: (photos: ViewPhoto[], coverPhotoId?: string) => ViewPhoto[] // ลำดับเลื่อนดูในหน้าดูรูป
 }
 

@@ -4,6 +4,7 @@ import "@fontsource/ibm-plex-sans-thai/400.css";
 import "@fontsource/ibm-plex-sans-thai/500.css";
 import "@fontsource/ibm-plex-sans-thai/600.css";
 import MotionProvider from "@/components/MotionProvider";
+import NoteAlert from "@/components/NoteAlert";
 import SearchProvider from "@/components/SearchProvider";
 import ServiceWorker from "@/components/ServiceWorker";
 import ThemeProvider from "@/components/ThemeProvider";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <SearchProvider>{children}</SearchProvider>
           </ThemeProvider>
         </MotionProvider>
+        <NoteAlert />
         <ServiceWorker />
       </body>
     </html>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { frameRatio, groupByDay, isEveningHour, MAX_RATIO, MIN_RATIO, packRows } from './wall'
+import { frameRatio, groupByDay, isEveningHour, MAX_RATIO, MIN_RATIO, packDayRows, packRows } from './wall'
 
 describe('กรอบรูปบนผนัง', () => {
   it('อยู่ในช่วง 3:4 ถึง 16:9 รูปนอกช่วงใช้ขอบของช่วง', () => {
@@ -44,6 +44,50 @@ describe('จัดรูปลงราว', () => {
   it('ใบที่กว้างเกินราวได้ราวของตัวเอง ไม่มีราวว่าง', () => {
     expect(rows([500, 100], 300, 10)).toEqual([[500], [100]])
     expect(rows([], 300, 10)).toEqual([])
+  })
+})
+
+describe('จัดวันลงราว', () => {
+  type Shot = { id: string; takenAt?: string; order?: number }
+  const day = (date: number, count: number): Shot[] =>
+    Array.from({ length: count }, (_, index) => ({ id: `${date}-${index}`, takenAt: `2026-04-${String(date).padStart(2, '0')}T10:00:00` }))
+  // ทุกใบกว้าง 100 ช่องว่าง 10 ราวกว้าง 450 จึงแขวนได้ 4 ใบ
+  const ropes = (photos: Shot[]) =>
+    packDayRows(groupByDay(photos), () => 100, 450, 10).map((row) =>
+      row.map((segment) => `${segment.label ?? '-'}${segment.isStart ? '' : ' (ต่อ)'} x${segment.photos.length}`),
+    )
+
+  it('วันสั้นหลายวันอยู่ราวเดียวกันตามเวลา', () => {
+    expect(ropes([...day(1, 1), ...day(2, 2), ...day(3, 1)])).toEqual([['1 เม.ย. x1', '2 เม.ย. x2', '3 เม.ย. x1']])
+  })
+
+  it('วันสั้นที่ใส่ไม่พอยกไปราวใหม่ทั้งวัน ไม่ผ่าคร่อมสองราว', () => {
+    expect(ropes([...day(1, 3), ...day(2, 2), ...day(3, 2)])).toEqual([['1 เม.ย. x3'], ['2 เม.ย. x2', '3 เม.ย. x2']])
+  })
+
+  it('วันยาวได้ราวของตัวเอง ไม่ต่อท้ายวันก่อน และไม่เอาวันถัดไปมาต่อท้าย', () => {
+    expect(ropes([...day(1, 1), ...day(2, 5), ...day(3, 1), ...day(4, 1)])).toEqual([
+      ['1 เม.ย. x1'],
+      ['2 เม.ย. x4'],
+      ['2 เม.ย. (ต่อ) x1'],
+      ['3 เม.ย. x1', '4 เม.ย. x1'],
+    ])
+  })
+
+  it('รูปไม่ทราบวันอยู่ท้ายสุดพร้อมป้าย', () => {
+    expect(ropes([{ id: 'x' }, ...day(1, 1)])).toEqual([['1 เม.ย. x1', 'ไม่ทราบวัน x1']])
+    expect(ropes([{ id: 'x' }, ...day(1, 4)])).toEqual([['1 เม.ย. x4'], ['ไม่ทราบวัน x1']])
+  })
+
+  it('ลำดับที่ลากเองไม่แบ่งวันและไม่มีป้าย', () => {
+    const manual = [...day(2, 3), ...day(1, 3)].map((shot, order) => ({ ...shot, order }))
+    expect(ropes(manual)).toEqual([['- x4'], ['- (ต่อ) x2']])
+  })
+
+  it('รูปใบเดียว แม้กว้างเกินราว ก็ได้หนึ่งราว', () => {
+    expect(ropes(day(1, 1))).toEqual([['1 เม.ย. x1']])
+    expect(packDayRows(groupByDay(day(1, 1)), () => 900, 450, 10)).toHaveLength(1)
+    expect(ropes([])).toEqual([])
   })
 })
 
