@@ -101,6 +101,11 @@ const INFO: Record<ThemeId, Omit<ThemeInfo, 'id'>> = {
     preview: '/themes/scrapbook.webp',
     load: () => import('../components/themes/scrapbook'),
   },
+  magazine: {
+    name: 'นิตยสาร',
+    preview: '/themes/magazine.webp',
+    load: () => import('../components/themes/magazine'),
+  },
   classic: {
     name: 'เล่มเดิม',
     preview: '/themes/classic.webp',

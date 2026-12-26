@@ -1,7 +1,7 @@
 // การเลือกธีม เป็นโค้ดล้วนที่ไม่ import อะไร เพราะ layout ฝั่งเซิร์ฟเวอร์ใช้สร้างสคริปต์ก่อนวาดหน้า
 // จำต่อเครื่องใน localStorage ไม่เข้าไฟล์สำรอง
 
-export const THEME_IDS = ['polaroid', 'classic', 'timeline', 'film', 'postcard', 'scrapbook'] as const
+export const THEME_IDS = ['polaroid', 'classic', 'timeline', 'film', 'postcard', 'scrapbook', 'magazine'] as const
 export type ThemeId = (typeof THEME_IDS)[number]
 
 export const DEFAULT_THEME_ID: ThemeId = 'polaroid' // ธีมตั้งต้นบนจอกว้าง

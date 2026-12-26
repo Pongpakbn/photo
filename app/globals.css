@@ -437,6 +437,41 @@
   --font-display: "Chonburi", serif;
 }
 
+[data-theme="magazine"] {
+  --color-desk: #f8f6ee;
+  --color-ink: #1c211f;
+  --color-muted: #54554e;
+  --color-line: #aaa99f;
+  --color-field: #8c8c7e;
+  --color-paper: #fffdf8;
+  --color-surface: #ffffff;
+  --color-danger: #af321e;
+  --color-on-print-danger: #af321e;
+  --color-notice: #fbeabf;
+  --color-primary: #1c211f;
+  --color-on-primary: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-mark: #ffdf8a;
+  --color-scrim: rgb(35 38 32 / 0.53);
+  --color-viewer: #f8f6ee;
+  --color-on-viewer: #1c211f;
+  --color-print: #ffffff;
+  --color-on-print: #1c211f;
+  --color-on-print-muted: #54554e;
+  --color-stage: #f3f0e6;
+  --color-stage-edge: #e7e3d6;
+  --color-stage-shadow: rgb(51 40 21 / 0.25);
+  --color-page-shade: rgb(51 40 21 / 0.18);
+  --shadow-button: 0 1px 2px rgb(30 27 23 / 0.06);
+  --shadow-print: 0 6px 25px rgb(51 40 21 / 0.09);
+  --shadow-viewer: 0 6px 25px rgb(51 40 21 / 0.18);
+  --viewer-gutter: 22px 18px;
+  --viewer-dot: inline-block;
+  --viewer-solid: 98%;
+  --font-sans: "IBM Plex Sans Thai", sans-serif;
+  --font-display: "Chonburi", serif;
+}
+
 body {
   background: var(--color-desk);
   color: var(--color-ink);
