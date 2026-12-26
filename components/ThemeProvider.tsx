@@ -95,6 +95,11 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [wantedId])
 
+  // ฟอนต์โหลดเมื่อมีตัวหนังสือใช้ สั่งโหลดให้ครบทั้งไทยและละตินตั้งแต่เปิดหน้า
+  useEffect(() => {
+    for (const font of shown?.theme.fonts ?? []) document.fonts?.load(font, 'กA1').catch(() => {})
+  }, [shown])
+
   // สีของธีมต้องเปลี่ยนพร้อมหน้าตา ก่อนเบราว์เซอร์วาด
   useLayoutEffect(() => {
     if (shown) document.documentElement.dataset.theme = shown.id

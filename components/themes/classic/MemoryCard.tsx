@@ -1,13 +1,13 @@
 import Link from 'next/link'
-import { longDate, MONTH_ABBRS } from '@/lib/thai-date'
+import { photoDate, photoHref } from '@/lib/memory-text'
 import type { MemoryPhoto } from '@/lib/themes'
 
 // "วันนี้ในสมุด" การ์ดเล็กใต้หัวเรื่อง เตี้ยพอให้เห็นปกปีในจอแรกด้วย
 export default function MemoryCard({ place, photo, label, url }: MemoryPhoto) {
-  const date = photo.takenAt ? longDate(photo.takenAt) : `${MONTH_ABBRS[place.month - 1]} ${place.year}`
+  const date = photoDate(photo, place)
   return (
     <Link
-      href={`/${place.year}/${place.id}?photo=${photo.id}`}
+      href={photoHref(place, photo.id)}
       className="photo-print photo-print-hover flex max-w-full items-center gap-4 self-center rounded-[6px] p-2 pr-5 focus-visible:outline-ink"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}

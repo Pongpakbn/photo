@@ -1,4 +1,4 @@
-// คำนวณของผนังรูป (ธีมโพลารอยด์) เป็น pure function ธีมจึง import ได้
+// คำนวณการวางรูปเป็นแถวและแบ่งวันของหน้าสถานที่ เป็น pure function ทุกธีม import ได้
 import { shortDate } from './thai-date'
 
 export const MIN_RATIO = 3 / 4

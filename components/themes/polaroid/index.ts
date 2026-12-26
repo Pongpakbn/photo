@@ -3,10 +3,9 @@
 import '@fontsource/anuphan/400.css'
 import '@fontsource/anuphan/600.css'
 import './polaroid.css'
-import { coverPhotoOf } from '@/lib/sort'
+import { coversOfMonth, MONTHS, yearCoverPhoto } from '@/lib/covers'
 import type { PlaceWithPhotos, YearSummary } from '@/lib/store'
 import type { ViewPhoto } from '@/lib/themes'
-import { coversOfMonth, yearPrintPlace } from './picks'
 
 export { default as Home } from './Home'
 export { default as Place } from './Place'
@@ -14,17 +13,14 @@ export { default as Year } from './Year'
 
 export const placeImages = 'thumbs'
 export const hasTimePair = true
+export const fonts = ['400 16px Anuphan', '600 16px Anuphan', '400 16px Chonburi']
 
 export function homeThumbIds(years: YearSummary[]): string[] {
-  return years.flatMap((year) => {
-    const place = yearPrintPlace(year.places)
-    const cover = place && coverPhotoOf(place)
-    return cover ? [cover.id] : []
-  })
+  return years.flatMap((year) => yearCoverPhoto(year.places)?.id ?? [])
 }
 
 export function yearThumbIds(places: PlaceWithPhotos[]): string[] {
-  return Array.from({ length: 12 }, (_, index) => coversOfMonth(places, index + 1)).flatMap((covers) => covers.map((photo) => photo.id))
+  return MONTHS.flatMap((month) => coversOfMonth(places, month).map((photo) => photo.id))
 }
 
 // บนผนังเรียงตามลำดับในสมุดอยู่แล้ว

@@ -155,7 +155,8 @@ db.version(4).stores({ views: 'photoId' }) // เพิ่มตารางอ�
 
 **แบ่งหน้าที่**
 - ส่วนกลาง: โหลดและบันทึกข้อมูล, หน้าดูรูป, ค้นหา, ฉายรูป, ฟอร์ม, สำรองข้อมูล, เลือกธีม
-- ธีมทำเองใน `components/themes/<id>/`: `Home`, `Year`, `Place` กับ `homeThumbIds`, `yearThumbIds` (รูปย่อที่หน้าแรกและหน้าปีต้องใช้), `placeImages` (หน้าสถานที่ใช้รูปเต็มทุกใบ หรือรูปย่อเท่าที่ธีมขอผ่าน `onNeedThumbs`) และ `viewOrder` (ลำดับเลื่อนในหน้าดูรูป) ชนิดของ props อยู่ใน `lib/themes.ts`
+- ธีมทำเองใน `components/themes/<id>/`: `Home`, `Year`, `Place` กับ `homeThumbIds`, `yearThumbIds` (รูปย่อที่หน้าแรกและหน้าปีต้องใช้), `placeImages` (หน้าสถานที่ใช้รูปเต็มทุกใบ หรือรูปย่อเท่าที่ธีมขอผ่าน `onNeedThumbs`) และ `viewOrder` (ลำดับเลื่อนในหน้าดูรูป) ชนิดของ props อยู่ใน `lib/themes.ts` ธีมบอก `fonts` ของตัวเอง ส่วนกลางสั่งโหลดเมื่อแสดงธีม
+- ของร่วมของธีม (ธีมใหม่เขียนแค่หน้าตา ห้ามคัดลอกข้ามธีม และห้าม import ข้ามธีม มี lint กันไว้): `ThemeHeader` (แถบหัว), `Icon`, `YearTitle`, `PlaceLinks` (ลิงก์ของเดือน เกิน 3 ที่มี "ดูทั้งหมด"), `YearColorButton`, `PlaceActions`, `PhotoTile` (ปุ่มรูปไม่ตัดขอบ มุมพับ), `DayJump` (ไม่เกิน 10 วันเป็นปุ่ม เกินเป็นรายการเลือกกับปุ่มวันก่อนและวันถัดไป), `lib/use-near-photos.ts` (โหลดรูปของแถวใกล้จอ เลื่อนไปรูปที่เปิดอยู่), `lib/use-year-window.ts` (เลื่อนปีด้วยปุ่มและลูกศร), `lib/use-focus-month.ts` (`?m=`), `lib/covers.ts`, `lib/memory-text.ts`
 - หน้าปีกับหน้าสถานที่ได้ `onPlay` จากส่วนกลางเมื่อมีรูปให้ฉาย ธีมวางปุ่มด้วย `<SlideshowButton>` ไม่มีค่าคือไม่แสดงปุ่ม
 - หน้าแรกได้ `memory` จากส่วนกลาง คือรูปของ "วันนี้ในสมุด" (ข้อ 7) โหลดรูปเต็มใบเดียว ไม่มีรูปเข้าเกณฑ์คือไม่มีค่า ธีมไม่แสดงส่วนนั้น
 - ธีมที่ตั้ง `hasTimePair` ได้ `pair` เพิ่ม คือรูปขวาของ "เวลาซ้อน" (ข้อ 7) วาดด้วย `components/TimePair.tsx` โดยธีมกำหนดกรอบและความสูงของเวทีเอง ธีมที่ไม่ตั้ง ส่วนกลางไม่จับคู่และไม่โหลดรูปที่สอง
@@ -371,6 +372,8 @@ components/
   YearView.tsx        โหลดข้อมูลหน้า 2 และ 3
   Reader.tsx          โหลดข้อมูลหน้า 4 และเปิดหน้าดูรูป
   PlaceForm.tsx
+  ThemeHeader.tsx Icon.tsx YearTitle.tsx PlaceLinks.tsx YearColorButton.tsx
+  PlaceActions.tsx PhotoTile.tsx DayJump.tsx   ของร่วมของธีม
   PhotoLightbox.tsx   หน้าดูรูป พลิกดูหลังรูป
   PhotoBack.tsx       ด้านหลังรูป
   NoteAlert.tsx       แจ้งโน้ตที่บันทึกไม่สำเร็จหลังปิดหน้าดูรูปแล้ว
@@ -394,7 +397,10 @@ lib/
   note-saver.ts       คิวบันทึกโน้ตหลังรูป (pure) ใช้ผ่าน use-note-draft.ts
   updated-at.ts       ค่า updatedAt ที่ไม่ถอยหลัง เป็น pure function
   use-popover-close.ts  ปิดกล่องที่เปิดจากปุ่มเมื่อ Esc คลิกข้างนอก หรือโฟกัสออก
-  wall.ts             สัดส่วนกรอบ แบ่งวัน จัดรูปลงราว แสงเช้าค่ำ เป็น pure function
+  use-near-photos.ts  โหลดรูปเฉพาะแถวใกล้จอ
+  use-year-window.ts use-focus-month.ts  พฤติกรรมหน้าแรกและหน้าปีที่ทุกธีมใช้
+  covers.ts memory-text.ts  รูปปกของปีและเดือน ข้อความของรูปวันนี้และคู่เวลา
+  wall.ts             สัดส่วนกรอบ แบ่งวัน จัดรูปลงแถว แสงเช้าค่ำ เป็น pure function
   exif-fixture.ts     สร้าง EXIF สังเคราะห์สำหรับเทสต์
   layout-pages.ts     จัดรูปลงหน้า เป็น pure function
   memory.ts           เลือกรูป "วันนี้ในสมุด" เป็น pure function

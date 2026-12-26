@@ -56,6 +56,7 @@ export type ThemeComponents = {
   yearThumbIds: (places: PlaceWithPhotos[]) => string[]
   placeImages: 'full' | 'thumbs' // หน้าสถานที่: รูปเต็มทุกใบ หรือรูปย่อเท่าที่ธีมขอ
   hasTimePair: boolean // หน้าแรกแสดง "เวลาซ้อน" ไหม ถ้าไม่ ส่วนกลางไม่จับคู่และไม่โหลดรูปที่สอง
+  fonts: string[] // ฟอนต์ของธีม เช่น '400 16px Anuphan' ส่วนกลางสั่งโหลดเมื่อแสดงธีม จะได้อยู่ในแคชไว้ใช้ออฟไลน์
   viewOrder: (photos: ViewPhoto[], coverPhotoId?: string) => ViewPhoto[] // ลำดับเลื่อนดูในหน้าดูรูป
 }
 
