@@ -10,6 +10,7 @@ import PhotoGrid from '@/components/PhotoGrid'
 import { MAX_NAME_LETTERS, MAX_NAME_UNITS } from '@/lib/backup-format'
 import { COVER_COLORS } from '@/lib/cover-colors'
 import { newId } from '@/lib/id'
+import { formatLatLng, isZeroLatLng, parseLatLng } from '@/lib/location'
 import { earliestTakenAt, movePhoto, sortPhotos } from '@/lib/sort'
 import { deletePlace, isQuotaError, savePlace, type PlaceWithPhotos } from '@/lib/store'
 import { countLetters, coverDate } from '@/lib/thai-date'
@@ -31,6 +32,8 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
   const [name, setName] = useState(place?.name ?? '')
   const [color, setColor] = useState(place?.color ?? COVER_COLORS[0].value)
   const [story, setStory] = useState(place?.story ?? '')
+  const [pinText, setPinText] = useState(place?.pin ? formatLatLng(place.pin) : '')
+  const [isPinLeft, setIsPinLeft] = useState(false) // ออกจากช่องแล้ว ระหว่างพิมพ์ครั้งแรกยังไม่เตือน
   const [coverPhotoId, setCoverPhotoId] = useState(place?.coverPhotoId)
   const [selectedId, setSelectedId] = useState<string>()
   // undefined = ยังไม่ได้เลือกเอง ให้ตั้งจากวันถ่ายที่เก่าที่สุด
@@ -43,6 +46,7 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
+  const pinInput = useRef<HTMLInputElement>(null)
 
   const draft = useDraftPhotos(place?.photos ?? [], placeId)
   const savedUrls = usePhotoUrls(place?.photos.map((photo) => photo.id), 'thumb')
@@ -63,7 +67,11 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
   const isPreparing = draft.progress.total > 0
   const trimmedName = name.trim()
   const isNameTooLong = trimmedName !== '' && countLetters(trimmedName) > MAX_NAME_LETTERS
-  const canSave = trimmedName !== '' && !isNameTooLong && photos.length > 0 && !isPreparing && !isSaving
+  const pin = parseLatLng(pinText)
+  const isPinInvalid = pinText.trim() !== '' && !pin
+  const showPinError = isPinInvalid && isPinLeft
+  const photoPin = cover?.location ?? photos.find((photo) => photo.location)?.location
+  const canSave = trimmedName !== '' && !isNameTooLong && !isPinInvalid && photos.length > 0 && !isPreparing && !isSaving
 
   const backHref = place
     ? `/${place.year}/${place.id}`
@@ -76,6 +84,12 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
   function edit<T>(setValue: (value: T) => void, value: T) {
     setValue(value)
     setIsDirty(true)
+  }
+
+  // ค่าถูกหรือว่างแล้ว เริ่มนับใหม่
+  function changePin(text: string) {
+    edit(setPinText, text)
+    if (text.trim() === '' || parseLatLng(text)) setIsPinLeft(false)
   }
 
   function addFiles(files: FileList | null) {
@@ -116,6 +130,7 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
           color,
           coverPhotoId,
           story: story.trim() || undefined,
+          pin,
           createdAt: place?.createdAt ?? now,
           updatedAt: now,
         },
@@ -253,6 +268,54 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
             className="resize-y rounded-md border border-field bg-surface px-3 py-3 font-normal leading-[1.6]"
           />
         </label>
+
+        <div className="flex flex-col gap-2">
+          <label className="flex max-w-[420px] flex-col gap-1.5 font-medium">
+            ตำแหน่งของที่นี่ (ไม่บังคับ)
+            <input
+              ref={pinInput}
+              type="text"
+              aria-invalid={showPinError}
+              aria-describedby="pin-help"
+              value={pinText}
+              placeholder="35.5011, 138.7675"
+              onChange={(event) => changePin(event.target.value)}
+              onBlur={() => setIsPinLeft(isPinInvalid)}
+              // Enter ตอนค่าผิดไม่บันทึก จึงต้องบอกเหตุผลด้วย
+              onKeyDown={(event) => event.key === 'Enter' && setIsPinLeft(isPinInvalid)}
+              className={`${FIELD} font-normal`}
+            />
+          </label>
+          {/* ข้อความผิดแทนที่คำแนะนำ ปุ่มข้างล่างจะได้ไม่เลื่อนหนีตอนกำลังกด */}
+          {showPinError ? (
+            <p key="error" id="pin-help" role="alert" className="text-[15px] text-danger">
+              {isZeroLatLng(pinText)
+                ? 'ใช้พิกัด 0, 0 ไม่ได้ ใส่พิกัดของที่นี่ หรือเว้นว่างไว้'
+                : 'พิกัดไม่ถูกต้อง ใส่ละติจูด (-90 ถึง 90) ตามด้วยจุลภาคและลองจิจูด (-180 ถึง 180)'}
+            </p>
+          ) : (
+            <p key="help" id="pin-help" className="text-[15px] text-muted">วางพิกัดที่คัดลอกจากแอปแผนที่ได้</p>
+          )}
+          <div className="flex flex-wrap gap-6">
+            {photoPin && (
+              <button type="button" className="min-h-11 underline" onClick={() => changePin(formatLatLng(photoPin))}>
+                ใช้ตำแหน่งจากรูป
+              </button>
+            )}
+            {pinText !== '' && (
+              <button
+                type="button"
+                className="min-h-11 underline"
+                onClick={() => {
+                  changePin('')
+                  pinInput.current?.focus()
+                }}
+              >
+                ลบหมุด
+              </button>
+            )}
+          </div>
+        </div>
 
         {errorMessage && <p role="alert" className="font-medium text-danger">{errorMessage}</p>}
 

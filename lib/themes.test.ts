@@ -22,6 +22,7 @@ describe('การเลือกธีม', () => {
 
   it('จอเล็กใช้เล่มเดิมเสมอ', () => {
     expect(activeThemeId(DEFAULT_THEME_ID, false)).toBe('classic')
+    expect(activeThemeId(DEFAULT_THEME_ID, true)).toBe('polaroid') // ธีมตั้งต้นบนคอม
   })
 
   it('ทุกรหัสธีมมีชื่อ ภาพตัวอย่าง และตัวโหลด', () => {

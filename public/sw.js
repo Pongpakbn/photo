@@ -6,7 +6,7 @@ const RSC_CACHE = 'year-book-rsc-v1'
 const ACTIVE_CACHES = [ASSET_CACHE, PAGE_CACHE, RSC_CACHE]
 
 const PRECACHE_PAGES = ['/', '/add']
-const PRECACHE_ASSETS = ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png']
+const PRECACHE_ASSETS = ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/themes/classic.webp', '/themes/polaroid.webp']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -32,7 +32,8 @@ function isStaticAsset(pathname) {
     pathname === '/manifest.webmanifest' ||
     pathname === '/icon.png' ||
     pathname === '/apple-icon.png' ||
-    pathname.startsWith('/icon-')
+    pathname.startsWith('/icon-') ||
+    pathname.startsWith('/themes/')
   )
 }
 
@@ -45,6 +46,14 @@ async function cacheFirst(request, cacheName) {
   return response
 }
 
+// ลิงก์ ?photo= เปลี่ยนไปตามรูปของวัน ออฟไลน์ใช้หน้าของสถานที่เดียวกันที่เก็บไว้แล้วได้ เพราะหน้าอ่านค่าจาก URL เอง
+function matchWithoutPhoto(cache, href) {
+  const url = new URL(href)
+  if (!url.searchParams.has('photo')) return
+  url.searchParams.delete('photo')
+  return cache.match(url.href, { ignoreVary: true })
+}
+
 async function networkFirst(request, cacheName, requireHtml) {
   const cache = await caches.open(cacheName)
   try {
@@ -55,7 +64,7 @@ async function networkFirst(request, cacheName, requireHtml) {
     }
     return response
   } catch {
-    const cached = await cache.match(request)
+    const cached = (await cache.match(request)) || (requireHtml && (await matchWithoutPhoto(cache, request.url)))
     if (cached) return cached
     throw new Error('offline')
   }

@@ -2,12 +2,14 @@ import { motion } from 'motion/react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
+import SlideshowButton from '@/components/SlideshowButton'
 import BookShell from '@/components/themes/classic/BookShell'
 import FlipPages from '@/components/themes/classic/FlipPages'
 import MonthRows, { CLOSE_FADE_SECONDS, PREVIEW_COUNT } from '@/components/themes/classic/MonthRows'
 import MonthStack from '@/components/themes/classic/MonthStack'
-import { coverPhotoOf, ThumbUrlsContext } from '@/components/themes/classic/PlaceCover'
+import { ThumbUrlsContext } from '@/components/themes/classic/PlaceCover'
 import { asTextColor } from '@/lib/color'
+import { coverPhotoOf } from '@/lib/sort'
 import type { PlaceWithPhotos } from '@/lib/store'
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
@@ -35,15 +37,15 @@ export function yearThumbIds(places: PlaceWithPhotos[]): string[] {
   return [...new Set(ids)]
 }
 
-export default function Year({ year, color, places, thumbUrls }: YearProps) {
+export default function Year({ year, color, places, thumbUrls, onPlay }: YearProps) {
   return (
     <ThumbUrlsContext.Provider value={thumbUrls}>
-      <YearBoard year={year} color={color} places={places} />
+      <YearBoard year={year} color={color} places={places} onPlay={onPlay} />
     </ThumbUrlsContext.Provider>
   )
 }
 
-function YearBoard({ year, color, places }: { year: number; color: string; places: PlaceWithPhotos[] }) {
+function YearBoard({ year, color, places, onPlay }: Omit<YearProps, 'thumbUrls'>) {
   const urlMonth = parseMonth(useSearchParams().get('m'))
 
   // shownMonth ตามหลัง URL ตอนปิด เพื่อให้รูปจางหายก่อนหนังสือรวมกลับ (ปุ่ม Back ก็ผ่านทางนี้)
@@ -180,7 +182,10 @@ function YearBoard({ year, color, places }: { year: number; color: string; place
             <span aria-hidden>‹</span> กลับไปชั้นสมุด
           </Link>
           <h1 className="order-first w-full text-center font-display text-[40px] leading-[1.3] md:order-none md:w-auto" style={{ color: asTextColor(color) }}>{year}</h1>
-          <Link href={`/add?year=${year}`} className="text-link">เพิ่มสถานที่</Link>
+          <div className="flex items-center gap-x-4">
+            {onPlay && <SlideshowButton className="text-link" onClick={onPlay} />}
+            <Link href={`/add?year=${year}`} className="text-link">เพิ่มสถานที่</Link>
+          </div>
         </motion.header>
 
         <BookShell

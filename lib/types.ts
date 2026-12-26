@@ -1,3 +1,5 @@
+export type LatLng = { lat: number; lng: number }
+
 export type Place = {
   id: string
   name: string // 1 ถึง 14 ตัวอักษร
@@ -6,6 +8,7 @@ export type Place = {
   color: string // hex จากชุดสีปก
   coverPhotoId?: string // ไม่มีให้ใช้รูปแรก
   story?: string // ไม่เกิน 500 ตัวอักษร
+  pin?: LatLng // หมุดเดียวต่อสถานที่ ผู้ใช้ใส่เอง
   createdAt: number
   updatedAt: number
 }
@@ -14,8 +17,10 @@ export type Photo = {
   id: string
   placeId: string
   caption?: string // ไม่เกิน 60 ตัวอักษร
+  note?: string // โน้ตหลังรูป ไม่เกิน 1,000 ตัวอักษร
   takenAt?: string // "2026-04-12T17:40:00" เวลาท้องถิ่น ไม่มี timezone
   order?: number // มีเมื่อผู้ใช้ลากสลับเอง
+  location?: LatLng // พิกัดจาก EXIF ของไฟล์ต้นฉบับ
   width: number
   height: number
   createdAt: number

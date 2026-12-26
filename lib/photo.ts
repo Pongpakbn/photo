@@ -1,10 +1,13 @@
-// นำเข้ารูปทีละไฟล์: อ่านวันถ่ายจากต้นฉบับก่อน แล้วย่อเป็น JPEG ใหม่ (EXIF รวมทั้ง GPS ไม่ติดไป)
-import ExifReader from 'exifreader'
+// นำเข้ารูปทีละไฟล์: อ่านวันถ่ายกับพิกัดจากต้นฉบับก่อน แล้วย่อเป็น JPEG ใหม่ (EXIF รวมทั้ง GPS ไม่ติดไป)
+import ExifReader, { type ExpandedTags } from 'exifreader'
+import { toLatLng } from './location'
+import type { LatLng } from './types'
 
 const FULL = { maxSide: 2000, quality: 0.85 }
 const THUMB = { maxSide: 480, quality: 0.8 }
 
-export type PreparedPhoto = { takenAt?: string; width: number; height: number; full: Blob; thumb: Blob }
+export type ExifInfo = { takenAt?: string; location?: LatLng }
+export type PreparedPhoto = ExifInfo & { width: number; height: number; full: Blob; thumb: Blob }
 
 // "2026:04:12 17:40:00" -> "2026-04-12T17:40:00" แก้ข้อความตรงๆ ไม่ผ่าน Date วันจะได้ไม่เลื่อน
 export function exifDateToLocal(text: string | undefined): string | undefined {
@@ -13,12 +16,19 @@ export function exifDateToLocal(text: string | undefined): string | undefined {
   return `${match[1]}-${match[2]}-${match[3]}T${match[4]}`
 }
 
-async function readTakenAt(file: File): Promise<string | undefined> {
+// gps.Latitude และ Longitude ติดลบให้แล้วสำหรับซีกใต้และตะวันตก
+export function readExifTags({ exif, gps }: ExpandedTags): ExifInfo {
+  return {
+    takenAt: exifDateToLocal(exif?.DateTimeOriginal?.description),
+    location: toLatLng(gps?.Latitude, gps?.Longitude),
+  }
+}
+
+async function readExif(file: File): Promise<ExifInfo> {
   try {
-    const tags = await ExifReader.load(file)
-    return exifDateToLocal(tags.DateTimeOriginal?.description)
+    return readExifTags(await ExifReader.load(file, { expanded: true }))
   } catch {
-    return undefined // ไฟล์ไม่มี EXIF ไม่ใช่ข้อผิดพลาด
+    return {} // ไฟล์ไม่มี EXIF ไม่ใช่ข้อผิดพลาด
   }
 }
 
@@ -54,12 +64,12 @@ function resizeToJpeg(bitmap: ImageBitmap, { maxSide, quality }: typeof FULL) {
 }
 
 export async function preparePhoto(file: File): Promise<PreparedPhoto> {
-  const takenAt = await readTakenAt(file)
+  const exif = await readExif(file)
   const bitmap = await decode(file)
   try {
     const full = await resizeToJpeg(bitmap, FULL)
     const thumb = await resizeToJpeg(bitmap, THUMB)
-    return { takenAt, width: full.width, height: full.height, full: full.blob, thumb: thumb.blob }
+    return { ...exif, width: full.width, height: full.height, full: full.blob, thumb: thumb.blob }
   } finally {
     bitmap.close()
   }

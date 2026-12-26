@@ -27,6 +27,8 @@
   --color-primary: var(--color-ink); /* ปุ่มหลัก */
   --color-on-primary: var(--color-paper);
   --color-on-ink: #ffffff;
+  --color-mark: #ffe39a; /* เน้นคำที่ค้นเจอ */
+  --color-scrim: rgb(30 22 12 / 0.45); /* พื้นหลังช่องค้นหา */
   --color-viewer: #000000; /* พื้นหน้าดูรูป */
   --color-on-viewer: #ffffff;
   --color-print: #ffffff; /* ขอบขาวของรูปอัด */
@@ -41,6 +43,161 @@
     0 0 0 1px rgb(30 27 23 / 0.07),
     0 12px 24px -10px rgb(30 24 16 / 0.34),
     0 3px 7px -2px rgb(30 24 16 / 0.16);
+}
+
+/* หน้าดูรูป: กรอบรอบรูป ระยะรอบกรอบ และจุดสีประจำสถานที่ ค่าที่เห็นคือ "เล่มเดิม" (ไม่มีกรอบ) */
+:root {
+  --shadow-viewer: 0 0 #0000;
+  --viewer-gutter: 0.75rem 0;
+  --viewer-dot: none;
+  --viewer-solid: 92%; /* ความทึบของพื้นหน้าดูรูป */
+}
+
+.viewer-backdrop {
+  background-color: color-mix(in srgb, var(--color-viewer) var(--viewer-solid), transparent);
+}
+.viewer-stage {
+  padding: var(--viewer-gutter);
+  container-type: size; /* กล่องรูปคำนวณขนาดจากพื้นที่ว่างตรงนี้ */
+}
+.viewer-photo {
+  box-shadow: var(--shadow-viewer);
+}
+.viewer-dot {
+  display: var(--viewer-dot);
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+
+/* พลิกดูหลังรูป กล่องมีสัดส่วนเดียวกับรูป (--ratio) ไม่ขยายเกินขนาดจริง (--natural) แต่กว้างและสูงพอให้เขียนโน้ตได้ */
+.viewer-flip {
+  position: relative;
+  flex: none;
+  width: max(min(100cqw, 100cqh * var(--ratio), var(--natural)), min(100cqw, 320px));
+  height: max(min(100cqh, 100cqw / var(--ratio), var(--natural) / var(--ratio)), min(100cqh, 320px));
+  perspective: 1800px;
+}
+.viewer-card {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.viewer-card[data-flipped] {
+  transform: rotateY(180deg);
+}
+.viewer-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.viewer-face-back {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewer-card {
+    transition: transform 0.6s cubic-bezier(0.42, 0, 0.18, 1);
+  }
+}
+
+/* ฉายรูป: เผื่อที่ให้ซูมถึง 1.06 โดยขอบรูปกับกรอบไม่หลุดจากพื้นที่รูป ระยะเวลาต้องตรงกับ components/Slideshow.tsx */
+.slide-photo {
+  max-width: calc(100cqw / 1.06);
+  max-height: calc(100cqh / 1.06);
+  box-shadow: var(--shadow-viewer);
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide-out {
+  to {
+    opacity: 0;
+  }
+}
+.slide[data-fade],
+.slide-label {
+  animation: slide-in 0.6s linear;
+}
+.slide[data-leaving] {
+  animation: slide-out 0.6s linear forwards;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes slide-zoom {
+    to {
+      transform: scale(1.06);
+    }
+  }
+  .slide-photo {
+    animation: slide-zoom 4.6s linear forwards; /* 4 วินาทีของรูป บวกช่วงที่จางออก */
+  }
+  .slideshow[data-paused] .slide-photo {
+    animation-play-state: paused;
+  }
+}
+
+/* มุมพับของรูปที่มีโน้ตหลังรูปสามเหลี่ยมล่างขวาคือส่วนที่ถูกพับออกไป เห็นพื้นหลัง */
+.note-fold {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(315deg, var(--color-desk) 50%, var(--color-stage-edge) 50%, var(--color-print));
+  box-shadow: -2px -2px 4px var(--color-page-shade);
+}
+
+/* ธีมโพลารอยด์ เปลี่ยนค่าทั้งชุด ต้นแบบอยู่ที่ docs/design/polaroid.html
+   สีอยู่ในไฟล์นี้ ไม่ได้อยู่กับโค้ดธีม จอว่างระหว่างโหลดจะได้เป็นสีผนังของธีมตั้งแต่แรก */
+[data-theme="polaroid"] {
+  --color-desk: #eee6d7;
+  --color-ink: #302e27;
+  --color-muted: #524636; /* เข้มกว่าต้นแบบเล็กน้อย ให้ได้ 4.5:1 ตรงแถบเงาบนผนัง */
+  --color-line: #cfc1aa;
+  --color-field: #827969;
+  --color-paper: #fffcf3;
+  --color-surface: #fffefa;
+  --color-danger: #922d1f;
+  --color-notice: #fbeabf;
+  --color-primary: #1d5047; /* ต้นแบบ #20574e ได้ 4.3:1 ตรงแถบเงา */
+  --color-on-primary: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-mark: #ffda8d;
+  --color-scrim: rgb(25 25 17 / 0.5);
+  --color-viewer: #eee6d7;
+  --color-on-viewer: #302e27;
+  --color-print: #fffdf5;
+  --color-on-print: #332e26;
+  --color-on-print-muted: #524636;
+  --color-stage: #f4eee1;
+  --color-stage-edge: #e4d9c4;
+  --color-stage-shadow: rgb(73 50 30 / 0.3);
+  --color-page-shade: rgb(73 50 30 / 0.18);
+  --shadow-button: 0 1px 2px rgb(53 30 21 / 0.08);
+  --shadow-print:
+    0 1px 2px rgb(53 30 21 / 0.33),
+    2px 6px 8px rgb(73 50 30 / 0.22),
+    6px 16px 21px -8px rgb(80 50 31 / 0.31);
+  --shadow-viewer:
+    0 0 0 14px #fffdf5,
+    0 30px 0 14px #fffdf5,
+    0 30px 30px 14px rgb(57 38 17 / 0.2);
+  --viewer-gutter: 22px 18px 56px;
+  --viewer-dot: inline-block;
+  --viewer-solid: 98%; /* พื้นสว่าง หน้าที่อยู่ข้างหลังทะลุขึ้นมากวนกว่าพื้นดำ */
+  --font-sans: "Anuphan", "IBM Plex Sans Thai", sans-serif;
+  --font-display: "Chonburi", serif;
+}
+
+/* แสงค่ำ ธีมใส่ data-light ที่ <html> ตัวหนังสือเข้มขึ้นเพราะผนังมืดลง */
+[data-theme="polaroid"][data-light="eve"] {
+  --color-desk: #dfc8ab;
+  --color-viewer: #dfc8ab;
+  --color-muted: #43392a;
+  --color-primary: #17453d;
+  --color-danger: #7a2216;
 }
 
 body {
@@ -277,11 +434,14 @@ body {
     transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: 0 6px 16px -6px rgb(30 24 16 / 0.28);
   }
+  .sleeve-card .sleeve-mark {
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .sleeve-card .sleeve-front-film {
     transition: opacity 0.35s ease;
     opacity: 0.78;
   }
-  .sleeve-card:is(:hover, :focus-visible) .sleeve-photo {
+  .sleeve-card:is(:hover, :focus-visible) :is(.sleeve-photo, .sleeve-mark) {
     transform: translateY(-14px) scale(1.02);
   }
   .sleeve-card:is(:hover, :focus-visible) .sleeve-front-film {

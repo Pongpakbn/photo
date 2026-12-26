@@ -1,15 +1,21 @@
 // รายการธีมและสัญญาระหว่างส่วนกลางกับธีม
 // ส่วนกลางโหลดข้อมูล ธีมรับเป็น props อย่างเดียว ห้ามเรียก lib/store เอง
 import type { ComponentType, ReactNode } from 'react'
+import type { Memory } from './memory'
 import type { PlaceWithPhotos, YearSummary } from './store'
 import { THEME_IDS, type ThemeId } from './theme-choice'
 import type { PhotoUrls } from './use-photo-urls'
 
-export type ViewPhoto = PlaceWithPhotos['photos'][number] & { url: string }
+export type ViewPhoto = PlaceWithPhotos['photos'][number] & { url?: string } // url มีเมื่อธีมขอรูปเต็ม (placeImages)
+
+// รูป "วันนี้ในสมุด" ส่วนกลางเลือกและโหลดรูปเต็มใบเดียว ลิงก์ที่เปิดรูปนั้นคือ /[year]/[placeId]?photo=<id>
+export type MemoryPhoto = Memory & { url: string }
 
 export type HomeProps = {
   years: YearSummary[] // เรียงเก่าไปใหม่ สมุดว่างจะมีปีปัจจุบันเปล่าๆ หนึ่งปี
   isEmpty: boolean
+  thumbUrls: PhotoUrls // ของรูปที่ homeThumbIds ขอไว้
+  memory?: MemoryPhoto // ไม่มีเมื่อไม่มีรูปที่เข้าเกณฑ์ ธีมไม่ต้องแสดงส่วนนี้
   yearColors: Partial<Record<number, string>> // ปีที่ยังไม่มีค่าคือกำลังโหลด
   onPickYearColor: (year: number, color: string) => void
   backupPanel: ReactNode
@@ -21,13 +27,19 @@ export type YearProps = {
   color: string
   places: PlaceWithPhotos[]
   thumbUrls: PhotoUrls // ของรูปที่ yearThumbIds ขอไว้
+  onPlay?: () => void // ฉายรูปทั้งปี ไม่มีเมื่อปีนั้นไม่มีรูป ธีมไม่แสดงปุ่ม
 }
 
 export type PlaceProps = {
   place: PlaceWithPhotos
   photos: ViewPhoto[] // ตามลำดับในสมุด
+  thumbUrls: PhotoUrls // เฉพาะรูปที่ธีมขอผ่าน onNeedThumbs
+  onNeedThumbs: (photoIds: string[]) => void // ส่งชุดที่ต้องใช้ตอนนี้ทั้งหมด ใบที่ไม่อยู่ในชุดถูกคืนหน่วยความจำ
   onOpenPhoto: (photoId: string) => void // เปิดหน้าดูรูปของส่วนกลาง
-  isViewingPhoto: boolean // หน้าดูรูปเปิดทับอยู่ ธีมต้องหยุดฟังคีย์ลัดของตัวเอง
+  // รูปที่หน้าดูรูปเปิดทับอยู่ ธีมต้องหยุดฟังคีย์ลัดของตัวเอง ถ้าธีมเพิ่งถูกสลับเข้ามาให้แสดงรูปนี้
+  // รูปย่อที่กดได้ต้องมี data-photo-id ส่วนกลางใช้คืนโฟกัส
+  viewingPhotoId?: string
+  onPlay?: () => void // ฉายรูปของสถานที่ ไม่มีเมื่อไม่มีรูป
 }
 
 // ทุกธีม export ครบตามนี้จาก index.ts ของตัวเอง จะได้โหลดทั้ง 3 หน้าในครั้งเดียว
@@ -35,7 +47,9 @@ export type ThemeComponents = {
   Home: ComponentType<HomeProps>
   Year: ComponentType<YearProps>
   Place: ComponentType<PlaceProps>
+  homeThumbIds: (years: YearSummary[]) => string[]
   yearThumbIds: (places: PlaceWithPhotos[]) => string[]
+  placeImages: 'full' | 'thumbs' // หน้าสถานที่: รูปเต็มทุกใบ หรือรูปย่อเท่าที่ธีมขอ
   viewOrder: (photos: ViewPhoto[], coverPhotoId?: string) => ViewPhoto[] // ลำดับเลื่อนดูในหน้าดูรูป
 }
 
@@ -47,6 +61,11 @@ export type ThemeInfo = {
 }
 
 const INFO: Record<ThemeId, Omit<ThemeInfo, 'id'>> = {
+  polaroid: {
+    name: 'โพลารอยด์',
+    preview: '/themes/polaroid.webp',
+    load: () => import('../components/themes/polaroid'),
+  },
   classic: {
     name: 'เล่มเดิม',
     preview: '/themes/classic.webp',

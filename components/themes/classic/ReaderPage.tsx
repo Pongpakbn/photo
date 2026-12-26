@@ -4,7 +4,7 @@ import { MAX_PHOTOS_PER_PAGE, type Page, type PagePhoto } from '@/lib/layout-pag
 import type { PlaceWithPhotos } from '@/lib/store'
 import { countLetters, coverDate, MONTH_NAMES } from '@/lib/thai-date'
 
-export type ReaderPhoto = PlaceWithPhotos['photos'][number] & { url: string }
+export type ReaderPhoto = PlaceWithPhotos['photos'][number] & { url?: string }
 type Photo = ReaderPhoto
 
 function pageNum(value: number): string {
@@ -58,6 +58,21 @@ function SleevePocket({
         className="sleeve-photo relative z-10 block max-h-full max-w-full h-auto w-auto object-contain"
       />
 
+      {/* มุมพับของรูปที่มีโน้ต วางบนกล่องที่ขนาดเท่ารูปจริง และเลื่อนไปพร้อมรูป */}
+      {item.photo.note && (
+        <span aria-hidden className="pointer-events-none absolute inset-2 z-10 flex items-center justify-center [container-type:size] md:inset-2.5">
+          <span
+            className="sleeve-mark relative block shrink-0"
+            style={{
+              width: `min(100cqw, ${(item.photo.width / item.photo.height) * 100}cqh, ${item.photo.width}px)`,
+              aspectRatio: `${item.photo.width} / ${item.photo.height}`,
+            }}
+          >
+            <span className="note-fold" />
+          </span>
+        </span>
+      )}
+
       {/* ชั้น 3: แผ่นฟิล์มพลาสติกใสด้านหน้าพร้อมขอบปากซอง (ตรึงอยู่กับที่ ขณะที่รูปเลื่อนขึ้นทะลุปากซอง) */}
       <span aria-hidden className="sleeve-front-film pointer-events-none absolute inset-0 z-20 rounded-[4px]" />
     </div>
@@ -68,8 +83,9 @@ function SleevePocket({
       {onOpenPhoto ? (
         <button
           type="button"
+          data-photo-id={item.photo.id}
           onClick={() => onOpenPhoto(item.photo.id)}
-          aria-label={item.photo.caption ? `หยิบดูรูปขนาดเต็ม: ${item.photo.caption}` : 'หยิบดูรูปขนาดเต็ม'}
+          aria-label={`${item.photo.caption ? `หยิบดูรูปขนาดเต็ม: ${item.photo.caption}` : 'หยิบดูรูปขนาดเต็ม'}${item.photo.note ? ' มีโน้ตหลังรูป' : ''}`}
           className="sleeve-card flex min-h-0 w-full flex-1 cursor-pointer overflow-visible focus-visible:outline-ink"
         >
           {pocketContent}

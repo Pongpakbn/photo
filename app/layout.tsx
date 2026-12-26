@@ -4,6 +4,7 @@ import "@fontsource/ibm-plex-sans-thai/400.css";
 import "@fontsource/ibm-plex-sans-thai/500.css";
 import "@fontsource/ibm-plex-sans-thai/600.css";
 import MotionProvider from "@/components/MotionProvider";
+import SearchProvider from "@/components/SearchProvider";
 import ServiceWorker from "@/components/ServiceWorker";
 import ThemeProvider from "@/components/ThemeProvider";
 import { themeScript } from "@/lib/theme-choice";
@@ -32,7 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="font-sans">
         <MotionProvider>
-          <ThemeProvider>{children}</ThemeProvider>
+          <ThemeProvider>
+            <SearchProvider>{children}</SearchProvider>
+          </ThemeProvider>
         </MotionProvider>
         <ServiceWorker />
       </body>

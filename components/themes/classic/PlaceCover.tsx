@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import Cover from '@/components/Cover'
+import { coverPhotoOf } from '@/lib/sort'
 import type { PlaceWithPhotos } from '@/lib/store'
 import { coverDate } from '@/lib/thai-date'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
@@ -21,10 +22,6 @@ export function flightProps(place: PlaceWithPhotos, index: number) {
 
 // URL รูปย่อโหลดครั้งเดียวที่ YearView ปกที่ย้ายจากกองไปแถวจะได้ไม่กะพริบ
 export const ThumbUrlsContext = createContext<PhotoUrls>({})
-
-export function coverPhotoOf(place: PlaceWithPhotos) {
-  return place.photos.find((photo) => photo.id === place.coverPhotoId) ?? place.photos[0]
-}
 
 export function PlaceCover({ place }: { place: PlaceWithPhotos }) {
   const urls = useContext(ThumbUrlsContext)

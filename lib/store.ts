@@ -89,15 +89,34 @@ async function writePlace(place: Place, photos: PhotoToSave[]): Promise<void> {
 
 // ทำใน transaction เดียว ถ้าพื้นที่เต็มกลางทาง ของเดิมยังอยู่ครบ
 export async function savePlace(place: Place, photos: PhotoToSave[]): Promise<void> {
-  await db.transaction('rw', db.places, db.photos, db.blobs, () => writePlace(place, photos))
+  await db.transaction('rw', db.places, db.photos, db.blobs, async () => {
+    // ฟอร์มไม่ได้แก้โน้ตหลังรูป ใช้ค่าล่าสุดในเครื่อง ไม่ใช่ค่าตอนเปิดฟอร์ม
+    const current = await db.photos.bulkGet(photos.map((photo) => photo.id))
+    await writePlace(place, photos.map((photo, index) => (current[index] ? { ...photo, note: current[index].note } : photo)))
+  })
   recordChange()
   // ขอให้เบราว์เซอร์ไม่ล้างข้อมูลเอง ถูกปฏิเสธก็ยังใช้งานได้
   await navigator.storage?.persist?.()
 }
 
 // เก็บเฉพาะฟิลด์ของ Photo ไม่ให้ blob หรือ URL ชั่วคราวติดไปในตาราง
-function toPhotoRow({ id, placeId, caption, takenAt, order, width, height, createdAt }: Photo): Photo {
-  return { id, placeId, caption, takenAt, order, width, height, createdAt }
+function toPhotoRow({ id, placeId, caption, note, takenAt, order, location, width, height, createdAt }: Photo): Photo {
+  return { id, placeId, caption, note, takenAt, order, location, width, height, createdAt }
+}
+
+// โน้ตหลังรูปบันทึกแยกจากฟอร์ม place.updatedAt ต้องใหม่ขึ้นด้วย เพราะการนำเข้าตัดสินจากค่านี้
+export async function savePhotoNote(photoId: string, note: string): Promise<void> {
+  const text = note.trim() ? note : undefined
+  const isChanged = await db.transaction('rw', db.places, db.photos, async () => {
+    const photo = await db.photos.get(photoId)
+    if (!photo || photo.note === text) return false // รูปถูกลบไปแล้วก็ไม่มีอะไรให้บันทึก
+    const place = await db.places.get(photo.placeId)
+    await db.photos.put(toPhotoRow({ ...photo, note: text }))
+    // บวกจากค่าเดิมด้วย นาฬิกาเครื่องที่ช้ากว่าเครื่องที่สร้างไฟล์สำรองจะได้ไม่ทำให้ค่าถอยหลัง
+    if (place) await db.places.put({ ...place, updatedAt: Math.max(Date.now(), place.updatedAt + 1) })
+    return true
+  })
+  if (isChanged) recordChange()
 }
 
 export async function deletePlace(id: string): Promise<void> {

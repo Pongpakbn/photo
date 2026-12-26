@@ -4,9 +4,9 @@ import { BackupError, fullPath, parseBook, thumbPath, type Book } from './backup
 import { createBookZip } from './zip-archive'
 
 const book: Book = {
-  places: [{ id: 'p1', name: 'ประจวบคีรีขันธ์', year: 2026, month: 4, color: '#1596a8', createdAt: 1, updatedAt: 2 }],
+  places: [{ id: 'p1', name: 'ประจวบคีรีขันธ์', year: 2026, month: 4, color: '#1596a8', pin: { lat: -33.85678, lng: 151.2153 }, createdAt: 1, updatedAt: 2 }],
   photos: [
-    { id: 'img1', placeId: 'p1', caption: 'ทะเลตอนเช้า', takenAt: '2026-04-12T08:00:00', width: 1600, height: 1200, createdAt: 1 },
+    { id: 'img1', placeId: 'p1', caption: 'ทะเลตอนเช้า', takenAt: '2026-04-12T08:00:00', location: { lat: 40.6892, lng: -74.0445 }, width: 1600, height: 1200, createdAt: 1 },
     { id: 'img2', placeId: 'p1', width: 1200, height: 1600, createdAt: 2 },
   ],
   years: [{ year: 2026, color: '#2b4bb5', updatedAt: 2 }],

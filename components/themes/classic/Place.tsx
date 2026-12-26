@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import BookShell from '@/components/themes/classic/BookShell'
 import FlipPages from '@/components/themes/classic/FlipPages'
 import ReaderPage, { ColophonPage } from '@/components/themes/classic/ReaderPage'
+import SlideshowButton from '@/components/SlideshowButton'
 import { layoutPages } from '@/lib/layout-pages'
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { PlaceProps, ViewPhoto } from '@/lib/themes'
@@ -16,10 +17,19 @@ export function viewOrder(photos: ViewPhoto[], coverPhotoId?: string): ViewPhoto
   )
 }
 
-export default function Place({ place, photos, onOpenPhoto, isViewingPhoto }: PlaceProps) {
+export default function Place({ place, photos, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
   const pages = layoutPages(photos, place.coverPhotoId)
   const perView = usePagesPerView()
-  const [pageIndex, setPageIndex] = useState(0)
+  // สลับมาธีมนี้ขณะเปิดรูปอยู่ ให้เปิดไปหน้าที่มีรูปนั้น ปิดรูปแล้วโฟกัสกลับได้
+  const [pageIndex, setPageIndex] = useState(() =>
+    Math.max(
+      0,
+      pages.findIndex((page) =>
+        page.kind === 'photos' ? page.photos.some((item) => item.photo.id === viewingPhotoId) : page.photo?.photo.id === viewingPhotoId,
+      ),
+    ),
+  )
+  const isViewingPhoto = viewingPhotoId !== undefined
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
   const didSwipe = useRef(false)
 
@@ -83,7 +93,10 @@ export default function Place({ place, photos, onOpenPhoto, isViewingPhoto }: Pl
         <Link href={`/${place.year}?m=${place.month}`} className="text-link">
           <span aria-hidden>‹</span> กลับไป{MONTH_NAMES[place.month - 1]}
         </Link>
-        <Link href={`/add?id=${place.id}`} className="text-link">แก้ไขเล่มนี้</Link>
+        <div className="ml-auto flex items-center gap-x-4">
+          {onPlay && <SlideshowButton className="text-link" onClick={onPlay} />}
+          <Link href={`/add?id=${place.id}`} className="text-link">แก้ไขเล่มนี้</Link>
+        </div>
       </div>
 
       <BookShell

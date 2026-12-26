@@ -33,6 +33,48 @@ describe('parseBook', () => {
     expect(() => parseBook(json, files)).toThrow()
   })
 
+  it('พิกัดรูปและหมุดอยู่ครบ', () => {
+    const location = { lat: -22.95192, lng: -43.21049 }
+    const pin = { lat: 35.5011, lng: 138.7675 }
+    const parsed = parseBook(book({ places: [{ ...place, pin }], photos: [{ ...photo, location }] }), files)
+    expect(parsed.places[0].pin).toEqual(pin)
+    expect(parsed.photos[0].location).toEqual(location)
+  })
+
+  it('ไฟล์สำรองเก่าที่ไม่มีพิกัดยังอ่านได้ และ 0,0 ถือว่าไม่มี', () => {
+    const old = parseBook(book(), files)
+    expect(old.places[0].pin).toBeUndefined()
+    expect(old.photos[0].location).toBeUndefined()
+    expect(parseBook(book({ photos: [{ ...photo, location: { lat: 0, lng: 0 } }] }), files).photos[0].location).toBeUndefined()
+  })
+
+  it.each([
+    ['lat เกิน', { lat: 91, lng: 0 }],
+    ['lng เกิน', { lat: 0, lng: -181 }],
+    ['ไม่ใช่ตัวเลข', { lat: '35', lng: '138' }],
+    ['ขาด lng', { lat: 35 }],
+    ['ไม่ใช่ object', '35,138'],
+    ['null', null],
+  ])('ปฏิเสธพิกัดรูปและหมุด: %s', (_, point) => {
+    expect(() => parseBook(book({ photos: [{ ...photo, location: point }] }), files)).toThrow('พิกัดรูป')
+    expect(() => parseBook(book({ places: [{ ...place, pin: point }] }), files)).toThrow('หมุดสถานที่')
+  })
+
+  it('โน้ตหลังรูปอยู่ครบ รวมขึ้นบรรทัดใหม่ ยาวได้ถึง 1,000 ตัวอักษร และไฟล์เก่าไม่มีก็ได้', () => {
+    const note = `บรรทัดหนึ่ง\n${'ก'.repeat(988)}`
+    expect(note).toHaveLength(1000)
+    expect(parseBook(book({ photos: [{ ...photo, note }] }), files).photos[0].note).toBe(note)
+    expect(parseBook(book(), files).photos[0].note).toBeUndefined()
+  })
+
+  it.each([
+    ['ยาวเกิน', 'ก'.repeat(1001)],
+    ['ไม่ใช่ข้อความ', 5],
+    ['null', null],
+  ])('ปฏิเสธโน้ตหลังรูป: %s', (_, note) => {
+    expect(() => parseBook(book({ photos: [{ ...photo, note }] }), files)).toThrow('โน้ตหลังรูป')
+  })
+
   it('ปฏิเสธเมื่อไฟล์รูปไม่ครบ', () => {
     expect(() => parseBook(book(), new Set([fullPath('a')]))).toThrow('ไฟล์รูปไม่ครบ')
   })

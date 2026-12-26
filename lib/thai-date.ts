@@ -18,6 +18,16 @@ export function shortDate(takenAt: string): string {
   return `${day} ${month}`
 }
 
+export function longDate(takenAt: string): string {
+  return `${shortDate(takenAt)} ${takenAt.slice(0, 4)}`
+}
+
+// 12:00:00 พอดีคือค่าที่แอปเติมให้ตอนผู้ใช้ใส่วันเอง ไม่ใช่เวลาที่ถ่ายจริง จึงไม่แสดง
+export function clockTime(takenAt: string): string | undefined {
+  const time = takenAt.slice(11)
+  return time === '12:00:00' ? undefined : time.slice(0, 5)
+}
+
 // ไม่นับสระบนล่างและวรรณยุกต์ เพราะไม่กินความกว้าง ใช้ย่อชื่อให้พอดีบรรทัด
 export function countLetters(name: string): number {
   return Math.max(1, name.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length)

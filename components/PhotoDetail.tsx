@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { flushSync } from 'react-dom'
 import type { DraftPhoto } from '@/lib/use-draft-photos'
 
 type PhotoDetailProps = {
@@ -20,6 +22,13 @@ function withDate(takenAt: string | undefined, date: string): string | undefined
 }
 
 export default function PhotoDetail({ photo, isCover, previousId, nextId, onChange, onMove, onUseAsCover, onRemove }: PhotoDetailProps) {
+  const locationStatus = useRef<HTMLParagraphElement>(null)
+
+  function removeLocation() {
+    flushSync(() => onChange({ location: undefined })) // ให้ข้อความเปลี่ยนก่อน โปรแกรมอ่านจอจะได้ไม่อ่านของเก่า
+    locationStatus.current?.focus() // ปุ่มจะหายไป ย้ายโฟกัสไปที่ข้อความบอกผลแทน
+  }
+
   return (
     // กด Enter ในช่องของรูป ต้องไม่เท่ากับกดบันทึกทั้งเล่ม
     <fieldset
@@ -48,6 +57,10 @@ export default function PhotoDetail({ photo, isCover, previousId, nextId, onChan
           className="h-12 rounded-md border border-field bg-surface/80 px-3"
         />
       </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <p ref={locationStatus} tabIndex={-1}>{photo.location ? 'มีตำแหน่งแล้ว' : 'รูปนี้ไม่มีตำแหน่ง'}</p>
+        {photo.location && <button type="button" className={BUTTON} onClick={removeLocation}>ลบตำแหน่ง</button>}
+      </div>
       <div className="flex flex-wrap gap-3">
         <button type="button" className={BUTTON} onClick={onUseAsCover} aria-disabled={isCover}>ใช้เป็นปก</button>
         <button type="button" className={BUTTON} onClick={() => previousId && onMove(previousId)} aria-disabled={!previousId}>เลื่อนไปก่อน</button>

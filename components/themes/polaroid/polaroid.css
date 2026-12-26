@@ -1,0 +1,538 @@
+/* สไตล์ของธีมโพลารอยด์ ถอดจาก docs/design/polaroid.html โหลดพร้อมโค้ดธีมเท่านั้น
+   สไตล์ที่โหลดแล้วค้างอยู่หลังสลับธีม จึงใช้ชื่อ pl- หรืออยู่ใต้ [data-theme="polaroid"] ทั้งหมด */
+
+[data-theme="polaroid"] :focus-visible {
+  outline: 3px solid #00619b;
+  outline-offset: 3px;
+}
+[data-theme="polaroid"] .turn-button {
+  border-radius: 6px;
+}
+
+.pl-wall {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+  padding-bottom: 5vh;
+  background: var(--color-desk);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.pl-wall::before,
+.pl-wall::after,
+.pl-light {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.pl-wall::before {
+  background:
+    radial-gradient(ellipse at 36% 28%, #fffbedbf, transparent 70%),
+    linear-gradient(115deg, #98745133, transparent 42%, #89644122);
+}
+.pl-wall::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='155' height='155'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.25' d='M0 0H155V155H0z'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+.pl-light {
+  filter: blur(12px);
+  background:
+    linear-gradient(124deg, transparent 59%, #8d6a4033 59% 62%, transparent 62% 74%, #99794b33 74% 77%, transparent 77%),
+    linear-gradient(18deg, transparent 65%, #79634524 65% 69%, transparent 69%);
+  clip-path: polygon(53% 0, 100% 0, 100% 100%, 32% 100%);
+}
+[data-light="eve"] .pl-wall::before {
+  background: radial-gradient(ellipse at 38% 14%, #fff6d8, #fff1d777 42%, #88604835);
+}
+/* หน้าสถานที่: ลดลายและแสงเงาให้รูปเด่น */
+.pl-wall.pl-plain::before {
+  background: radial-gradient(ellipse at 36% 20%, #fffbed80, transparent 70%);
+}
+.pl-wall.pl-plain::after {
+  opacity: 0.4;
+}
+
+/* แถบหัว */
+.pl-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+  min-height: 10vh;
+  margin: 0 5%;
+  padding: 6px 0;
+  border-bottom: 1px solid #57463138;
+}
+.pl-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-left: auto;
+}
+.pl-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font: 25px/1.5 var(--font-display);
+  color: var(--color-primary);
+}
+.pl-brand svg {
+  width: 38px;
+  height: 38px;
+}
+.pl-ic {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+.pl-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.pl-button:hover {
+  color: #752615;
+}
+.pl-button[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+.pl-square {
+  width: 46px;
+}
+.pl-solid {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 19px;
+  border-radius: 6px;
+  font-weight: 600;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.pl-solid:hover {
+  background: #123d37;
+}
+
+/* รูปโพลารอยด์ */
+.pl-print {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 9px 9px 0;
+  cursor: pointer;
+  background: var(--color-print);
+  color: var(--color-on-print);
+  box-shadow: var(--shadow-print);
+  transform: rotate(var(--r, -3deg));
+  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+a.pl-print:hover,
+a.pl-print:focus-visible,
+button.pl-print:hover,
+button.pl-print:focus-visible {
+  z-index: 3;
+  transform: translateY(-8px) rotate(0) scale(1.04);
+}
+.pl-print img,
+.pl-blank {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.pl-blank {
+  background: var(--color-stage-edge);
+}
+.pl-plain .pl-print {
+  box-shadow:
+    0 1px 2px rgb(53 30 21 / 0.25),
+    2px 5px 10px rgb(73 50 30 / 0.16);
+}
+.pl-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 6vh;
+  min-height: 44px;
+  padding: 0 6px;
+  font-weight: 600;
+}
+.pl-cap-name {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.pl-cap small {
+  flex: none;
+}
+.pl-pin {
+  position: absolute;
+  top: -7px;
+  left: 47%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 25%, #ffb19a, #cd402d 36%, #821c11 80%);
+  box-shadow:
+    1px 4px #7f271a,
+    3px 8px 5px #38180877;
+}
+.pl-dot {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.pl-wall small {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.pl-print small {
+  color: var(--color-on-print-muted);
+}
+
+/* หน้าแรก */
+.pl-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7vw;
+  height: 48vh;
+  min-height: 360px;
+  padding-top: 1vh;
+}
+.pl-hero a.pl-print {
+  flex: none;
+  width: 48vh;
+  min-width: 340px;
+  padding: 13px 13px 0;
+}
+.pl-hero .pl-print img {
+  height: 29vh;
+  min-height: 220px;
+}
+.pl-hero article {
+  position: relative;
+  max-width: 40vw;
+}
+.pl-hero h1 {
+  position: relative;
+  width: fit-content;
+  font: 3.8vw/1.5 var(--font-display);
+  color: var(--color-primary);
+}
+.pl-hero p {
+  margin: 5px 0 18px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.pl-link {
+  gap: 22px;
+  border-bottom: 1px solid;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+.pl-rays,
+.pl-curve {
+  position: absolute;
+  width: 62px;
+  height: 58px;
+  right: -50px;
+  top: -23px;
+}
+.pl-curve {
+  width: 95px;
+  height: 65px;
+  top: auto;
+  right: auto;
+  bottom: -7px;
+  left: -118px;
+  color: var(--color-muted);
+}
+.pl-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 6vh;
+  margin: 0 6%;
+}
+.pl-section h2 {
+  font-size: 23px;
+}
+.pl-arrows {
+  display: flex;
+  gap: 22px;
+  margin-left: auto;
+}
+
+/* ราวกับไม้หนีบ */
+.pl-wire {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  margin-top: 3vh;
+  padding: 0 6%;
+}
+.pl-rope {
+  position: absolute;
+  top: -2vh;
+  left: 0;
+  width: 100%;
+  height: 4vh;
+  filter: drop-shadow(1px 5px 2px #43291455);
+}
+.pl-hanger {
+  position: relative;
+  flex: none;
+  text-align: center;
+}
+.pl-hanger::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  top: -21px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 39px;
+  border-radius: 2px;
+  transform: rotate(var(--clip));
+  background:
+    linear-gradient(#0000 39%, #63503a 40% 44%, #d3bb94 45% 48%, #71583c 49% 52%, transparent 53%),
+    linear-gradient(90deg, #935f34, #e2b57b 17%, #f1cb95 66%, #b27a44 85%, #84502d);
+  box-shadow: 2px 3px 4px #26150760;
+}
+
+.pl-year {
+  font-family: Georgia, var(--font-display);
+}
+.pl-years .pl-hanger {
+  width: 17.7%;
+}
+.pl-years .pl-print img,
+.pl-years .pl-blank {
+  height: 17vh;
+}
+.pl-years b {
+  display: block;
+  font-size: 3.7vh;
+  font-weight: bold;
+  line-height: 6vh;
+  letter-spacing: 1px;
+}
+.pl-cover-color {
+  position: relative;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.pl-picker {
+  position: absolute;
+  z-index: 8;
+  top: 100%;
+  left: 50%;
+  width: 236px;
+  padding: 12px;
+  translate: -50% 0;
+  background: var(--color-paper);
+  box-shadow: 0 12px 36px #35231230;
+}
+.pl-backup {
+  margin: 8vh 6% 0;
+}
+.pl-backup select {
+  border-radius: 6px;
+}
+
+/* หน้าปี */
+.pl-intro {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 3vh 6% 5vh;
+}
+.pl-intro > div {
+  flex: none;
+}
+.pl-intro h1 {
+  display: flex;
+  align-items: center;
+  font-size: 40px;
+  line-height: 1.5;
+  color: var(--color-primary);
+}
+.pl-intro p {
+  max-width: 58vw;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pl-year-title h1 {
+  font-family: Georgia, var(--font-display);
+  font-weight: bold;
+}
+.pl-months {
+  justify-content: space-between;
+  margin-bottom: 4vh;
+}
+.pl-months .pl-hanger {
+  width: 14.8%;
+}
+.pl-months .pl-print img,
+.pl-months .pl-blank {
+  height: 16vh;
+}
+.pl-months .pl-cap {
+  justify-content: center;
+  height: 44px;
+  font-size: 15px;
+}
+.pl-stack {
+  position: relative;
+}
+.pl-stack > a.pl-print {
+  z-index: 1;
+}
+.pl-stack > a.pl-print:hover,
+.pl-stack > a.pl-print:focus-visible {
+  z-index: 3;
+}
+.pl-stack > .pl-under {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: default;
+}
+.pl-under-1 {
+  transform: translate(9px, -6px) rotate(4deg);
+}
+.pl-under-2 {
+  transform: translate(-9px, -3px) rotate(-7deg);
+}
+.pl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: calc(16vh + 53px);
+  border: 1px dashed var(--color-field);
+}
+.pl-empty:hover {
+  color: #752615;
+}
+.pl-empty-hero {
+  width: 48vh;
+  min-width: 340px;
+  height: calc(29vh + 6vh + 13px);
+}
+.pl-empty-title {
+  font: 24px/1.6 var(--font-display);
+  color: var(--color-primary);
+}
+.pl-places {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 6px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.pl-places .pl-button {
+  gap: 0;
+  max-width: 100%;
+  padding: 0 5px;
+  overflow-wrap: anywhere;
+}
+.pl-places .pl-button span {
+  min-width: 0;
+}
+.pl-places .pl-dot {
+  margin-right: 6px;
+}
+.pl-more {
+  text-decoration: underline;
+}
+
+/* หน้าสถานที่ */
+.pl-jump {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6%;
+  background: var(--color-desk);
+  border-bottom: 1px solid #57463138;
+}
+.pl-chip {
+  padding: 0 14px;
+  border: 1px solid var(--color-field);
+  border-radius: 6px;
+  background: var(--color-paper);
+  font-size: 14px;
+}
+.pl-photos {
+  margin: 0 6%;
+}
+.pl-day {
+  padding-bottom: 2vh;
+  scroll-margin-top: 130px;
+}
+.pl-day h2 {
+  width: fit-content;
+  margin-bottom: 2vh;
+  font-size: 18px;
+  font-weight: 600;
+}
+.pl-row {
+  padding-top: 1vh;
+  padding-bottom: 4vh;
+}
+.pl-row .pl-wire {
+  justify-content: space-evenly;
+  margin-top: 0;
+  padding: 0;
+}
+.pl-frame {
+  display: block;
+  width: 100%;
+  background: var(--color-print);
+}
+.pl-print .pl-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* ห้ามตัดขอบ */
+}
+.pl-caption {
+  display: block;
+  height: 44px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 44px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-print {
+    transition: none;
+  }
+}

@@ -39,3 +39,8 @@ export function movePhoto<T extends SortablePhoto & { id: string }>(photos: T[],
   sorted.splice(to, 0, ...sorted.splice(from, 1))
   return sorted.map((photo, order) => ({ ...photo, order }))
 }
+
+// รูปปกของสถานที่ ไม่ได้เลือกไว้ใช้รูปแรก
+export function coverPhotoOf<T extends { id: string }>(place: { coverPhotoId?: string; photos: T[] }): T | undefined {
+  return place.photos.find((photo) => photo.id === place.coverPhotoId) ?? place.photos[0]
+}

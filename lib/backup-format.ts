@@ -1,10 +1,12 @@
 // รูปแบบไฟล์สำรอง และการตรวจ book.json ก่อนเขียนลงเครื่อง ไฟล์ที่นำเข้าเชื่อไม่ได้ ต้องตรวจทุกฟิลด์
+import { isLatLngInRange, toLatLng } from './location'
 import { countLetters } from './thai-date'
-import type { Photo, Place, YearCover } from './types'
+import type { LatLng, Photo, Place, YearCover } from './types'
 
 export const BACKUP_VERSION = 1
 export const MAX_NAME_LETTERS = 14
 export const MAX_NAME_UNITS = 30
+export const MAX_NOTE_LENGTH = 1000
 
 export function isValidPlaceName(name: string): boolean {
   const trimmed = name.trim()
@@ -32,28 +34,37 @@ const isWholeBetween = (value: unknown, min: number, max: number): value is numb
 const isColor = (value: unknown): value is string => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
 const isOptional = (value: unknown, isValid: (value: unknown) => boolean) => value === undefined || isValid(value)
 
+// ไม่มีก็ได้ แต่ถ้ามีต้องอยู่ในช่วง
+function readLatLng(value: unknown, what: string): LatLng | undefined {
+  if (value === undefined) return undefined
+  check(isObject(value) && isLatLngInRange(value.lat, value.lng), what)
+  const { lat, lng } = value as Fields
+  return toLatLng(lat, lng)
+}
+
 // คืน object ใหม่ที่มีเฉพาะฟิลด์ที่รู้จัก
 function readPlace(value: unknown): Place {
   check(isObject(value), 'สถานที่')
-  const { id, name, year, month, color, coverPhotoId, story, createdAt, updatedAt } = value as Fields
+  const { id, name, year, month, color, coverPhotoId, story, pin, createdAt, updatedAt } = value as Fields
   check(isId(id), 'id ของสถานที่')
   check(typeof name === 'string' && isValidPlaceName(name), 'ชื่อสถานที่')
   check(isWholeBetween(year, 1000, 9999) && isWholeBetween(month, 1, 12), 'เดือนหรือปี')
   check(isColor(color), 'สีปก')
   check(isOptional(coverPhotoId, isId) && isOptional(story, (text) => isText(text, 500)), 'รูปปกหรือเรื่องเล่า')
   check(isNumber(createdAt) && isNumber(updatedAt), 'เวลาที่บันทึก')
-  return { id, name: (name as string).trim(), year, month, color, coverPhotoId, story, createdAt, updatedAt } as Place
+  return { id, name: (name as string).trim(), year, month, color, coverPhotoId, story, pin: readLatLng(pin, 'หมุดสถานที่'), createdAt, updatedAt } as Place
 }
 
 function readPhoto(value: unknown): Photo {
   check(isObject(value), 'รูป')
-  const { id, placeId, caption, takenAt, order, width, height, createdAt } = value as Fields
+  const { id, placeId, caption, note, takenAt, order, location, width, height, createdAt } = value as Fields
   check(isId(id) && isId(placeId), 'id ของรูป')
   check(isOptional(caption, (text) => isText(text, 60)), 'ข้อความใต้รูป')
+  check(isOptional(note, (text) => isText(text, MAX_NOTE_LENGTH)), 'โน้ตหลังรูป')
   check(isOptional(takenAt, (text) => typeof text === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(text)), 'วันถ่าย')
   check(isOptional(order, isNumber), 'ลำดับรูป')
   check(isNumber(width) && isNumber(height) && width > 0 && height > 0 && isNumber(createdAt), 'ขนาดรูป')
-  return { id, placeId, caption, takenAt, order, width, height, createdAt } as Photo
+  return { id, placeId, caption, note, takenAt, order, location: readLatLng(location, 'พิกัดรูป'), width, height, createdAt } as Photo
 }
 
 function readYearCover(value: unknown): YearCover {

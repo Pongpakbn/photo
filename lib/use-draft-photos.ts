@@ -27,7 +27,7 @@ export function useDraftPhotos(initial: DraftPhoto[], placeId: string) {
   async function addOne(file: File) {
     if (!isMounted.current) return
     try {
-      const { full, thumb, takenAt, width, height } = await preparePhoto(file)
+      const { full, thumb, takenAt, location, width, height } = await preparePhoto(file)
       if (!isMounted.current) return
       const url = URL.createObjectURL(thumb)
       createdUrls.current.push(url)
@@ -37,7 +37,7 @@ export function useDraftPhotos(initial: DraftPhoto[], placeId: string) {
         // เคยลากสลับแล้ว รูปใหม่ต่อท้าย
         const orders = current.flatMap((photo) => (photo.order === undefined ? [] : [photo.order]))
         const order = orders.length ? Math.max(...orders) + 1 : undefined
-        const photo = { id: newId(), placeId, takenAt, width, height, order, createdAt, url, blobs: { full, thumb } }
+        const photo = { id: newId(), placeId, takenAt, location, width, height, order, createdAt, url, blobs: { full, thumb } }
         return [...current, photo]
       })
     } catch {
