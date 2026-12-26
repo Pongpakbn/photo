@@ -367,6 +367,41 @@
   --font-display: "Bai Jamjuree", sans-serif;
 }
 
+[data-theme="postcard"] {
+  --color-desk: #f7f4eb;
+  --color-ink: #253931;
+  --color-muted: #55635b;
+  --color-line: #d8d7cb;
+  --color-field: #8c8c7e;
+  --color-paper: #fffdf6;
+  --color-surface: #fffdf6;
+  --color-danger: #a3301d;
+  --color-on-print-danger: #a3301d;
+  --color-notice: #fbeabf;
+  --color-primary: #ae3926;
+  --color-on-primary: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-mark: #ffdf8a;
+  --color-scrim: rgb(35 38 32 / 0.53);
+  --color-viewer: #f7f4eb;
+  --color-on-viewer: #253931;
+  --color-print: #fffdf6;
+  --color-on-print: #253931;
+  --color-on-print-muted: #55635b;
+  --color-stage: #f6f3e8;
+  --color-stage-edge: #e8e4d5;
+  --color-stage-shadow: rgb(51 40 21 / 0.25);
+  --color-page-shade: rgb(51 40 21 / 0.18);
+  --shadow-button: 0 1px 2px rgb(30 27 23 / 0.06);
+  --shadow-print: 0 6px 25px rgb(51 40 21 / 0.09);
+  --shadow-viewer: 0 6px 25px rgb(51 40 21 / 0.18);
+  --viewer-gutter: 22px 18px;
+  --viewer-dot: inline-block;
+  --viewer-solid: 98%;
+  --font-sans: "IBM Plex Sans Thai", sans-serif;
+  --font-display: "Chonburi", serif;
+}
+
 body {
   background: var(--color-desk);
   color: var(--color-ink);

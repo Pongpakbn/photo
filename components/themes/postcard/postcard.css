@@ -1,0 +1,275 @@
+/* ธีมโปสการ์ด ถอดจาก docs/design/a.html ชื่อคลาสขึ้นต้น pc- */
+[data-theme="postcard"] .turn-button {
+  border-radius: 4px;
+}
+
+/* หน้าแรก: โปสการ์ดซ้าย 58% รายการปีขวา */
+.pc-home {
+  display: grid;
+  grid-template-columns: 58% minmax(0, 1fr);
+  align-items: center;
+  gap: 7%;
+  min-height: 70vh;
+  margin: 2.5vh 5.5% 0;
+}
+.pc-home-solo {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+.pc-memory h1 {
+  font-size: clamp(38px, 4vw, 68px);
+  line-height: 1.45;
+}
+.pc-memory {
+  min-width: 0;
+}
+.pc-card {
+  position: relative;
+  width: 95%;
+  margin: 3vh 0 2vh;
+  padding: 14px 14px 30px;
+  background: var(--color-print);
+  color: var(--color-on-print);
+  box-shadow: 0 14px 23px rgb(25 37 30 / 0.22);
+  rotate: -3deg;
+  transition: rotate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pc-card:hover,
+.pc-card:focus-within {
+  rotate: 0deg;
+}
+.pc-picture {
+  display: block;
+  height: 45vh;
+  min-height: 260px;
+}
+.pc-picture .time-pair-stage {
+  height: 100%;
+}
+.pc-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 8px 0 -18px;
+}
+.pc-sides a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.pc-sides a + a {
+  justify-content: flex-end;
+  text-align: right;
+}
+.pc-sides small {
+  display: block;
+  color: var(--color-on-print-muted);
+}
+.pc-sides .th-dot {
+  flex: none;
+}
+.pc-stamp {
+  position: absolute;
+  top: -46px;
+  right: -40px;
+  width: 190px;
+  color: var(--color-primary);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  pointer-events: none;
+  rotate: 14deg;
+}
+.pc-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 95%;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.pc-tag {
+  color: var(--color-primary);
+  font-family: var(--font-sans) !important;
+  font-size: 16px;
+  font-weight: 600 !important;
+  letter-spacing: 1px;
+}
+.pc-year {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--color-line);
+}
+.pc-year > a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  padding: 16px 4px;
+}
+.pc-year b {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 400;
+}
+.pc-year > a .th-ic {
+  margin-left: auto;
+}
+.pc-mini {
+  display: block;
+  flex: none;
+  width: 96px;
+  height: 68px;
+  border: 5px solid var(--color-print);
+  background: var(--color-stage-edge);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.14);
+  rotate: 5deg;
+  transition: rotate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), scale 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pc-year > a:hover .pc-mini,
+.pc-year > a:focus-visible .pc-mini {
+  rotate: -7deg;
+  scale: 1.12;
+}
+
+/* หน้าปี: ตาราง 4x3 */
+.pc-months {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px 16px;
+  margin: 0 5.5% 4vh;
+}
+.pc-month h2 {
+  border-top: 1px solid var(--color-line);
+  padding-top: 7px;
+  font-size: 19px;
+}
+.pc-tiles {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.pc-tiles > a,
+.pc-tiles > span {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 17vh;
+  min-height: 110px;
+  overflow: hidden;
+}
+.pc-tiles .th-cover,
+.pc-tiles .th-blank {
+  position: absolute;
+  inset: 0;
+}
+.pc-plate {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 10px);
+  padding: 1px 8px;
+  background: rgb(19 32 25 / 0.88);
+  color: #fff;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.pc-plate > span {
+  min-width: 0;
+}
+.pc-plate .th-dot {
+  flex: none;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.7);
+}
+.pc-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 17vh;
+  min-height: 110px;
+  margin-top: 6px;
+  border: 1px dashed var(--color-line);
+  color: var(--color-primary);
+}
+
+/* หน้าสถานที่: รูปอัดขอบขาวเป็นแถว ตั้งตรง */
+.pc-photos {
+  margin: 2vh 5.5% 6vh;
+}
+.pc-row,
+.pc-segment {
+  display: flex;
+  align-items: flex-start;
+}
+.pc-row {
+  margin-bottom: 20px;
+}
+.pc-slot {
+  position: relative;
+  flex: none;
+  max-width: 100%;
+}
+.pc-dated .pc-slot {
+  padding-top: 40px;
+}
+.pc-day {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  border: 1.5px solid var(--color-primary);
+  border-radius: 4px;
+  padding: 0 10px;
+  color: var(--color-primary);
+  font-size: 15px;
+  line-height: 28px;
+  rotate: -2deg;
+}
+.pc-print {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 8px 8px 4px;
+  background: var(--color-print);
+  color: var(--color-on-print);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.14);
+  text-align: left;
+  cursor: pointer;
+}
+.pc-print .th-frame {
+  display: block;
+}
+.pc-print .th-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pc-caption {
+  display: block;
+  min-height: 30px;
+  padding-top: 4px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pc-caption b {
+  margin-right: 8px;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-card,
+  .pc-mini {
+    transition: none;
+  }
+}

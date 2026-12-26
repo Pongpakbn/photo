@@ -6,7 +6,7 @@ const RSC_CACHE = 'year-book-rsc-v1'
 const ACTIVE_CACHES = [ASSET_CACHE, PAGE_CACHE, RSC_CACHE]
 
 const PRECACHE_PAGES = ['/', '/add']
-const PRECACHE_ASSETS = ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/themes/classic.webp', '/themes/polaroid.webp', '/themes/timeline.webp', '/themes/film.webp']
+const PRECACHE_ASSETS = ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/themes/classic.webp', '/themes/polaroid.webp', '/themes/timeline.webp', '/themes/film.webp', '/themes/postcard.webp']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
