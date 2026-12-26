@@ -151,7 +151,7 @@ db.version(4).stores({ views: 'photoId' }) // เพิ่มตารางอ�
 
 ### ธีม (เพิ่ม 2026-12-25)
 
-แอปสลับหน้าตาได้หลายธีมบนข้อมูลชุดเดียวกัน ค่าในข้อ 5 ข้างบน และหน้าจอในข้อ 7 กับข้อ 8 คือของธีม "เล่มเดิม" (`classic`) อีกธีมคือ "โพลารอยด์" (`polaroid`) ซึ่งเป็นธีมตั้งต้นบนคอม
+แอปสลับหน้าตาได้หลายธีมบนข้อมูลชุดเดียวกัน ค่าในข้อ 5 ข้างบน และหน้าจอในข้อ 7 กับข้อ 8 คือของธีม "เล่มเดิม" (`classic`) อีกธีมคือ "โพลารอยด์" (`polaroid`) ซึ่งเป็นธีมตั้งต้นบนคอม รวมกับธีมไทม์ไลน์ ม้วนฟิล์ม โปสการ์ด สแครปบุ๊ก นิตยสาร และมินิมอล (เพิ่ม 2026-12-26) เป็น 8 ธีม
 
 **แบ่งหน้าที่**
 - ส่วนกลาง: โหลดและบันทึกข้อมูล, หน้าดูรูป, ค้นหา, ฉายรูป, ฟอร์ม, สำรองข้อมูล, เลือกธีม
@@ -424,6 +424,7 @@ components/
   YearView.tsx        โหลดข้อมูลหน้า 2 และ 3
   Reader.tsx          โหลดข้อมูลหน้า 4 และเปิดหน้าดูรูป
   PlaceForm.tsx
+  EmptyBook.tsx YearArrows.tsx theme-base.css   ของร่วมของธีม
   ThemeHeader.tsx Icon.tsx YearTitle.tsx PlaceLinks.tsx YearColorButton.tsx
   PlaceActions.tsx PhotoTile.tsx DayJump.tsx   ของร่วมของธีม
   PhotoLightbox.tsx   หน้าดูรูป พลิกดูหลังรูป
@@ -439,6 +440,7 @@ components/
   ThemePicker.tsx
   themes/classic/     Home, Year (หน้า 2 และ 3 รวมกัน), Place, MonthStack, MonthRows, MemoryCard ฯลฯ
   themes/polaroid/    Home, Year, Place, Wall (แถบหัวและผนัง), Wire (ราว), polaroid.css
+  themes/<อื่นๆ>/     timeline film postcard scrapbook magazine minimal (แต่ละโฟลเดอร์: Home, Year, Place, index.ts, css)
 lib/
   types.ts
   store.ts
