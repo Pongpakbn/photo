@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { activeThemeId, COMPACT_THEME_ID, DEFAULT_THEME_ID, readStoredTheme, storeTheme, WIDE_QUERY, type ThemeId } from '@/lib/theme-choice'
 import { THEMES, type ThemeComponents } from '@/lib/themes'
 
@@ -11,8 +11,6 @@ type ThemeState = {
   isWide: boolean
   pendingId?: ThemeId
   select: (id: ThemeId) => void
-  refocusPickerRef: RefObject<boolean> // สลับธีมแล้วปุ่มเลือกถูกสร้างใหม่ ต้องคืนโฟกัสให้
-  pickerButtonRef: RefObject<HTMLButtonElement | null> // ปุ่มเลือกธีมที่อยู่บนจอ ไม่มีคือ null
 }
 
 const ThemeContext = createContext<ThemeState | null>(null)
@@ -69,8 +67,6 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState<{ id: ThemeId; theme: ThemeComponents }>()
   const [pendingId, setPendingId] = useState<ThemeId>()
   const [error, setError] = useState<{ id: ThemeId; message: string }>()
-  const refocusPickerRef = useRef(false)
-  const pickerButtonRef = useRef<HTMLButtonElement>(null)
   const lastRequested = useRef<ThemeId>(undefined)
 
   useEffect(() => {
@@ -115,8 +111,6 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
         if (lastRequested.current !== id) return
         setPendingId(undefined)
         const canShow = window.matchMedia(WIDE_QUERY).matches
-        // ปุ่มไม่อยู่แล้ว (เปลี่ยนหน้าหรือย่อจอระหว่างโหลด) หรือธีมไม่เปลี่ยน ห้ามจองโฟกัสไว้
-        refocusPickerRef.current = canShow && pickerButtonRef.current !== null && id !== shown?.id
         writeChoice(id)
         // เลือกตัวเดิมซ้ำหลังเคยโหลดไม่สำเร็จ ค่าที่จำไว้ไม่เปลี่ยน จึงต้องสลับตรงนี้ด้วย
         if (canShow) setShown({ id, theme })
@@ -138,8 +132,6 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
         isWide: isWide ?? false,
         pendingId,
         select,
-        refocusPickerRef,
-        pickerButtonRef,
       }}
     >
       {children}

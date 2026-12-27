@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
+import EmptyBook from '@/components/EmptyBook'
+import HomeSpace from '@/components/HomeSpace'
 import Icon from '@/components/Icon'
-import ThemeHeader from '@/components/ThemeHeader'
 import TimePair from '@/components/TimePair'
 import YearArrows from '@/components/YearArrows'
 import YearColorButton from '@/components/YearColorButton'
@@ -12,14 +13,15 @@ import { slitPhotos } from './slits'
 
 const YEARS_PER_PAGE = 4
 
-export default function Home({ years, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel, themePicker }: HomeProps) {
+export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel }: HomeProps) {
   const { containerRef, onKeyDown, ...list } = useYearWindow(years, YEARS_PER_PAGE, 'y')
 
   return (
     <main className="th-page">
-      <ThemeHeader actions={themePicker} add="/add" />
-      <div className={memory ? 'mn-home' : 'mn-home mn-solo'}>
+      <HomeSpace />
+      <div className={memory || isEmpty ? 'mn-home' : 'mn-home mn-solo'}>
         {memory && <Today {...memory} pair={pair} />}
+        {isEmpty && <EmptyBook />}
         <section aria-labelledby="mn-years">
           <h2 id="mn-years" className="mn-heading">
             เลือกปี

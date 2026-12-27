@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { BackupError } from '@/lib/backup-format'
 import { needsBackup, readBackupStatus, subscribeBackupStatus } from '@/lib/backup-reminder'
 import { exportZip, getStorageEstimate, importZip, isQuotaError } from '@/lib/store'
@@ -30,20 +30,18 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-export type BackupState = { message: string; isBusy: boolean }
-export const IDLE_BACKUP: BackupState = { message: '', isBusy: false }
-
 type BackupPanelProps = {
   years: number[]
   placeCount: number
   photoCount: number
-  state: [BackupState, Dispatch<SetStateAction<BackupState>>] // ผู้เรียกถือไว้ แผงถูกสร้างใหม่ได้ระหว่างนำเข้า
 }
 
-export default function BackupPanel({ years, placeCount, photoCount, state: [{ message, isBusy }, setState] }: BackupPanelProps) {
+export default function BackupPanel({ years, placeCount, photoCount }: BackupPanelProps) {
   const hasData = placeCount > 0
   const shouldRemind = useSyncExternalStore(subscribeBackupStatus, () => needsBackup(readBackupStatus(), Date.now()), () => false)
   const [selectedScope, setSelectedScope] = useState<'all' | number>('all')
+  const [message, setMessage] = useState('')
+  const [isBusy, setIsBusy] = useState(false)
   const [usageBytes, setUsageBytes] = useState<number>()
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -59,10 +57,9 @@ export default function BackupPanel({ years, placeCount, photoCount, state: [{ m
     }
   }, [placeCount, photoCount])
 
-  const setMessage = (next: string) => setState((current) => ({ ...current, message: next }))
-
   async function run(task: () => Promise<string>) {
-    setState({ message: 'กำลังทำงาน', isBusy: true })
+    setIsBusy(true)
+    setMessage('กำลังทำงาน')
     try {
       setMessage(await task())
     } catch (error) {
@@ -70,7 +67,7 @@ export default function BackupPanel({ years, placeCount, photoCount, state: [{ m
       else if (isQuotaError(error)) setMessage('พื้นที่เก็บข้อมูลเต็ม ไม่ได้นำเข้าอะไรเลย ของเดิมยังอยู่ครบ')
       else setMessage('ทำไม่สำเร็จ ข้อมูลในสมุดไม่เปลี่ยน ลองอีกครั้ง')
     }
-    setState((current) => ({ ...current, isBusy: false }))
+    setIsBusy(false)
   }
 
   function exportBook() {

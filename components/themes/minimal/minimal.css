@@ -3,7 +3,8 @@
   border-bottom: 0;
 }
 [data-theme="minimal"] .th-page h1,
-[data-theme="minimal"] .th-page h2 {
+[data-theme="minimal"] .th-page h2,
+[data-theme="minimal"] .th-empty-title {
   font-family: var(--font-sans);
   font-weight: 600;
 }

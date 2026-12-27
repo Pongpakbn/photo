@@ -26,7 +26,6 @@ export type HomeProps = {
   yearColors: Partial<Record<number, string>> // ปีที่ยังไม่มีค่าคือกำลังโหลด
   onPickYearColor: (year: number, color: string) => void
   backupPanel: ReactNode
-  themePicker: ReactNode // ว่างเมื่อมีธีมเดียวหรือจอเล็ก
 }
 
 export type YearProps = {

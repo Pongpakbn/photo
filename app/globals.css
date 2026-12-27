@@ -533,6 +533,16 @@
   --font-display: "Chonburi", serif;
 }
 
+/* หน้าแรกสูงไม่เท่ากันในแต่ละธีม จองที่ของแถบเลื่อนไว้ แถบหัวจะได้ไม่ขยับซ้ายขวาตอนสลับ */
+html:has(.home-head) {
+  scrollbar-gutter: stable;
+}
+/* บางธีมเปลี่ยนฟอนต์ทั้งแอป แถบหัวใช้ฟอนต์เดียวเสมอ ความกว้างปุ่มจะได้ไม่ต่างกัน */
+.home-head {
+  --font-sans: "IBM Plex Sans Thai", sans-serif;
+  font-family: var(--font-sans);
+}
+
 body {
   background: var(--color-desk);
   color: var(--color-ink);

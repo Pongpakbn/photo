@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
+import EmptyBook from '@/components/EmptyBook'
+import HomeSpace from '@/components/HomeSpace'
 import Icon from '@/components/Icon'
-import ThemeHeader from '@/components/ThemeHeader'
 import TimePair from '@/components/TimePair'
 import YearArrows from '@/components/YearArrows'
 import YearColorButton from '@/components/YearColorButton'
@@ -12,18 +13,19 @@ import { useYearWindow } from '@/lib/use-year-window'
 
 const YEARS_PER_PAGE = 4
 
-export default function Home({ years, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel, themePicker }: HomeProps) {
+export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel }: HomeProps) {
   const { containerRef, onKeyDown, ...list } = useYearWindow(years, YEARS_PER_PAGE, 'y')
 
   return (
     <main className="th-page mz-home">
-      <ThemeHeader actions={themePicker} add="/add" />
-      <div className={memory ? 'mz-cover' : 'mz-cover mz-solo'}>
+      <HomeSpace />
+      <div className={memory || isEmpty ? 'mz-cover' : 'mz-cover mz-solo'}>
         {memory && <Lead {...memory} pair={pair} />}
+        {isEmpty && <EmptyBook />}
         <section aria-labelledby="mz-issues">
           <div className="mz-section">
             <h2 id="mz-issues">เลือกฉบับ</h2>
-            <small>ทั้งหมด {years.length} ปี</small>
+            <small>{isEmpty ? 'ยังว่างอยู่' : `ทั้งหมด ${years.length} ปี`}</small>
           </div>
           <div ref={containerRef} onKeyDown={onKeyDown} className="mz-issues">
             {list.shown.map(({ year, places }) => {

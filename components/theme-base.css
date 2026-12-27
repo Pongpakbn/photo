@@ -278,7 +278,7 @@
   margin-left: auto;
 }
 
-/* ช่องเดือนที่ยังไม่มีรูป */
+/* สมุดว่าง */
 .th-empty {
   display: flex;
   flex-direction: column;
@@ -291,6 +291,9 @@
 }
 .th-empty:hover {
   color: var(--color-accent);
+}
+.th-empty-title {
+  font: 24px/1.6 var(--font-display);
 }
 
 .th-backup {

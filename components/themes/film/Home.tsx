@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { CSSProperties, PointerEvent } from 'react'
+import EmptyBook from '@/components/EmptyBook'
+import HomeSpace from '@/components/HomeSpace'
 import Icon from '@/components/Icon'
-import ThemeHeader from '@/components/ThemeHeader'
 import TimePair from '@/components/TimePair'
 import YearArrows from '@/components/YearArrows'
 import YearColorButton from '@/components/YearColorButton'
@@ -13,18 +14,19 @@ import Can from './Can'
 
 const YEARS_PER_PAGE = 5
 
-export default function Home({ years, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel, themePicker }: HomeProps) {
+export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel }: HomeProps) {
   const { containerRef, onKeyDown, ...list } = useYearWindow(years, YEARS_PER_PAGE)
 
   return (
     <main className="th-page fm-page">
-      <ThemeHeader actions={themePicker} add="/add" />
+      <HomeSpace />
       <div className="fm-table">
         {memory && <Today {...memory} pair={pair} />}
         <section aria-labelledby="fm-years" className="fm-shelf">
+          {isEmpty && <EmptyBook />}
           <div className="th-section">
             <h2 id="fm-years">เลือกปี</h2>
-            <small>{years.length} ปี</small>
+            <small>{isEmpty ? 'ยังว่างอยู่' : `${years.length} ปี`}</small>
             <YearArrows window={list} />
           </div>
           <div ref={containerRef} onKeyDown={onKeyDown} className="fm-rolls">

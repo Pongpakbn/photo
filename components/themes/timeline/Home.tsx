@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
+import EmptyBook from '@/components/EmptyBook'
+import HomeSpace from '@/components/HomeSpace'
 import Icon from '@/components/Icon'
-import ThemeHeader from '@/components/ThemeHeader'
 import TimePair from '@/components/TimePair'
 import YearArrows from '@/components/YearArrows'
 import YearColorButton from '@/components/YearColorButton'
@@ -14,19 +15,20 @@ import { useYearWindow } from '@/lib/use-year-window'
 const YEARS_PER_PAGE = 4
 const RULER_DAYS = 4 // จำนวนวันก่อนและหลังบนไม้บรรทัด
 
-export default function Home({ years, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel, themePicker }: HomeProps) {
+export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel }: HomeProps) {
   const { containerRef, onKeyDown, ...list } = useYearWindow(years, YEARS_PER_PAGE, 'y')
-  const hasHero = memory !== undefined
+  const hasHero = memory !== undefined || isEmpty
 
   return (
     <main className="th-page">
-      <ThemeHeader actions={themePicker} add="/add" />
+      <HomeSpace />
       <div className={hasHero ? 'tl-home' : 'tl-home tl-only-years'}>
         {memory && <Hero {...memory} pair={pair} />}
+        {isEmpty && <EmptyBook />}
         <section aria-labelledby="tl-years">
           <div className="th-section tl-head">
             <h2 id="tl-years">เลือกปี</h2>
-            <small>{years.length} เล่ม</small>
+            <small>{isEmpty ? 'ยังว่างอยู่' : `${years.length} เล่ม`}</small>
             <YearArrows window={list} isVertical />
           </div>
           <div ref={containerRef} onKeyDown={onKeyDown} className="tl-years">

@@ -15,11 +15,20 @@ import { Hanger, Wire } from './Wire'
 const YEARS_PER_ROPE = 5
 const YEAR_COLOR = { wrap: 'pl-cover-color', button: 'pl-button', dot: 'pl-dot', picker: 'pl-picker' }
 
-export default function Home({ years, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel, themePicker }: HomeProps) {
+export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel }: HomeProps) {
   return (
-    <Wall actions={themePicker} add="/add">
+    <Wall home>
       {memory && <Hero {...memory} pair={pair} />}
-      <YearRope years={years} thumbUrls={thumbUrls} colors={yearColors} onPickColor={onPickYearColor} />
+      {isEmpty && (
+        <section className="pl-hero">
+          <Link href="/add" className="pl-empty pl-empty-hero">
+            <Icon name="plus" className="pl-ic" />
+            <span className="pl-empty-title">ยังไม่มีรูปบนราว</span>
+            <span>เพิ่มที่แรก</span>
+          </Link>
+        </section>
+      )}
+      <YearRope years={years} thumbUrls={thumbUrls} colors={yearColors} onPickColor={onPickYearColor} hasPlaces={!isEmpty} />
       <div className="pl-backup">{backupPanel}</div>
     </Wall>
   )
@@ -105,17 +114,18 @@ type YearRopeProps = {
   thumbUrls: PhotoUrls
   colors: HomeProps['yearColors']
   onPickColor: HomeProps['onPickYearColor']
+  hasPlaces: boolean
 }
 
 // ราวปี ใหม่ไปเก่า เกิน 5 ปีเลื่อนทีละปีด้วยปุ่มหรือลูกศรซ้ายขวา
-function YearRope({ years, thumbUrls, colors, onPickColor }: YearRopeProps) {
+function YearRope({ years, thumbUrls, colors, onPickColor, hasPlaces }: YearRopeProps) {
   const { shown, hasMore, isNewest, isOldest, newer, older, containerRef, onKeyDown } = useYearWindow(years, YEARS_PER_ROPE)
 
   return (
     <section aria-labelledby="pl-years">
       <div className="pl-section">
         <h2 id="pl-years">เลือกปี</h2>
-        <small>{years.length} ปี</small>
+        <small>{hasPlaces ? `${years.length} ปี` : 'ยังว่างอยู่'}</small>
         {hasMore && (
           <div className="pl-arrows">
             <button type="button" className="pl-button" onClick={newer} aria-disabled={isNewest}>
