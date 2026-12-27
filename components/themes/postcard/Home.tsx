@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import EmptyBook from '@/components/EmptyBook'
 import Icon from '@/components/Icon'
 import ThemeHeader from '@/components/ThemeHeader'
 import TimePair from '@/components/TimePair'
@@ -14,7 +13,7 @@ import Stamp from './Stamp'
 
 const YEARS_PER_PAGE = 5
 
-export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel, themePicker }: HomeProps) {
+export default function Home({ years, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel, themePicker }: HomeProps) {
   const { containerRef, onKeyDown, ...list } = useYearWindow(years, YEARS_PER_PAGE)
 
   return (
@@ -23,10 +22,9 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
       <div className="pc-home">
         {memory && <Today {...memory} pair={pair} />}
         <section aria-labelledby="pc-years" className="pc-shelf">
-          {isEmpty && <EmptyBook />}
           <div className="th-section">
             <h2 id="pc-years">เลือกปี</h2>
-            <small>{isEmpty ? 'ยังว่างอยู่' : `${years.length} ปี`}</small>
+            <small>{years.length} ปี</small>
             <YearArrows window={list} />
           </div>
           <div ref={containerRef} onKeyDown={onKeyDown} className="pc-years">

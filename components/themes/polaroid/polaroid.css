@@ -514,15 +514,6 @@ button.pl-print:focus-visible {
 .pl-empty:hover {
   color: #752615;
 }
-.pl-empty-hero {
-  width: 48vh;
-  min-width: 340px;
-  height: calc(29vh + 6vh + 13px);
-}
-.pl-empty-title {
-  font: 24px/1.6 var(--font-display);
-  color: var(--color-accent);
-}
 .pl-places {
   display: flex;
   flex-direction: column;

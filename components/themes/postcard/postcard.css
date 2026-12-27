@@ -103,9 +103,6 @@
   font-size: 20px;
   font-weight: 600;
 }
-.pc-shelf .th-empty {
-  margin-bottom: 20px;
-}
 .pc-years {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

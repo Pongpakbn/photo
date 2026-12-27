@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import EmptyBook from '@/components/EmptyBook'
 import Icon from '@/components/Icon'
 import ThemeHeader from '@/components/ThemeHeader'
 import TimePair from '@/components/TimePair'
@@ -17,15 +16,15 @@ const TILTS = [-1.4, 0.8, -0.7, 1.2]
 // วันที่แบบพิมพ์ดีดใช้กับตัวเลขเท่านั้น ไม่มีวันถ่ายใช้เดือนปีแบบปกติ
 const typed = (takenAt: string) => takenAt.slice(0, 10).split('-').reverse().join(' / ')
 
-export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel, themePicker }: HomeProps) {
+export default function Home({ years, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel, themePicker }: HomeProps) {
   const { containerRef, onKeyDown, ...list } = useYearWindow(years, YEARS_PER_PAGE, 'y')
 
   return (
     <main className="th-page">
       <ThemeHeader actions={themePicker} add="/add" />
-      <div className={memory || isEmpty ? 'sb-book sb-spread' : 'sb-book sb-single'}>
-        {(memory || isEmpty) && <div className="sb-page sb-grid">{memory ? <Today {...memory} pair={pair} /> : <EmptyBook />}</div>}
-        {(memory || isEmpty) && <span aria-hidden className="sb-rings" />}
+      <div className={memory ? 'sb-book sb-spread' : 'sb-book sb-single'}>
+        {memory && <div className="sb-page sb-grid"><Today {...memory} pair={pair} /></div>}
+        {memory && <span aria-hidden className="sb-rings" />}
         <section className="sb-page" aria-labelledby="sb-years">
           <h2 id="sb-years">เลือกปี</h2>
           <div ref={containerRef} onKeyDown={onKeyDown} className="sb-tickets">
