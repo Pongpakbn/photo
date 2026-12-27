@@ -1,351 +1,366 @@
-/* ธีมสแครปบุ๊ก ถอดจาก docs/design/scrapbook.html ชื่อคลาสขึ้นต้น sb- เงาและลายกระดาษอยู่กับหน้าสมุด ไม่ขยับแยก */
+/* ธีมสแครปบุ๊ก: อัลบั้มกระดาษคราฟต์ รูปขอบขาวเสียบมุมกระดาษดำ ต้นแบบคือ docs/design/v2/scrapbook.html ชื่อคลาสขึ้นต้น sb- */
 
-/* สมุดกาง: ปกผ้าเขียวรอบกระดาษสองหน้า มีร่องกลางกับห่วง */
-.sb-book {
+/* กระดาษคราฟต์ เส้นใยเป็นลายสุ่มที่ขอบต่อกันสนิท (stitchTiles) จึงไม่เห็นรอยต่อ */
+.sb-kraft {
+  --sb-brown: #382818; /* ตัวหนังสือบนคราฟต์ */
+  background: #c9ad86 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .19 0 0 0 0 .08 0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.16 .34' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .82 0 0 0 2.6 -1.5'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23a)' opacity='.34'/%3E%3Crect width='420' height='420' filter='url(%23b)' opacity='.2'/%3E%3C/svg%3E");
+  color: var(--sb-brown);
+  box-shadow: inset 0 1px #fff6, 0 1px #987754, 0 3px 5px rgb(66 46 25 / 0.15), 0 10px 22px rgb(51 40 21 / 0.18);
+}
+/* รูปขอบขาว มุมกระดาษดำสี่มุมวาดเป็นพื้นหลังชั้นเดียว ติดมุมเสมอไม่ว่ารูปสัดส่วนไหน */
+.sb-mount {
+  --corner: 20px;
+  --black: #151411 4%, #393732 26%, #171613 46%, #514d44 49%, rgb(32 19 4 / 0.35) 50%, #0000 56%;
   position: relative;
-  margin: 1.5vh 4.5% 3vh;
-  border-radius: 7px 13px 12px 6px;
-  background: var(--color-paper);
-  box-shadow: 0 3px #ac9d80, 0 6px #fff8df, 0 8px #a9997d, 0 0 0 14px #284839, 0 22px 32px 14px rgb(56 35 14 / 0.4);
+  display: block;
+  padding: 7px;
+  background: var(--color-print);
+  box-shadow: 0 1px 1px rgb(53 36 21 / 0.4), 1px 3px 5px rgb(65 45 25 / 0.23);
 }
-.sb-spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  background: linear-gradient(90deg, transparent 46%, rgb(133 108 67 / 0.13) 49%, rgb(79 57 41 / 0.33) 50%, rgb(134 111 72 / 0.13) 51%, transparent 54%), var(--color-paper);
-}
-.sb-single {
-  max-width: 640px;
-  margin-inline: auto;
-}
-.sb-page {
-  min-width: 0;
-  padding: 44px;
-}
-.sb-grid {
-  background-image: linear-gradient(rgb(83 116 97 / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(83 116 97 / 0.08) 1px, transparent 1px);
-  background-size: 23px 23px;
-}
-.sb-rings {
+.sb-mount::after,
+.sb-slot::after {
+  content: "";
   position: absolute;
-  top: 24px;
-  bottom: 24px;
-  left: 50%;
-  width: 54px;
-  translate: -50% 0;
-  background: repeating-linear-gradient(transparent 0 36px, #655f53 36px, #fff 39px, #c7c1ae 42px, #534d42 46px, transparent 46px 54px);
-  border-radius: 9px;
+  z-index: 3;
+  inset: -3px;
+  background:
+    linear-gradient(135deg, var(--black)) 0 0,
+    linear-gradient(225deg, var(--black)) 100% 0,
+    linear-gradient(315deg, var(--black)) 100% 100%,
+    linear-gradient(45deg, var(--black)) 0 100%;
+  background-repeat: no-repeat;
+  background-size: var(--corner) var(--corner);
   pointer-events: none;
 }
-.sb-heading {
-  position: relative;
-  z-index: 1;
-  grid-column: 1 / -1;
-  padding-top: 8px;
-  background: var(--color-paper);
-  border-radius: inherit;
-}
-.sb-heading + .sb-page,
-.sb-heading + .sb-page + .sb-page {
-  padding-top: 0;
-}
-.sb-heading ~ .sb-rings {
-  top: 104px;
-}
 
-/* หน้าแรก */
-.sb-under {
-  display: inline-block;
-  border-bottom: 4px solid var(--color-danger);
-  border-radius: 0 0 50% 50% / 0 0 8px 8px;
-  font-size: clamp(30px, 3vw, 54px);
-  line-height: 1.5;
+/* หน้าแรก: รูปของวันนี้บนแผ่นคราฟต์ซ้อนกัน ปีเป็นอัลบั้มเล่มเล็กเรียงแถวอยู่ล่าง */
+.sb-home {
+  margin: 0 5.5%;
 }
 .sb-today {
+  display: flex;
+  align-items: center;
+  height: clamp(340px, 47vh, 560px);
+  margin-top: 26px;
+}
+.sb-stack {
   position: relative;
-  margin: 4vh 0 2vh;
-  padding: 12px;
-  background: var(--color-print);
-  box-shadow: 1px 5px 9px rgb(69 47 32 / 0.25), 0 1px 2px rgb(71 54 34 / 0.33);
-  color: var(--color-on-print);
-  rotate: -2.5deg;
-}
-.sb-today:focus-within {
-  rotate: 0deg;
-}
-.sb-today > a {
-  display: block;
-}
-.sb-picture {
-  display: block;
-  height: 40vh;
-  min-height: 240px;
-}
-.sb-picture .time-pair-stage {
-  height: 100%;
-}
-.sb-caption,
-.sb-sides {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 6px 0;
-}
-.sb-caption b {
-  min-width: 0;
-  font-size: 22px;
-  overflow-wrap: anywhere;
-}
-.sb-today time {
-  font-family: ui-monospace, monospace;
-  letter-spacing: 1px;
-}
-.sb-sides a {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 44px;
-  overflow-wrap: anywhere;
-}
-.sb-sides a + a {
-  align-items: flex-end;
-  text-align: right;
-}
-.sb-tape {
-  position: absolute;
-  top: -15px;
-  left: 31%;
-  z-index: 2;
-  width: 38%;
-  max-width: 180px;
-  height: 30px;
-  background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.19) 0 3px, transparent 3px 9px), rgb(226 186 89 / 0.74);
-  clip-path: polygon(0 0, 100% 0, 98% 21%, 100% 33%, 98% 54%, 100% 70%, 98% 85%, 100% 100%, 0 100%, 2% 76%, 0 65%, 2% 47%, 0 30%, 2% 20%);
-  pointer-events: none;
-  rotate: 7deg;
-}
-.sb-today .sb-tape-2 {
-  left: auto;
-  right: -24px;
-  width: 110px;
-  rotate: 40deg;
-}
-.sb-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  color: var(--color-danger);
-  font-weight: 600;
-}
-.sb-tickets {
-  display: grid;
-  gap: 2vh;
-  margin-top: 3vh;
-}
-.sb-year {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-/* สีตั๋วผสมสีปกปีกับกระดาษ 30% ปกดำล้วนยังได้คอนทราสต์กับหมึกเกิน 5:1 */
-.sb-ticket {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 1.5vw;
-  min-width: 0;
-  height: 13vh;
-  min-height: 92px;
-  padding: 9px 0 9px 11px;
-  background: color-mix(in srgb, var(--c) 30%, var(--color-paper));
-  box-shadow: 1px 3px 5px rgb(56 38 21 / 0.21);
-  transition: translate 0.22s;
-}
-.sb-ticket:hover,
-.sb-ticket:focus-visible {
-  translate: 10px 0;
-}
-.sb-pic {
-  display: block;
   flex: none;
-  width: 29%;
-  height: 100%;
-}
-.sb-ticket b {
-  display: block;
-  font: bold clamp(28px, 3vw, 46px) / 1.15 Georgia, serif;
-}
-.sb-ticket small {
-  display: block;
-  font-weight: 600;
-}
-.sb-stub {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 17%;
-  height: 100%;
-  margin-left: auto;
-  border-left: 2px dashed rgb(41 53 40 / 0.4);
-}
-.sb-stub i {
-  width: 65%;
-  height: 16px;
-  background: repeating-linear-gradient(90deg, #293528 0 2px, transparent 2px 5px, #293528 5px 6px, transparent 6px 8px, #293528 8px 12px, transparent 12px 14px);
-}
-
-/* หน้าปี */
-.sb-page h2 {
-  font-size: 28px;
-}
-.sb-month {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 10.5vh;
-  border-bottom: 1px dashed #938973;
-  padding: 6px 0;
-}
-.sb-month h2 {
-  flex: none;
-  width: 24%;
-  font-family: var(--font-sans);
-  font-size: 17px;
-  font-weight: 600;
-}
-.sb-places {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  min-width: 0;
-}
-.sb-place {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  min-height: 52px;
-  padding: 3px 3px 9px;
-  overflow-wrap: anywhere;
-}
-.sb-place > span:last-child {
-  min-width: 0;
-}
-.sb-mini {
-  display: block;
-  flex: none;
-  width: 56px;
-  height: 42px;
-  border: 3px solid var(--color-print);
-  background: var(--color-stage-edge);
-  box-shadow: 0 2px 5px rgb(56 38 21 / 0.25);
-}
-.sb-line {
-  position: absolute;
-  right: 0;
-  bottom: 1px;
-  left: 0;
-  height: 4px;
-  background: var(--c);
-}
-.sb-add {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  min-height: 44px;
-  border: 1px dashed #938973;
-  color: var(--color-danger);
-}
-
-/* หน้าสถานที่ */
-/* ขนาดหน้าคิดจากความกว้างของกล่องนี้ ระยะขอบจึงอยู่ที่กล่อง ไม่อยู่ที่สมุดข้างใน */
-.sb-pages {
-  margin: 1.5vh 4.5% 0;
-}
-.sb-pages .sb-book {
-  margin: 0 0 36px;
-}
-.sb-intro {
-  margin-bottom: 18px;
-}
-.sb-intro h1 {
-  display: inline;
-  border-bottom: 7px solid var(--c);
-  font-size: clamp(30px, 3vw, 54px);
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.sb-intro small {
-  display: block;
-  margin-top: 14px;
-}
-.sb-intro p {
-  margin-top: 8px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.sb-page .sb-day {
-  display: inline-block;
-  height: 32px;
-  margin-bottom: 8px;
-  padding: 0 14px;
-  background: #efcf89;
-  box-shadow: 0 1px 3px rgb(56 38 21 / 0.25);
-  font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 32px;
+  width: min(56%, 92vh);
+  height: 92%;
+  margin-left: 1.5%;
   rotate: -1.5deg;
 }
-.sb-row {
-  display: flex;
-  align-items: flex-start;
-  margin-bottom: 18px;
+.sb-under {
+  position: absolute;
+  inset: 2% -1% -1% 1%;
+  background-color: #ba9973;
+  rotate: 3.2deg;
 }
-.sb-print {
+.sb-top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 2.6% 3% 0;
+}
+.sb-hero {
+  --corner: 34px;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -2.4% 0 -5%;
+  padding: 10px;
+  rotate: 0.55deg;
+}
+.sb-hero .time-pair-stage,
+.sb-picture {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+}
+.sb-sides {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  font-family: "Playpen Sans Thai", var(--font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.sb-sides > * {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sb-sides > * + * {
+  justify-content: flex-end;
+  text-align: right;
+}
+.th-page .sb-sides small {
+  display: block;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+.sb-copy {
+  min-width: 0;
+  margin-left: 6%;
+}
+.sb-copy h1 {
+  color: var(--color-accent);
+  font-size: clamp(28px, 2.8vw, 48px);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.sb-copy p {
+  overflow-wrap: anywhere;
+  line-height: 1.85;
+}
+.sb-copy .th-button {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.sb-shelf {
+  padding: 26px 0 20px;
+}
+.sb-shelf .th-section h2 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+}
+.sb-shelf .th-empty {
+  margin-bottom: 20px;
+}
+.sb-years {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 30px;
+  margin-top: 12px;
+}
+/* อัลบั้มเล่มเล็ก: ปกคราฟต์ สันผ้าสีปก กระดาษข้างในโผล่ที่ขอบล่าง */
+.sb-volume {
   position: relative;
   display: block;
-  flex: none;
-  padding: 8px 8px 4px;
-  background: var(--color-print);
-  box-shadow: 0 3px 6px rgb(71 51 32 / 0.27);
-  color: var(--color-on-print);
-  cursor: pointer;
+  padding: 13px 13px 2px 24px;
+  box-shadow:
+    inset 0 1px #fff7, 0 2px #94734e, 0 3px #f7e9ca, 0 4px #bba78b, 0 6px #f5e9d0, 0 7px #ab906e, 0 9px #9b774f,
+    1px 16px 15px rgb(73 54 26 / 0.25);
+  transition: translate 0.25s;
 }
-.sb-print .th-frame {
+.sb-volume:hover {
+  translate: 0 -6px;
+}
+.sb-volume::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto -9px 0;
+  width: 13px;
+  border-radius: 3px 0 0 4px;
+  background: linear-gradient(90deg, #0005, #fff3 32%, transparent 75%, #0003), var(--c, var(--color-field));
+  box-shadow: 2px 0 3px rgb(80 56 27 / 0.27);
+}
+.sb-volume .sb-mount {
+  --corner: 17px;
+  padding: 5px;
+}
+.sb-volume-photo {
   display: block;
-}
-.sb-print .th-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.sb-print .sb-tape {
-  top: -9px;
-  height: 18px;
-  max-width: 90px;
-  translate: -20% 0;
-}
-.sb-label {
-  display: block;
-  height: 30px;
+  height: clamp(92px, 13vh, 168px);
   overflow: hidden;
-  padding-top: 4px;
-  font-size: 14px;
+  background: var(--color-stage-edge);
+}
+.sb-volume b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2vw, 34px);
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: center;
+}
+.sb-year .th-year-color {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+/* จอเตี้ย: ย่อให้ปีอยู่ในจอแรก */
+@media (max-height: 780px) {
+  .sb-shelf {
+    padding-top: 16px;
+  }
+}
+
+/* หน้าปี: กระดาษพับสามแถบ แถบละสี่เดือน ความสูงเท่ากับธีมอื่น จอเตี้ยเลื่อนลงได้ */
+.sb-year-page {
+  padding-bottom: 8px;
+}
+.sb-year-page .th-year-title {
+  margin: 12px 5% 16px;
+}
+.sb-fold {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  margin: 0 5.5% 12px;
+}
+.sb-month {
+  min-width: 0;
+}
+.sb-panel {
+  --fold: linear-gradient(90deg, rgb(87 53 13 / 0.24), transparent 8%, transparent 92%, rgb(255 255 255 / 0.12) 98.5%, rgb(255 255 255 / 0.34));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: max(180px, min((100dvh - 340px) / 3, 20vw));
+  padding: 13px 8% 0;
+  box-shadow: 0 1px #967958, 0 9px 10px -5px rgb(71 49 23 / 0.3);
+}
+/* เงารอยพับสลับด้านกันเป็นหุบเขากับสันเขา */
+.sb-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fold);
+  pointer-events: none;
+}
+.sb-month:nth-child(even) .sb-panel::before {
+  scale: -1 1;
+}
+.th-page .sb-panel h2 {
+  position: relative;
+  flex: none;
+  font-family: "Playpen Sans Thai", var(--font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 32px;
+  text-align: center;
+}
+.sb-prints {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  gap: 9px;
+  min-height: 0;
+}
+.sb-prints > a {
+  --corner: 18px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px;
+  transition: translate 0.25s;
+}
+.sb-prints > a:hover {
+  translate: 0 -3px;
+}
+/* สองสามที่ในเดือนเดียว รูปแคบลง มุมกับขอบเล็กตาม */
+.sb-prints > a:not(:only-child) {
+  --corner: 13px;
+  margin: 5px 0;
+  padding: 4px;
+}
+/* เดือนว่าง: มุมกระดาษรอรูป จางกว่าเดือนที่มีรูป */
+.sb-slot {
+  --corner: 15px;
+  --black: rgb(23 22 19 / 0.32) 50%, #0000 50%;
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  margin: 0 3px;
+  background: rgb(255 248 232 / 0.09);
+  color: rgb(56 40 24 / 0.62);
+  font-size: 28px;
+}
+.sb-slot:hover,
+.sb-slot:focus-visible {
+  --black: #171613 50%, #0000 50%;
+  color: var(--sb-brown);
+}
+/* ชื่อใต้แถบเรียงแนวนอน บรรทัดเดียวต่อชื่อ ยาวเกินจบด้วยจุดสามจุด */
+.sb-month .th-places {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  padding: 7px 12px 0;
+}
+.sb-month .th-place,
+.sb-month .th-more {
+  min-width: 0;
+  min-height: 28px;
+}
+.sb-month .th-place > span {
+  overflow: hidden;
+  line-height: 1.8;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* หน้าสถานที่: วันละแผ่น */
+.sb-sheets {
+  margin: 3.4vh 5.5% 6vh;
+}
+.sb-line {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 34px;
+}
+.sb-sheet {
+  flex: none;
+}
+.th-page .sb-sheet h2 {
+  font-family: "Playpen Sans Thai", var(--font-sans);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 38px;
+}
+.sb-row {
+  display: flex;
+  align-items: flex-start;
+}
+.sb-row + .sb-row {
+  margin-top: 14px;
+}
+.sb-photo {
+  position: relative;
+  display: block;
+  flex: none;
+  text-align: center;
+  cursor: pointer;
+  transition: translate 0.25s;
+}
+.sb-photo:hover {
+  translate: 0 -3px;
+}
+.sb-photo .sb-mount {
+  overflow: visible;
+  background: var(--color-print);
+}
+.sb-caption {
+  display: block;
+  min-height: 32px;
+  padding: 6px 20px 0;
+  font-family: "Playpen Sans Thai", var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+/* มุมกระดาษพับบอกว่ามีโน้ตหลังรูป อยู่บนคราฟต์ข้างคำบรรยาย */
+.sb-photo .note-fold {
+  top: 100%;
+  bottom: auto;
+  margin-top: -26px;
+  background: linear-gradient(315deg, #c9ad86 50%, #e8dcc0 50%, var(--color-print));
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .sb-ticket {
+  .sb-volume,
+  .sb-prints > a,
+  .sb-photo {
     transition: none;
   }
 }

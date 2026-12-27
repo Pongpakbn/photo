@@ -7,34 +7,26 @@ import { MONTH_NAMES } from '@/lib/thai-date'
 import type { PlaceProps } from '@/lib/themes'
 import { useBoxSize, useNearPhotos, useRevealPhoto } from '@/lib/use-near-photos'
 import { groupByDay, THUMB_WIDTH } from '@/lib/wall'
-import { GAP, introHeight, layoutBook, PRINT_EDGE, type LayoutPage } from './layout'
-
-const PAGE_PADDING = 44 // ต้องตรงกับ .sb-page
+import { GAP, layoutSheets, PRINT_EDGE, SHEET_GAP, SHEET_PAD, tiltOf } from './layout'
 
 export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls, onNeedFull, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
   const { element, setElement, size } = useBoxSize()
-  const pageHeight = Math.round(Math.max(460, (size?.viewportHeight ?? 0) - 150))
-  const pageWidth = size ? size.width / 2 - PAGE_PADDING * 2 : 0
+  const target = Math.round(Math.min(240, Math.max(150, (size?.viewportHeight ?? 0) * 0.23)))
   const groups = groupByDay(photos)
-  const pages: LayoutPage<(typeof photos)[number]>[] = size
-    ? layoutBook(groups, { width: pageWidth, height: pageHeight - PAGE_PADDING * 2, intro: introHeight(place.story ?? '', pageWidth) })
-    : [{ key: 'page-0', rows: [] }]
-  const items = pages.flatMap((page) => page.rows.flatMap((row) => row.items))
-  const widths = new Map(items.map((item) => [item.photo.id, item.width]))
+  const lines = size ? layoutSheets(groups, size.width, target) : []
+  const rows = lines.flatMap((line) => line.flatMap((sheet) => sheet.rows))
   const numberOf = new Map(photos.map((photo, index) => [photo.id, index + 1]))
-  const rows = pages.map((page) => ({ key: page.key, ids: page.rows.flatMap((row) => row.items.map((item) => item.photo.id)) }))
+  const widths = new Map(rows.flatMap((row) => row.items.map(({ item, width }) => [item.id, width] as const)))
 
   useNearPhotos({
     element,
-    rows: size ? rows : [],
+    rows: rows.map((row) => ({ key: row.key, ids: row.items.map(({ item }) => item.id) })),
     onNeed: (ids) => {
       onNeedThumbs(ids)
       onNeedFull(ids.filter((id) => (widths.get(id) ?? 0) > THUMB_WIDTH))
     },
   })
-  useRevealPhoto(element, items.length > 0, viewingPhotoId)
-
-  const spreads = Array.from({ length: Math.ceil(pages.length / 2) }, (_, index) => [pages[index * 2], pages[index * 2 + 1]] as const)
+  useRevealPhoto(element, rows.length > 0, viewingPhotoId)
 
   return (
     <main className="th-page">
@@ -43,52 +35,56 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls
         actions={<PlaceActions placeId={place.id} onPlay={onPlay} />}
         add={`/add?year=${place.year}&month=${place.month}`}
       />
+      <div className="th-place-head">
+        <div>
+          <small>
+            {MONTH_NAMES[place.month - 1]} {place.year} · {photos.length} รูป
+          </small>
+          <h1>
+            <i aria-hidden className="th-dot" style={{ '--c': place.color } as CSSProperties} />
+            {place.name}
+          </h1>
+        </div>
+        {place.story && <p>{place.story}</p>}
+      </div>
+
       {groups.length > 1 && <DayJump groups={groups} />}
 
-      <div ref={setElement} className="sb-pages">
-        {spreads.map(([left, right], spread) => (
-          <div key={left.key} className="sb-book sb-spread">
-            {[left, right].map((page, side) => (
-              <div key={page?.key ?? 'blank'} data-row={page?.key} className={side ? 'sb-page' : 'sb-page sb-grid'} style={{ minHeight: size ? pageHeight : undefined }}>
-                {spread === 0 && side === 0 && (
-                  <header className="sb-intro">
-                    <h1 className="sb-marker" style={{ '--c': place.color } as CSSProperties}>
-                      {place.name}
-                    </h1>
-                    <small>
-                      {MONTH_NAMES[place.month - 1]} {place.year} · {photos.length} รูป
-                    </small>
-                    {place.story && <p>{place.story}</p>}
-                  </header>
+      <div ref={setElement} className="sb-sheets">
+        {lines.map((line) => (
+          <div key={line[0].key} className="sb-line" style={{ gap: SHEET_GAP }}>
+            {line.map((sheet) => (
+              <section
+                key={sheet.key}
+                className="sb-kraft sb-sheet"
+                style={{ width: sheet.width, padding: `12px ${SHEET_PAD}px 14px`, rotate: `${sheet.tilt}deg` }}
+                aria-labelledby={sheet.label ? dayId(sheet.key) : undefined}
+              >
+                {sheet.label && (
+                  <h2 id={dayId(sheet.key)} tabIndex={-1}>
+                    {sheet.label}
+                  </h2>
                 )}
-                {page?.rows.map((row) => (
-                  <div key={row.key}>
-                    {row.label && (
-                      <h2 id={dayId(row.dayKey!)} className="sb-day" tabIndex={-1}>
-                        {row.label}
-                      </h2>
-                    )}
-                    <div className="sb-row" style={{ gap: GAP }}>
-                      {row.items.map(({ photo, width, tilt, tape }) => (
-                        <PhotoTile
-                          key={photo.id}
-                          photo={photo}
-                          url={fullUrls[photo.id] ?? thumbUrls[photo.id]}
-                          onOpen={onOpenPhoto}
-                          className="sb-print"
-                          style={{ width: width + PRINT_EDGE, rotate: `${tilt}deg` }}
-                          frameStyle={{ height: row.height }}
-                        >
-                          <span aria-hidden className="sb-tape" style={{ left: `${tape.left}%`, rotate: `${tape.angle}deg` }} />
-                          <span className="sb-label">{photo.caption || `รูปที่ ${numberOf.get(photo.id)}`}</span>
-                        </PhotoTile>
-                      ))}
-                    </div>
+                {sheet.rows.map((row) => (
+                  <div key={row.key} data-row={row.key} className="sb-row" style={{ gap: GAP }}>
+                    {row.items.map(({ item: photo, width }) => (
+                      <PhotoTile
+                        key={photo.id}
+                        photo={photo}
+                        url={fullUrls[photo.id] ?? thumbUrls[photo.id]}
+                        onOpen={onOpenPhoto}
+                        className="sb-photo"
+                        style={{ width: width + PRINT_EDGE, rotate: `${tiltOf(photo.id)}deg` }}
+                        frameClassName="th-frame sb-mount"
+                        frameStyle={{ height: row.height + PRINT_EDGE }}
+                      >
+                        <span className="sb-caption">{photo.caption || `รูปที่ ${numberOf.get(photo.id)}`}</span>
+                      </PhotoTile>
+                    ))}
                   </div>
                 ))}
-              </div>
+              </section>
             ))}
-            <span aria-hidden className="sb-rings" />
           </div>
         ))}
       </div>

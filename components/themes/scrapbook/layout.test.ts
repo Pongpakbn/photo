@@ -1,59 +1,45 @@
 import { describe, expect, it } from 'vitest'
-import { introHeight, layoutBook, tiltOf, type LayoutPage, type LayoutPhoto } from './layout'
+import { GAP, layoutSheets, PRINT_EDGE, SHEET_GAP, SHEET_PAD, tiltOf, type LayoutPhoto } from './layout'
 
-const SIZE = { width: 480, height: 620 }
-const STORY = 'ก'.repeat(500)
-
+const WIDTH = 1200
 const photo = (index: number): LayoutPhoto => ({
   id: `p${index}`,
-  width: [1600, 1200, 900, 1600][index % 4],
-  height: [1200, 1200, 1600, 900][index % 4],
+  width: [1600, 1200, 900, 4000][index % 4],
+  height: [1200, 1200, 1600, 1000][index % 4],
 })
-const groupsOf = (count: number) => {
-  const photos = Array.from({ length: count }, (_, index) => photo(index))
-  return [0, 1, 2]
-    .map((day) => ({ key: `d${day}`, label: `วันที่ ${day}`, photos: photos.filter((_, index) => Math.floor((index * 3) / count) === day) }))
-    .filter((group) => group.photos.length > 0)
+// counts คือจำนวนรูปของแต่ละวัน
+function groupsOf(counts: number[]) {
+  let next = 0
+  return counts.map((count, day) => ({ key: `d${day}`, label: `วันที่ ${day}`, photos: Array.from({ length: count }, () => photo(next++)) }))
 }
-const itemsOf = (pages: LayoutPage<LayoutPhoto>[]) => pages.flatMap((page) => page.rows.flatMap((row) => row.items))
-const layout = (count: number, story = '') => layoutBook(groupsOf(count), { ...SIZE, intro: introHeight(story, SIZE.width) })
 
-describe('layoutBook', () => {
-  it.each([1, 12, 300])('%i รูปโผล่ครั้งเดียวตามลำดับ ทั้งมีและไม่มีเรื่องเล่า', (count) => {
-    const ids = Array.from({ length: count }, (_, index) => `p${index}`)
-    for (const story of ['', STORY]) expect(itemsOf(layout(count, story)).map((item) => item.photo.id)).toEqual(ids)
-  })
-
-  it('เรียกซ้ำได้ผลเดิม', () => {
-    expect(layout(12, STORY)).toEqual(layout(12, STORY))
-  })
-
-  it('ลบรูปหนึ่งใบแล้วมุมของใบอื่นเท่าเดิม', () => {
-    const groups = groupsOf(12)
-    const before = itemsOf(layoutBook(groups, { ...SIZE, intro: 130 }))
-    const without = groups.map((group) => ({ ...group, photos: group.photos.filter((item) => item.id !== 'p3') }))
-    for (const item of itemsOf(layoutBook(without, { ...SIZE, intro: 130 }))) {
-      const old = before.find((other) => other.photo.id === item.photo.id)!
-      expect([item.tilt, item.tape]).toEqual([old.tilt, old.tape])
+describe('layoutSheets', () => {
+  it.each([[[1]], [[4, 1, 2]], [[1, 1, 1, 1, 1]], [[60, 2, 140]]])('วันละ %j รูป โผล่ครั้งเดียวตามลำดับ ไม่ล้นแผ่นและไม่ล้นหน้า', (counts) => {
+    const lines = layoutSheets(groupsOf(counts), WIDTH, 210)
+    const sheets = lines.flat()
+    expect(sheets.map((sheet) => sheet.key)).toEqual(counts.map((_, day) => `d${day}`))
+    const items = sheets.flatMap((sheet) => sheet.rows.flatMap((row) => row.items))
+    expect(items.map(({ item }) => item.id)).toEqual(Array.from({ length: items.length }, (_, index) => `p${index}`))
+    for (const line of lines) expect(line.reduce((sum, sheet) => sum + sheet.width, SHEET_GAP * (line.length - 1))).toBeLessThanOrEqual(WIDTH)
+    for (const sheet of sheets) {
+      for (const row of sheet.rows) {
+        const used = row.items.reduce((sum, item) => sum + item.width + PRINT_EDGE, GAP * (row.items.length - 1))
+        expect(used).toBeLessThanOrEqual(sheet.width - SHEET_PAD * 2 + 1)
+        for (const { item, width } of row.items) expect(width / row.height).toBeCloseTo(item.width / item.height) // ไม่ตัดรูป
+      }
     }
   })
 
-  it('มุมเอียงไม่เกิน 2 องศา', () => {
-    for (let index = 0; index < 500; index++) expect(Math.abs(tiltOf(`id-${index}`))).toBeLessThanOrEqual(2)
+  it('วันสั้นวางข้างกัน วันที่รูปเยอะได้แผ่นของตัวเองเต็มความกว้าง', () => {
+    const lines = layoutSheets(groupsOf([1, 1, 12, 1]), WIDTH, 210)
+    expect(lines.map((line) => line.map((sheet) => sheet.key))).toEqual([['d0', 'd1'], ['d2'], ['d3']])
+    expect(lines[1][0]).toMatchObject({ width: WIDTH, tilt: 0 })
   })
 
-  it('เรื่องเล่ายาวกินที่ของรูปในหน้าแรก', () => {
-    expect(layout(12, STORY)[0].rows.length).toBeLessThan(layout(12)[0].rows.length)
-  })
-
-  it('หน้าไม่สูงเกินที่ให้ (นอกจากแถวเดียวที่สูงกว่าหน้า)', () => {
-    for (const page of layout(300)) {
-      const used = page.rows.reduce((total, row) => total + row.height, 0)
-      expect(page.rows.length === 1 || used <= SIZE.height).toBe(true)
-    }
-  })
-
-  it('ไม่มีรูปยังได้หน้าแรกหนึ่งหน้า', () => {
-    expect(layout(0)).toEqual([{ key: 'page-0', rows: [] }])
+  it('เอียงจากรหัสรูป เรียกซ้ำได้มุมเดิม ไม่เกิน 1.2 องศา', () => {
+    const tilts = Array.from({ length: 200 }, (_, index) => tiltOf(`photo-${index}`))
+    expect(tilts).toEqual(Array.from({ length: 200 }, (_, index) => tiltOf(`photo-${index}`)))
+    expect(Math.max(...tilts.map(Math.abs))).toBeLessThanOrEqual(1.2)
+    expect(new Set(tilts).size).toBeGreaterThan(10)
   })
 })

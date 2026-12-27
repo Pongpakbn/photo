@@ -8,7 +8,7 @@
 }
 
 @theme {
-  --color-page: #f4f1ea; /* พื้นหลังของทุกธีม ยกเว้นสแครปบุ๊กที่พื้นเป็นโต๊ะไม้ */
+  --color-page: #f4f1ea; /* พื้นหลังของทุกธีม */
   --color-desk: var(--color-page);
   --color-ink: #1e1b17;
   --color-muted: #655d52;
@@ -437,11 +437,11 @@ html:has(.add-page) {
 }
 
 [data-theme="scrapbook"] {
-  --color-desk: #d2bc98;
+  --color-desk: var(--color-page);
   --color-ink: #243931;
-  --color-muted: #47544a;
-  --color-line: #b9ab8d;
-  --color-field: #7d735c;
+  --color-muted: #55635b;
+  --color-line: #d8d1c1;
+  --color-field: #857c69;
   --color-paper: #faf5e5;
   --color-surface: #fffdf5;
   --color-danger: #973623;
@@ -451,9 +451,9 @@ html:has(.add-page) {
   --color-on-ink: #ffffff;
   --color-mark: #ffdf8a;
   --color-scrim: rgb(35 38 32 / 0.53);
-  --color-viewer: #233c33;
-  --color-on-viewer: #ffffff;
-  --color-print: #fffef7;
+  --color-viewer: var(--color-page);
+  --color-on-viewer: #243931;
+  --color-print: #fffdf6;
   --color-on-print: #243931;
   --color-on-print-muted: #55635b;
   --color-stage: #f1ead4;
