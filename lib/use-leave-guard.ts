@@ -24,6 +24,17 @@ function pushGuardState() {
   window.history.pushState({ ...state, [GUARD_KEY]: true }, '', window.location.href)
 }
 
+// กำลังถอดชั้นที่ซ้อนไว้เอง popstate ที่ตามมาไม่ใช่ผู้ใช้กด Back
+let isPopping = false
+
+function popGuardState() {
+  if (isPopping || !hasGuardState()) return
+  isPopping = true
+  // รอให้ตัวฟังทุกตัวของ popstate นี้ทำงานก่อน จึงถือว่าถอดเสร็จ
+  window.addEventListener('popstate', () => setTimeout(() => (isPopping = false)), { once: true })
+  window.history.back()
+}
+
 // เมื่อมีของยังไม่บันทึก ถามก่อนปิดแท็บ รีเฟรช หรือกด Back
 export function useLeaveGuard(isDirty: boolean) {
   const router = useRouter()
@@ -37,6 +48,7 @@ export function useLeaveGuard(isDirty: boolean) {
     // ซ้อนประวัติกลับทันทีระหว่างรอคำตอบ กด Back ซ้ำจะได้ยังไม่หลุดออกไป ยืนยันแล้วจึงถอยสองชั้น
     async function onPopState() {
       pushGuardState()
+      if (isPopping) return // เพิ่งบันทึกผ่านแล้วไม่ผ่านอีกระหว่างถอดชั้นเดิม
       // ระหว่างรอคำตอบ หน้านี้อาจบันทึกเสร็จหรือถูกปิดไปแล้ว
       if (!(await ask(LEAVE_QUESTION)) || removeGuard.current !== remove) return
       remove()
@@ -57,7 +69,13 @@ export function useLeaveGuard(isDirty: boolean) {
     window.addEventListener('popstate', onPopState)
     window.addEventListener('beforeunload', onBeforeUnload)
     removeGuard.current = remove
-    return remove
+    return () => {
+      const isDone = removeGuard.current === remove // ยังไม่ถูกถอดโดยการออกจากหน้า
+      remove()
+      // บันทึกสำเร็จหรือทิ้งแล้ว ถอดชั้นที่ซ้อนไว้ ไม่อย่างนั้นต้องกด Back สองครั้ง
+      // รอหนึ่งจังหวะ Strict Mode หรือการบันทึกที่พลาดซ้ำจะตั้งกลับมาทันที
+      if (isDone) setTimeout(() => removeGuard.current === null && popGuardState())
+    }
   }, [isDirty, router])
 
   // ออกไปหน้าอื่นโดยไม่ถาม ต้องถอดประวัติที่ซ้อนไว้ก่อน

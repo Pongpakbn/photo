@@ -5,6 +5,7 @@ import { BackupError } from '@/lib/backup-format'
 import { needsBackup, readBackupStatus, subscribeBackupStatus } from '@/lib/backup-reminder'
 import { exportZip, getStorageEstimate, importZip, isQuotaError } from '@/lib/store'
 
+const SAMPLE_URL = '/sample-mock.zip' // ไม่อยู่ใน repo มีเฉพาะเครื่องที่วางไฟล์ไว้
 const BUTTON = 'turn-button border border-line'
 
 // วันที่ตามเวลาเครื่อง ไม่ใช้ toISOString เพราะช่วงเช้าจะได้วันก่อนหน้า
@@ -43,6 +44,7 @@ export default function BackupPanel({ years, placeCount, photoCount }: BackupPan
   const [message, setMessage] = useState('')
   const [isBusy, setIsBusy] = useState(false)
   const [usageBytes, setUsageBytes] = useState<number>()
+  const [hasSample, setHasSample] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const activeScope = selectedScope !== 'all' && years.includes(selectedScope) ? selectedScope : 'all'
@@ -56,6 +58,14 @@ export default function BackupPanel({ years, placeCount, photoCount }: BackupPan
       isCancelled = true
     }
   }, [placeCount, photoCount])
+
+  useEffect(() => {
+    let isCancelled = false
+    fetch(SAMPLE_URL, { method: 'HEAD' }).then(({ ok }) => !isCancelled && setHasSample(ok), () => {})
+    return () => {
+      isCancelled = true
+    }
+  }, [])
 
   async function run(task: () => Promise<string>) {
     setIsBusy(true)
@@ -95,7 +105,7 @@ export default function BackupPanel({ years, placeCount, photoCount }: BackupPan
     if (isBusy) return
     run(async () => {
       setMessage('กำลังโหลดข้อมูลตัวอย่างพร้อมรูปถ่าย')
-      const response = await fetch('/sample-mock.zip')
+      const response = await fetch(SAMPLE_URL)
       if (!response.ok) throw new BackupError('ไม่พบไฟล์ตัวอย่างในเครื่อง')
       const file = new File([await response.blob()], 'sample-mock.zip', { type: 'application/zip' })
       const { added, updated, skipped } = await importZip(file)
@@ -127,7 +137,7 @@ export default function BackupPanel({ years, placeCount, photoCount }: BackupPan
         )}
         <button type="button" className={BUTTON} onClick={exportBook} aria-disabled={!hasData || isBusy}>ส่งออก</button>
         <button type="button" className={BUTTON} onClick={() => !isBusy && fileInput.current?.click()} aria-disabled={isBusy}>นำเข้า</button>
-        <button type="button" className={BUTTON} onClick={loadSample} aria-disabled={isBusy}>โหลดข้อมูลตัวอย่าง</button>
+        {hasSample && <button type="button" className={BUTTON} onClick={loadSample} aria-disabled={isBusy}>โหลดข้อมูลตัวอย่าง</button>}
         <input
           ref={fileInput}
           type="file"
