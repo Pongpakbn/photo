@@ -1,8 +1,12 @@
 // การเลือกธีม เป็นโค้ดล้วนที่ไม่ import อะไร เพราะ layout ฝั่งเซิร์ฟเวอร์ใช้สร้างสคริปต์ก่อนวาดหน้า
 // จำต่อเครื่องใน localStorage ไม่เข้าไฟล์สำรอง
 
-export const THEME_IDS = ['polaroid', 'classic', 'timeline', 'film', 'postcard', 'scrapbook', 'magazine', 'minimal'] as const
-export type ThemeId = (typeof THEME_IDS)[number]
+export const ALL_THEME_IDS = ['polaroid', 'classic', 'timeline', 'film', 'postcard', 'scrapbook', 'magazine', 'minimal'] as const
+export type ThemeId = (typeof ALL_THEME_IDS)[number]
+
+// ธีมที่ยังขัดไม่เสร็จ ซ่อนจากรายการเลือกแต่โค้ดยังอยู่ เอาชื่อออกจากชุดนี้เพื่อเปิดกลับ
+const HIDDEN_THEME_IDS: readonly ThemeId[] = ['timeline', 'scrapbook', 'magazine', 'minimal']
+export const THEME_IDS: readonly ThemeId[] = ALL_THEME_IDS.filter((id) => !HIDDEN_THEME_IDS.includes(id))
 
 export const DEFAULT_THEME_ID: ThemeId = 'polaroid' // ธีมตั้งต้นบนจอกว้าง
 export const COMPACT_THEME_ID: ThemeId = 'classic' // จอเล็กใช้ธีมนี้เสมอ

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { activeThemeId, DEFAULT_THEME_ID, readStoredTheme, storeTheme, THEME_IDS, toThemeId } from './theme-choice'
+import { activeThemeId, ALL_THEME_IDS, DEFAULT_THEME_ID, readStoredTheme, storeTheme, THEME_IDS, toThemeId } from './theme-choice'
 import { THEMES } from './themes'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -10,6 +10,11 @@ describe('การเลือกธีม', () => {
     expect(toThemeId(null)).toBe(DEFAULT_THEME_ID)
     expect(toThemeId('ไม่มีธีมนี้')).toBe(DEFAULT_THEME_ID)
     expect(toThemeId('classic')).toBe('classic')
+  })
+
+  it('ธีมที่ซ่อนไว้ไม่อยู่ในรายการ ค่าที่เคยเลือกไว้กลับไปใช้ธีมตั้งต้น', () => {
+    expect(THEME_IDS).toEqual(['polaroid', 'classic', 'film', 'postcard'])
+    expect(toThemeId('timeline')).toBe(DEFAULT_THEME_ID)
   })
 
   it('อ่าน localStorage ไม่ได้ ใช้ธีมตั้งต้น เขียนไม่ได้ไม่พัง', () => {
@@ -46,13 +51,13 @@ describe('ไฟล์ของธีม', () => {
   it('ทุกธีมนอกจากเล่มเดิมตั้งตัวแปรครบชุดเดียวกัน', () => {
     const wanted = variablesOf('polaroid')
     expect(wanted.length).toBeGreaterThan(20)
-    for (const id of THEME_IDS.filter((id) => id !== 'classic')) {
+    for (const id of ALL_THEME_IDS.filter((id) => id !== 'classic')) {
       expect({ id, variables: variablesOf(id).filter((name) => !BUTTON.includes(name)) }).toEqual({ id, variables: wanted })
     }
   })
 
   it('สีและมุมปุ่มเป็นของส่วนกลาง ทุกธีมใช้ค่าเดียวกัน', () => {
-    for (const id of THEME_IDS) {
+    for (const id of ALL_THEME_IDS) {
       const changed = variablesOf(id).filter((name) => BUTTON.includes(name))
       expect({ id, changed }).toEqual({ id, changed: [] })
     }
