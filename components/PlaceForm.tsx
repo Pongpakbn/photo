@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import ColorPicker from '@/components/ColorPicker'
-import { MonthPicker, YearPicker } from '@/components/DatePicker'
+import DateField from '@/components/DatePicker'
 import Icon from '@/components/Icon'
 import Logo from '@/components/Logo'
 import PlacePhotos from '@/components/PlacePhotos'
@@ -15,7 +15,7 @@ import { newId } from '@/lib/id'
 import { formatLatLng, isZeroLatLng, parseLatLng } from '@/lib/location'
 import { movePhoto, sortPhotos } from '@/lib/sort'
 import { deletePlace, isQuotaError, savePlace, type PlaceWithPhotos } from '@/lib/store'
-import { countLetters, coverDate, MONTH_ABBRS } from '@/lib/thai-date'
+import { countLetters, coverDate } from '@/lib/thai-date'
 import { useAutoFill } from '@/lib/use-auto-fill'
 import { useDraftPhotos, type DraftPhoto } from '@/lib/use-draft-photos'
 import { LEAVE_QUESTION, useLeaveGuard } from '@/lib/use-leave-guard'
@@ -45,7 +45,6 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const nameInput = useRef<HTMLInputElement>(null)
-  const monthGroup = useRef<HTMLDivElement>(null)
   const pinInput = useRef<HTMLInputElement>(null)
   const editedNoteIds = useRef(new Set<string>())
 
@@ -266,28 +265,15 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
             )}
           </div>
 
-          <div ref={monthGroup}>
-            <MonthPicker month={month} onChange={(picked) => edit(setPickedDate, { year, month: picked })} />
-          </div>
-          <div className="flex flex-col gap-2">
-            <YearPicker year={year} firstYear={firstYear} lastYear={lastYear} onChange={(picked) => edit(setPickedDate, { year: picked, month })} />
-            <p aria-live="polite" className="text-[15px] text-muted empty:-mt-2">
-              {fill.isDateFilled ? 'เดือนและปีเติมจากวันถ่ายในรูป' : otherDate ? `รูปถ่าย ${MONTH_ABBRS[otherDate.month - 1]} ${otherDate.year}` : ''}
-            </p>
-            {otherDate && (
-              <button
-                type="button"
-                className="min-h-11 self-start underline"
-                onClick={() => {
-                  edit(setPickedDate, otherDate)
-                  // ปุ่มนี้หายไปหลังกด ย้ายโฟกัสไปที่เดือนซึ่งเพิ่งเปลี่ยน
-                  monthGroup.current?.querySelectorAll('input')[otherDate.month - 1]?.focus()
-                }}
-              >
-                ใช้เดือนและปีจากรูป
-              </button>
-            )}
-          </div>
+          <DateField
+            year={year}
+            month={month}
+            firstYear={firstYear}
+            lastYear={lastYear}
+            source={fill.dateSource}
+            photoDate={otherDate}
+            onPick={(picked) => edit(setPickedDate, picked)}
+          />
 
           <label className="flex flex-col gap-1.5 font-medium">
             เล่าสั้นๆ

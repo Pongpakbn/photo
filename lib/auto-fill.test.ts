@@ -28,7 +28,7 @@ describe('สถานที่ใหม่', () => {
       name: 'เมืองหนึ่ง',
       isNameFilled: true,
       date: { year: 2026, month: 4 },
-      isDateFilled: true,
+      dateSource: 'photo',
       pinText: '10, 100',
       isPinFilled: true,
       otherDate: undefined,
@@ -50,7 +50,7 @@ describe('สถานที่ใหม่', () => {
 
   it('ช่องที่พิมพ์หรือเลือกเองไม่ถูกทับ', () => {
     const result = fill({ typedName: 'บ้านยาย', typedPin: '1, 2', pickedDate: { year: 2020, month: 1 } })
-    expect(result).toMatchObject({ name: 'บ้านยาย', pinText: '1, 2', date: { year: 2020, month: 1 }, isNameFilled: false, isDateFilled: false, isPinFilled: false })
+    expect(result).toMatchObject({ name: 'บ้านยาย', pinText: '1, 2', date: { year: 2020, month: 1 }, isNameFilled: false, dateSource: 'picked', isPinFilled: false })
   })
 
   it('ลบจนว่างเอง ไม่เติมกลับ', () => {
@@ -63,9 +63,10 @@ describe('สถานที่ใหม่', () => {
       pinText: '',
       date: { year: 2026, month: 12 },
       isNameFilled: false,
-      isDateFilled: false,
+      dateSource: 'today',
       isPinFilled: false,
       otherCities: [],
+      otherDate: undefined,
     })
   })
 
@@ -84,15 +85,33 @@ describe('สถานที่ใหม่', () => {
 
 describe('เข้ามาจากช่องของเดือน', () => {
   it('ใช้เดือนของช่อง และบอกเดือนในรูป', () => {
-    expect(fill({ queryYear: 2026, queryMonth: 6 })).toMatchObject({ date: { year: 2026, month: 6 }, isDateFilled: false, otherDate: { year: 2026, month: 4 } })
+    expect(fill({ queryYear: 2026, queryMonth: 6 })).toMatchObject({ date: { year: 2026, month: 6 }, dateSource: 'slot', otherDate: { year: 2026, month: 4 } })
   })
 
   it('เดือนตรงกันไม่ต้องบอก', () => {
     expect(fill({ queryYear: 2026, queryMonth: 4 }).otherDate).toBeUndefined()
   })
 
-  it('เลือกเดือนเองแล้วไม่บอกอีก', () => {
-    expect(fill({ queryYear: 2026, queryMonth: 6, pickedDate: { year: 2026, month: 7 } })).toMatchObject({ date: { year: 2026, month: 7 }, otherDate: undefined })
+  it('เลือกเดือนเองที่ยังไม่ตรงกับรูป ยังเตือน', () => {
+    expect(fill({ queryYear: 2026, queryMonth: 6, pickedDate: { year: 2026, month: 7 } })).toMatchObject({
+      date: { year: 2026, month: 7 },
+      dateSource: 'picked',
+      otherDate: { year: 2026, month: 4 },
+    })
+  })
+
+  it('ทริปคร่อมสองเดือน เลือกเดือนหลังก็ไม่เตือน', () => {
+    expect(fill({ queryYear: 2026, queryMonth: 5 }).otherDate).toBeUndefined()
+    expect(fill({ pickedDate: { year: 2026, month: 5 } }).otherDate).toBeUndefined()
+  })
+
+  it('เดือนเดียวกันแต่คนละปี เตือน', () => {
+    expect(fill({ queryYear: 2025, queryMonth: 4 }).otherDate).toEqual({ year: 2026, month: 4 })
+  })
+
+  it('รูปไม่มีวันที่ไม่นับ', () => {
+    expect(fill({ photos: [photo('x')], queryYear: 2026, queryMonth: 6 }).otherDate).toBeUndefined()
+    expect(fill({ photos: [photo('x'), ...photos], queryYear: 2026, queryMonth: 6 }).otherDate).toEqual({ year: 2026, month: 4 })
   })
 })
 
@@ -100,7 +119,11 @@ describe('แก้ไขสถานที่', () => {
   const saved = { name: 'ของเดิม', year: 2020, month: 2, pin: { lat: 1, lng: 2 } }
 
   it('ไม่ทับชื่อ เดือน ปี และหมุดเดิม', () => {
-    expect(fill({ saved })).toMatchObject({ name: 'ของเดิม', date: { year: 2020, month: 2 }, pinText: '1, 2', isPinFilled: false, otherCities: [], otherDate: undefined })
+    expect(fill({ saved })).toMatchObject({ name: 'ของเดิม', date: { year: 2020, month: 2 }, pinText: '1, 2', isPinFilled: false, otherCities: [], otherDate: undefined, dateSource: 'saved' })
+  })
+
+  it('เปลี่ยนเดือนตอนแก้ไขก็ไม่เตือน', () => {
+    expect(fill({ saved, pickedDate: { year: 2020, month: 3 } })).toMatchObject({ dateSource: 'picked', otherDate: undefined })
   })
 
   it('หมุดว่างและมีแต่รูปเดิม ไม่ปักให้ (อาจเคยลบหมุดไว้)', () => {
