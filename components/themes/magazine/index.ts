@@ -2,7 +2,10 @@
 import '../../theme-base.css'
 import './magazine.css'
 import { coversOfMonth, MONTHS, yearCoverPhoto } from '@/lib/covers'
+import { buildMagazine } from '@/lib/slideshow-magazine'
 import type { PlaceWithPhotos, YearSummary } from '@/lib/store'
+import type { SlideshowStage } from '@/lib/themes'
+import Stage from './SlideshowStage'
 
 export { default as Home } from './Home'
 export { default as Place } from './Place'
@@ -20,3 +23,5 @@ export function homeThumbIds(years: YearSummary[]): string[] {
 export function yearThumbIds(places: PlaceWithPhotos[]): string[] {
   return MONTHS.flatMap((month) => coversOfMonth(places, month).map((photo) => photo.id))
 }
+
+export const slideshow: SlideshowStage = { buildTimeline: (slides) => buildMagazine(slides).timeline, Stage, hasNotes: true }

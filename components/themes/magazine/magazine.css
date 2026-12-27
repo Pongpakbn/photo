@@ -399,3 +399,148 @@
     transition: none;
   }
 }
+
+/* ฉายรูป: หน้าคู่ใหญ่หนึ่งเล่ม พลิกกระดาษรอบสันกลาง ท่ามาจาก lib/slideshow-magazine.ts */
+.mz-show-book {
+  position: absolute;
+  background: var(--color-print);
+  color: var(--color-on-print);
+  box-shadow: 0 1px 1px rgb(73 56 35 / 0.33), 0 4px #f8f6ef, 0 5px #bfb9af, 0 8px #fffdf7, 0 9px #c9c3b9, 0 24px 40px rgb(51 40 21 / 0.2), 0 10px 10px rgb(51 40 21 / 0.12);
+  container-type: size;
+  rotate: -0.6deg;
+}
+.mz-show-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  width: 50%;
+  background: var(--color-print);
+  opacity: 0.004;
+  will-change: transform, opacity;
+}
+.mz-show-left {
+  left: 0;
+  transform-origin: 100% 50%;
+}
+.mz-show-right {
+  left: 50%;
+  transform-origin: 0 50%;
+}
+/* เงาสันทับรูปและกระดาษ */
+.mz-show-half::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 82%, #fff2 90%, rgb(80 62 38 / 0.07) 96%, rgb(57 41 28 / 0.22) 99.5%, rgb(35 23 7 / 0.42));
+}
+.mz-show-right::after {
+  background: linear-gradient(90deg, rgb(35 23 7 / 0.3), #fff5 0.4%, rgb(67 49 27 / 0.17) 1.2%, rgb(67 49 27 / 0.07) 5%, transparent 11%);
+}
+.mz-show-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(57 41 27 / 0.7), rgb(39 23 6 / 0.25));
+  opacity: 0;
+}
+.mz-show-spread {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+.mz-show-right .mz-show-spread {
+  right: 0;
+  left: auto;
+}
+.mz-show-photo {
+  position: absolute;
+  background: var(--color-stage-edge);
+}
+.mz-show-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* ห้ามตัดขอบ */
+}
+.mz-show-number {
+  position: absolute;
+  font-size: 14px;
+}
+.mz-show-caption {
+  position: absolute;
+  right: 8%;
+  bottom: 0;
+  left: 6%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 9.5%;
+  min-height: 46px;
+  font-size: clamp(15px, 2.4cqh, 24px);
+  line-height: 1.5;
+}
+.mz-show-caption > span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.mz-show-text {
+  position: absolute;
+  inset: 0 11%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: clamp(16px, 2.7cqh, 28px);
+  line-height: 1.7;
+}
+.mz-show-text > .mz-number {
+  font-size: 1.3em;
+}
+.mz-show-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.mz-show-text hr {
+  height: 1px;
+  margin: 1.4cqh 0 2.2cqh;
+  border: 0;
+  background: var(--color-accent);
+}
+.mz-show-story {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  clip-path: inset(0 0 2px); /* สระบนของบรรทัดที่ 4 ไม่โผล่ */
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.mz-show-lead {
+  font-size: 1.3em;
+}
+.mz-show-text .th-note {
+  margin-top: 3cqh;
+}
+.mz-show-text .th-note p {
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+.mz-show-end {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mz-show-end .th-show-summary {
+  top: 2.6cqh;
+  right: auto;
+  left: 3.5%;
+  text-align: left;
+}
+.mz-show-end .th-show-summary b {
+  font-size: clamp(26px, 5.4cqh, 50px);
+}
