@@ -75,6 +75,14 @@ export function packDayRows<T>(groups: DayGroup<T>[], widthOf: (item: T) => numb
   return rows
 }
 
+// ความสูงรูปที่ทำให้แถวที่จัดไว้แล้วกว้างเต็มพอดี edge คือขอบกระดาษซ้ายรวมขวาของแต่ละใบ
+// ต้องขยายเกิน maxHeight คือแถวโหว่เกินไป ใช้ความสูงเดิมเหมือนแถวสุดท้าย
+export function fillHeight(ratios: number[], width: number, base: number, gap: number, edge: number, maxHeight = base * 1.5): number {
+  const total = ratios.reduce((sum, ratio) => sum + ratio, 0)
+  const height = Math.floor((width - edge * ratios.length - gap * (ratios.length - 1)) / total)
+  return height > base && height <= maxHeight ? height : base
+}
+
 export type JustifiedRow<T> = { height: number; items: { item: T; width: number }[] }
 
 // จัดรูปเป็นแถวเต็มความกว้าง ทุกใบในแถวสูงเท่ากันและกว้างตามสัดส่วนจริง (กว้าง/สูง) จึงไม่ต้องตัดขอบ

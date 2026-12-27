@@ -6,23 +6,36 @@ import ThemeHeader from '@/components/ThemeHeader'
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { PlaceProps, ViewPhoto } from '@/lib/themes'
 import { useBoxSize, useNearPhotos, useRevealPhoto } from '@/lib/use-near-photos'
-import { frameRatio, groupByDay, packDayRows } from '@/lib/wall'
+import { fillHeight, frameRatio, groupByDay, packDayRows, THUMB_WIDTH } from '@/lib/wall'
 
 const PRINT_EDGE = 16 // ขอบกระดาษซ้ายรวมขวา ต้องตรงกับ .pc-print
 const GAP = 20
 
-export default function Place({ place, photos, thumbUrls, onNeedThumbs, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
+export default function Place({ place, photos, thumbUrls, fullUrls, onNeedThumbs, onNeedFull, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
   const { element, setElement, size } = useBoxSize()
   const height = Math.round(Math.min(230, Math.max(150, (size?.viewportHeight ?? 0) * 0.22)))
   const widthOf = (photo: ViewPhoto) => Math.round(height * frameRatio(photo.width, photo.height)) + PRINT_EDGE
   const groups = groupByDay(photos)
-  const rows = (size ? packDayRows(groups, widthOf, size.width, GAP) : []).map((segments) => {
-    const ids = segments.flatMap((segment) => segment.photos.map((photo) => photo.id))
-    return { key: ids[0], segments, ids }
+  // ทุกแถวขยายให้เต็มความกว้าง ยกเว้นแถวสุดท้าย
+  const widths = new Map<string, number>()
+  const rows = (size ? packDayRows(groups, widthOf, size.width, GAP) : []).map((segments, index, all) => {
+    const inRow = segments.flatMap((segment) => segment.photos)
+    const ratios = inRow.map((photo) => frameRatio(photo.width, photo.height))
+    const rowHeight = index < all.length - 1 ? fillHeight(ratios, size!.width, height, GAP, PRINT_EDGE) : height
+    inRow.forEach((photo, at) => widths.set(photo.id, Math.floor(rowHeight * ratios[at])))
+    const ids = inRow.map((photo) => photo.id)
+    return { key: ids[0], segments, ids, height: rowHeight }
   })
   const numberOf = new Map(photos.map((photo, index) => [photo.id, index + 1]))
 
-  useNearPhotos({ element, rows, onNeed: onNeedThumbs })
+  useNearPhotos({
+    element,
+    rows,
+    onNeed: (ids) => {
+      onNeedThumbs(ids)
+      onNeedFull(ids.filter((id) => (widths.get(id) ?? 0) > THUMB_WIDTH))
+    },
+  })
   useRevealPhoto(element, rows.length > 0, viewingPhotoId)
 
   return (
@@ -53,13 +66,13 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, onOpenPh
             {row.segments.map((segment) => (
               <div key={segment.key} className="pc-segment" style={{ gap: GAP }} role={segment.label ? 'group' : undefined} aria-label={segment.label}>
                 {segment.photos.map((photo, index) => (
-                  <div key={photo.id} className="pc-slot" style={{ width: widthOf(photo) }}>
+                  <div key={photo.id} className="pc-slot" style={{ width: widths.get(photo.id)! + PRINT_EDGE }}>
                     {index === 0 && segment.isStart && segment.label && (
                       <h2 id={dayId(segment.key)} className="pc-day" tabIndex={-1}>
                         {segment.label}
                       </h2>
                     )}
-                    <PhotoTile photo={photo} url={thumbUrls[photo.id]} onOpen={onOpenPhoto} className="pc-print" frameStyle={{ height }}>
+                    <PhotoTile photo={photo} url={fullUrls[photo.id] ?? thumbUrls[photo.id]} onOpen={onOpenPhoto} className="pc-print" frameStyle={{ height: row.height }}>
                       <span className="pc-caption">
                         <b>{numberOf.get(photo.id)}</b>
                         {photo.caption}

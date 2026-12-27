@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { frameRatio, groupByDay, justifyRows, MAX_RATIO, MIN_RATIO, packDayRows, packRows } from './wall'
+import { fillHeight, frameRatio, groupByDay, justifyRows, MAX_RATIO, MIN_RATIO, packDayRows, packRows } from './wall'
 
 describe('กรอบรูปบนผนัง', () => {
   it('อยู่ในช่วง 3:4 ถึง 16:9 รูปนอกช่วงใช้ขอบของช่วง', () => {
@@ -8,6 +8,25 @@ describe('กรอบรูปบนผนัง', () => {
     expect(frameRatio(1600, 1200)).toBeCloseTo(4 / 3)
     expect(frameRatio(3000, 900)).toBe(MAX_RATIO) // พาโนรามา
     expect(frameRatio(0, 0)).toBe(1)
+  })
+})
+
+describe('ขยายแถวให้เต็มความกว้าง', () => {
+  it('ความกว้างรวมขอบกับช่องว่างไม่เกินกล่อง และใกล้เต็ม', () => {
+    const ratios = [4 / 3, 1, 3 / 4]
+    const height = fillHeight(ratios, 800, 180, 20, 16)
+    const used = ratios.reduce((sum, ratio) => sum + Math.floor(height * ratio) + 16, 40)
+    expect(height).toBeGreaterThan(180)
+    expect(used).toBeLessThanOrEqual(800)
+    expect(used).toBeGreaterThan(790)
+  })
+
+  it('ต้องขยายเกินหนึ่งเท่าครึ่งใช้ความสูงเดิม', () => {
+    expect(fillHeight([1], 1200, 180, 20, 16)).toBe(180)
+  })
+
+  it('แถวที่แน่นกว่าความสูงเดิมไม่ถูกย่อ', () => {
+    expect(fillHeight([16 / 9, 16 / 9], 500, 180, 20, 16)).toBe(180)
   })
 })
 
