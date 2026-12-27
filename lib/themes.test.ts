@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { activeThemeId, ALL_THEME_IDS, DEFAULT_THEME_ID, readStoredTheme, storeTheme, THEME_IDS, toThemeId } from './theme-choice'
-import { THEMES } from './themes'
+import { activeThemeId, ALL_THEME_IDS, COMPACT_THEME_ID, DEFAULT_THEME_ID, readStoredTheme, storeTheme, THEME_IDS, toThemeId } from './theme-choice'
+import { themeInfo, THEMES } from './themes'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -9,12 +9,13 @@ describe('การเลือกธีม', () => {
   it('ค่าที่ไม่รู้จักหรือไม่มีค่า ใช้ธีมตั้งต้น', () => {
     expect(toThemeId(null)).toBe(DEFAULT_THEME_ID)
     expect(toThemeId('ไม่มีธีมนี้')).toBe(DEFAULT_THEME_ID)
-    expect(toThemeId('classic')).toBe('classic')
+    expect(toThemeId('film')).toBe('film')
   })
 
   it('ธีมที่ซ่อนไว้ไม่อยู่ในรายการ ค่าที่เคยเลือกไว้กลับไปใช้ธีมตั้งต้น', () => {
-    expect(THEME_IDS).toEqual(['polaroid', 'classic', 'film', 'postcard'])
+    expect(THEME_IDS).toEqual(['polaroid', 'film', 'postcard'])
     expect(toThemeId('timeline')).toBe(DEFAULT_THEME_ID)
+    expect(toThemeId('classic')).toBe(DEFAULT_THEME_ID)
   })
 
   it('อ่าน localStorage ไม่ได้ ใช้ธีมตั้งต้น เขียนไม่ได้ไม่พัง', () => {
@@ -34,6 +35,11 @@ describe('การเลือกธีม', () => {
   it('ทุกรหัสธีมมีชื่อ ภาพตัวอย่าง และตัวโหลด', () => {
     expect(THEMES.map((theme) => theme.id)).toEqual([...THEME_IDS])
     for (const theme of THEMES) expect(theme.name && theme.preview && theme.load).toBeTruthy()
+  })
+
+  it('ธีมของจอเล็กซ่อนจากรายการแต่ยังโหลดได้', () => {
+    expect(THEME_IDS).not.toContain(COMPACT_THEME_ID)
+    expect(themeInfo(COMPACT_THEME_ID).load).toBeTruthy()
   })
 })
 

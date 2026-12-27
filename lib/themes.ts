@@ -141,4 +141,8 @@ const INFO: Record<ThemeId, Omit<ThemeInfo, 'id'>> = {
   },
 }
 
-export const THEMES: ThemeInfo[] = THEME_IDS.map((id) => ({ id, ...INFO[id] }))
+// ใช้โหลดได้ทุกธีมรวมที่ซ่อนไว้ จอเล็กใช้ classic ซึ่งไม่อยู่ในรายการเลือก
+export const themeInfo = (id: ThemeId): ThemeInfo => ({ id, ...INFO[id] })
+
+// รายการให้เลือก
+export const THEMES: ThemeInfo[] = THEME_IDS.map(themeInfo)

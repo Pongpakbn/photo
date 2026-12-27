@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { activeThemeId, COMPACT_THEME_ID, DEFAULT_THEME_ID, readStoredTheme, storeTheme, WIDE_QUERY, type ThemeId } from '@/lib/theme-choice'
-import { THEMES, type ThemeComponents } from '@/lib/themes'
+import { themeInfo, type ThemeComponents } from '@/lib/themes'
 
 type ThemeState = {
   theme?: ThemeComponents // ยังไม่มีคือยังไม่รู้ธีมหรือกำลังโหลด หน้าต้องว่างไว้ก่อน
@@ -26,14 +26,14 @@ const loading = new Map<ThemeId, Promise<ThemeComponents>>()
 function loadTheme(id: ThemeId): Promise<ThemeComponents> {
   let promise = loading.get(id)
   if (!promise) {
-    promise = THEMES.find((theme) => theme.id === id)!.load()
+    promise = themeInfo(id).load()
     promise.catch(() => loading.delete(id))
     loading.set(id, promise)
   }
   return promise
 }
 
-const themeName = (id: ThemeId) => THEMES.find((theme) => theme.id === id)!.name
+const themeName = (id: ThemeId) => themeInfo(id).name
 
 // อ่านครั้งเดียว แล้วเปลี่ยนเมื่อผู้ใช้เลือกในแท็บนี้เท่านั้น แท็บอื่นเปลี่ยนแล้วหน้านี้จะไม่สลับเองกลางคัน
 let choice: ThemeId | undefined

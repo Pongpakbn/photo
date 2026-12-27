@@ -31,7 +31,7 @@ export default function Gallery({ backupPanel }: { backupPanel: ReactNode }) {
             </h1>
             <p className="text-muted">รูปชุดเดียวกันทุกแบบ เพิ่มครั้งเดียวดูได้หมด</p>
           </div>
-          <ul className="grid grid-cols-2 gap-6 xl:grid-cols-4">
+          <ul className="grid grid-cols-3 gap-6">
             {THEMES.map((theme) => (
               <li key={theme.id}>
                 {/* หน้าสมุดรอจนธีมที่กดโหลดเสร็จ โหลดไม่สำเร็จก็ใช้ตัวเดิมและบอกผู้ใช้ */}
