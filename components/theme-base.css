@@ -306,3 +306,103 @@
 .th-tile:has(.th-caption) .note-fold {
   bottom: 30px;
 }
+
+/* โน้ตหลังรูปตอนฉาย (components/SlideNote.tsx) */
+.th-note {
+  color: var(--color-on-print);
+}
+.th-note header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.th-note small {
+  flex: none;
+  color: var(--color-on-print-muted);
+  font-size: 14px;
+}
+.th-note p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: "Playpen Sans Thai", var(--font-sans);
+  font-weight: 500;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+}
+
+/* ฉากฉายรูปที่ใช้ร่วมกันหลายธีม: รูปขอบขาว โน้ตหลังรูป และข้อความตอนจบ */
+.th-show {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-page);
+  color: var(--color-ink);
+  user-select: none;
+}
+.th-show-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0.004;
+  will-change: transform, opacity;
+}
+.th-show-flip,
+.th-show-face {
+  position: absolute;
+  inset: 0;
+}
+.th-show-flip {
+  transform-style: preserve-3d;
+}
+.th-show-face {
+  overflow: hidden;
+  background: var(--color-print);
+  color: var(--color-on-print);
+  box-shadow: 0 10px 28px rgb(51 40 21 / 0.24);
+  backface-visibility: hidden;
+}
+.th-show-back {
+  transform: rotateY(180deg);
+}
+.th-show-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* ห้ามตัดขอบ */
+}
+.th-show-pic {
+  position: absolute;
+  background: #e8e4d5;
+}
+.th-show-summary {
+  position: absolute;
+  top: 3.5%;
+  right: 0;
+  left: 0;
+  font-size: 18px;
+  text-align: center;
+  pointer-events: none;
+}
+.th-show-summary b {
+  display: block;
+  font-family: "Chonburi", serif;
+  font-size: clamp(28px, 5vh, 52px);
+  font-weight: 400;
+  line-height: 1.45;
+}
+.th-show-label {
+  position: absolute;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.7;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  translate: -50% 0;
+}

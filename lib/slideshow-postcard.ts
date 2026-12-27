@@ -2,14 +2,12 @@
 // เป็น pure function ทุกท่าคำนวณจากเวลา ขนาดเป็น px ของจอที่ส่งเข้ามา
 import type { Slide } from './slideshow'
 import { segmentAt, toTimeline, type Segment, type Timeline } from './slideshow-timeline'
-import { clamp, ease, lerp, readTime, spreadPhotos, SPREAD_MOVE, STAGGER } from './slideshow-spread'
+import { clamp, ease, lerp, noteTime, noteTurn, printSize, readTime, spreadPhotos, SPREAD_MOVE, STAGGER, type PrintSize, type View } from './slideshow-spread'
 import { jitter } from './slideshow-table'
 
 export const MOVE = 0.85 // วินาทีที่การ์ดใช้เลื่อนเข้าหรือเลื่อนไปกอง
 export const LEAD = 0.5 // การ์ดใบแรกรอก่อนเลื่อนเข้า เบราว์เซอร์สะดุดตอนวาดครั้งแรกจะได้ไม่เห็นเป็นการกระตุก
 export const PILE_DEPTH = 5 // ใบในกองที่ยังวาดอยู่ ใบที่ลึกกว่านี้ถูกบังหมดแล้ว
-const FLIP_AT = 1.6
-const FLIP_TIME = 0.8
 
 export type PostCard = {
   kind: 'greet' | 'photo'
@@ -25,8 +23,6 @@ export type PostcardScene = {
   spread: { isPiles: boolean; groups: number[][] } // ลำดับการ์ดในภาพรวม หนึ่งกลุ่มต่อหนึ่งช่อง
 }
 
-export type View = { width: number; height: number }
-export type CardSize = { w: number; h: number; pic: { w: number; h: number }; pad: number; band: number }
 export type Pose = { x: number; y: number; scale: number; rotate: number; opacity: number; turn: number } // x, y คือกลางการ์ด
 
 export function buildPostcards(slides: Slide[]): PostcardScene {
@@ -42,8 +38,7 @@ export function buildPostcards(slides: Slide[]): PostcardScene {
     }
     cards.push({ kind: 'photo', slide: index, place, segment: parts.length })
     // มีโน้ตคือเปิดปุ่มโน้ตอยู่ เผื่อเวลาพลิกไปอ่านแล้วพลิกกลับ
-    const note = slide.note ? 3.6 + readTime(slide.note, 6) : 0
-    parts.push({ kind: 'photo', slide: index, duration: 2.8 + readTime(slide.caption, 1.4) + note })
+    parts.push({ kind: 'photo', slide: index, duration: 2.8 + readTime(slide.caption, 1.4) + noteTime(slide.note) })
   })
   const endSegment = parts.length
   parts.push({ kind: 'end', duration: 4.6 })
@@ -60,21 +55,10 @@ export function buildPostcards(slides: Slide[]): PostcardScene {
   return { cards, timeline, endSegment, spread: { isPiles, groups } }
 }
 
-export function cardSize(card: PostCard, slide: Slide, { width, height }: View): CardSize {
-  if (card.kind === 'greet') {
-    const w = Math.round(Math.min(width * 0.56, height * 0.66 * 1.45))
-    return { w, h: Math.round(w / 1.45), pic: { w: 0, h: 0 }, pad: 0, band: 0 }
-  }
-  const ratio = slide.width > 0 && slide.height > 0 ? slide.width / slide.height : 1.5
-  const pad = Math.round(Math.max(12, height * 0.018))
-  const band = Math.round(Math.max(48, height * 0.072))
-  const most = { w: width * 0.62 - pad * 2, h: height * 0.74 - pad - band }
-  const picW = Math.min(most.w, most.h * ratio)
-  const pic = { w: Math.round(picW), h: Math.round(picW / ratio) }
-  // การ์ดต้องกว้างพอให้คำบรรยาย และสูงพอให้โน้ตหลังการ์ด รูปแคบหรือเตี้ยอยู่กลางกระดาษ
-  const w = Math.round(Math.max(pic.w + pad * 2, Math.min(340, width * 0.34)))
-  const h = Math.round(Math.max(pic.h + pad + band, Math.min(height * 0.5, w * 0.62)))
-  return { w, h, pic, pad, band }
+export function cardSize(card: PostCard, slide: Slide, view: View): PrintSize {
+  if (card.kind === 'photo') return printSize(slide, view, { w: 0.62, h: 0.74 })
+  const w = Math.round(Math.min(view.width * 0.56, view.height * 0.66 * 1.45))
+  return { w, h: Math.round(w / 1.45), pic: { w: 0, h: 0 }, pad: 0, band: 0 }
 }
 
 // ช่องของภาพรวม: เลือกจำนวนคอลัมน์ที่การ์ดใหญ่ที่สุด แถวสุดท้ายอยู่กลาง
@@ -107,7 +91,7 @@ export function spreadSpot(scene: PostcardScene, slides: Slide[], at: number, vi
 }
 
 // ท่าก่อนถึงภาพรวม
-function deskPose(scene: PostcardScene, index: number, time: number, view: View, size: CardSize): Pose {
+function deskPose(scene: PostcardScene, index: number, time: number, view: View, size: PrintSize): Pose {
   const { cards, timeline } = scene
   const card = cards[index]
   const at = timeline.segments[card.segment].at + (index === 0 ? LEAD : 0)
@@ -150,7 +134,7 @@ export function poseAt(scene: PostcardScene, slides: Slide[], index: number, tim
   // โน้ตมีเฉพาะตอนเปิดปุ่ม "โน้ต"
   const { at, duration } = timeline.segments[card.segment]
   if (card.kind === 'photo' && slide.note && time >= at && time < at + duration) {
-    pose.turn = 180 * (ease((time - at - FLIP_AT) / FLIP_TIME) - ease((time - at - (duration - FLIP_TIME - 0.3)) / FLIP_TIME))
+    pose.turn = noteTurn(time - at, duration)
   }
 
   // ใบที่จมลึกในกองไม่ได้วาดแล้ว ตอนเรียกกลับมาเตรียมภาพรวมต้องยังมองไม่เห็น ไม่อย่างนั้นโผล่พรวดเข้ากอง

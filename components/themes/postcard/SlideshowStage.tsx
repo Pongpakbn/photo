@@ -2,7 +2,8 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import type { Slide } from '@/lib/slideshow'
-import { buildPostcards, cardSize, poseAt, shownCards, spreadSpot, type CardSize } from '@/lib/slideshow-postcard'
+import { buildPostcards, cardSize, poseAt, shownCards, spreadSpot } from '@/lib/slideshow-postcard'
+import type { PrintSize } from '@/lib/slideshow-spread'
 import type { StageProps } from '@/lib/themes'
 import { clockTime, countLetters, longDate } from '@/lib/thai-date'
 
@@ -21,7 +22,7 @@ function GreetFace({ slide }: { slide: Slide }) {
   )
 }
 
-function PhotoFace({ slide, size, url }: { slide: Slide; size: CardSize; url?: string }) {
+function PhotoFace({ slide, size, url }: { slide: Slide; size: PrintSize; url?: string }) {
   const time = slide.takenAt && clockTime(slide.takenAt)
   const top = Math.max(size.pad, (size.h - size.band - size.pic.h) / 2)
   return (
@@ -44,7 +45,7 @@ function PhotoFace({ slide, size, url }: { slide: Slide; size: CardSize; url?: s
 }
 
 // หลังการ์ด: โน้ตลายมือ ขนาดตัวอักษรย่อตามความยาวให้พอดีกระดาษ
-function BackFace({ slide, size }: { slide: Slide; size: CardSize }) {
+function BackFace({ slide, size }: { slide: Slide; size: PrintSize }) {
   const edge = Math.round(size.w * 0.05)
   const head = 52
   const room = { w: size.w - edge * 2, h: size.h - edge * 2 - head }

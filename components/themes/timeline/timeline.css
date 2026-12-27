@@ -458,3 +458,127 @@
     transition: none;
   }
 }
+
+/* ฉากฉายรูป (SlideshowStage.tsx) */
+.tl-show-cap {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.tl-show-cap time {
+  flex: none;
+  color: var(--color-accent);
+}
+.tl-show-cap span {
+  overflow-wrap: anywhere;
+}
+/* cqh คิดจากกรอบของใบ ไม่ใช่ของกระดาษที่มีขอบใน */
+.tl-show-leaf {
+  container-type: size;
+}
+.tl-show-sheet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 9cqh 7% 3%;
+  background: linear-gradient(#ded8cc, var(--color-print) 20%);
+  color: var(--color-on-print);
+  text-align: center;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+/* เงากับรอยปรุอยู่คนละชั้น ขอบบนของกระดาษจะได้หยักตอนฉีกออกมา */
+.tl-show-sheet::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 12px 0 0;
+  box-shadow: 0 14px 34px rgb(51 40 21 / 0.34);
+}
+.tl-show-sheet::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: 0;
+  left: 0;
+  height: 6px;
+  background: conic-gradient(from 135deg at 50% 0, #ded8cc 90deg, #0000 0) 0 0 / 10px 6px;
+  rotate: 180deg;
+}
+.tl-show-curl {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(168deg, #0000 38%, rgb(96 78 50 / 0.3) 58%, #fff9 72%, rgb(96 78 50 / 0.12));
+  opacity: 0;
+}
+.tl-show-sheet span {
+  font-size: 6cqh;
+  line-height: 1.6;
+}
+.tl-show-sheet b {
+  color: var(--color-accent);
+  font: 400 46cqh/1.06 Georgia, serif;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.tl-show-sheet:has(em) b {
+  font-size: 38cqh;
+}
+.tl-show-sheet b.tl-show-month {
+  font: 400 24cqh/1.6 "Chonburi", serif;
+  letter-spacing: 0;
+}
+.tl-show-sheet i {
+  max-width: 100%;
+  font-size: 7cqh;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.tl-show-sheet em {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  margin-top: 1.5cqh;
+  clip-path: inset(0 0 2px); /* สระบนของบรรทัดที่ 4 ไม่โผล่ */
+  font-size: max(14px, 3.6cqh);
+  font-style: normal;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.tl-show-clip {
+  position: absolute;
+  z-index: 1;
+  inset: -2% -1.5% auto;
+  height: 7%;
+  border-radius: 3px 3px 7px 7px;
+  background: linear-gradient(#a39f97, #fafafa 7%, #d1d0ce 24%, #e6e5e2 80%, #aaa8a2 96%, #f4f3ef);
+  box-shadow: 0 3px 5px rgb(39 23 1 / 0.3);
+  will-change: transform;
+}
+.tl-show-dates b {
+  font-size: 33cqh;
+}
+.tl-show-dates .tl-show-sheet {
+  padding: 8cqh 2% 0;
+}
+.tl-show-dates b.tl-show-month {
+  font-size: 14cqh;
+}
+.tl-show-dates span,
+.tl-show-dates i {
+  font-size: 10cqh;
+  font-weight: 400;
+}

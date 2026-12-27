@@ -17,7 +17,31 @@ export function ease(x: number): number {
 // ข้อความยาวได้เวลาอ่านเพิ่ม ไม่เกิน most วินาที
 export const readTime = (text: string | undefined, most: number) => (text ? Math.min(most, countLetters(text) * 0.025) : 0)
 
+// องศาพลิกหลังรูปให้อ่านโน้ตแล้วพลิกกลับก่อนหมดช่วง
+const FLIP_AT = 1.6
+const FLIP_TIME = 0.8
+export const noteTurn = (since: number, duration: number) =>
+  180 * (ease((since - FLIP_AT) / FLIP_TIME) - ease((since - (duration - FLIP_TIME - 0.3)) / FLIP_TIME))
+export const noteTime = (note: string | undefined) => (note ? 3.6 + readTime(note, 6) : 0) // เวลาที่เพิ่มให้รูปที่มีโน้ต
+
 export const ratioOf = ({ width, height }: Pick<Slide, 'width' | 'height'>) => (width > 0 && height > 0 ? width / height : 1.5)
+
+export type View = { width: number; height: number }
+export type PrintSize = { w: number; h: number; pic: { w: number; h: number }; pad: number; band: number }
+
+// รูปขอบขาวที่ใหญ่สุดในกรอบ most (สัดส่วนของจอ) ไม่ตัดรูป band คือแถบคำบรรยายล่าง
+export function printSize(slide: Slide, { width, height }: View, most: { w: number; h: number }): PrintSize {
+  const ratio = ratioOf(slide)
+  const pad = Math.round(Math.max(12, height * 0.018))
+  const band = Math.round(Math.max(48, height * 0.072))
+  const room = { w: width * most.w - pad * 2, h: height * most.h - pad - band }
+  const picW = Math.min(room.w, room.h * ratio)
+  const pic = { w: Math.round(picW), h: Math.round(picW / ratio) }
+  // กระดาษต้องกว้างพอให้คำบรรยาย และสูงพอให้โน้ตหลังรูป รูปแคบหรือเตี้ยอยู่กลางกระดาษ
+  const w = Math.round(Math.max(pic.w + pad * 2, Math.min(340, width * 0.34)))
+  const h = Math.round(Math.max(pic.h + pad + band, Math.min(height * 0.5, w * 0.62)))
+  return { w, h, pic, pad, band }
+}
 
 // เลือก count ตัวกระจายตลอดรายการ คงลำดับ
 export function sample<T>(items: T[], count: number): T[] {

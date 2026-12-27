@@ -2,8 +2,10 @@
 import '../../theme-base.css'
 import './timeline.css'
 import { coversOfMonth, MONTHS, yearCoverPhoto } from '@/lib/covers'
+import { buildCalendar } from '@/lib/slideshow-calendar'
 import type { PlaceWithPhotos, YearSummary } from '@/lib/store'
-import type { ViewPhoto, YearContext } from '@/lib/themes'
+import type { SlideshowStage, ViewPhoto, YearContext } from '@/lib/themes'
+import Stage from './SlideshowStage'
 
 export { default as Home } from './Home'
 export { default as Place } from './Place'
@@ -12,7 +14,8 @@ export { default as Year } from './Year'
 export const placeImages = 'thumbs'
 export const hasTimePair = true
 export const needsAllYears = true // เทียบเดือนเดียวกันข้ามปีในหน้าปี
-export const fonts = ['400 16px "IBM Plex Sans Thai"', '600 16px "IBM Plex Sans Thai"', '400 16px Chonburi']
+export const slideshow: SlideshowStage = { buildTimeline: (slides) => buildCalendar(slides).timeline, Stage, hasNotes: true }
+export const fonts = ['400 16px "IBM Plex Sans Thai"', '600 16px "IBM Plex Sans Thai"', '400 16px Chonburi', '500 16px "Playpen Sans Thai"']
 
 export function homeThumbIds(years: YearSummary[]): string[] {
   return years.flatMap((year) => yearCoverPhoto(year.places)?.id ?? [])
