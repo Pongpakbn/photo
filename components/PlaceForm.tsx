@@ -10,13 +10,15 @@ import PhotoBack from '@/components/PhotoBack'
 import PhotoDetail from '@/components/PhotoDetail'
 import PhotoGrid from '@/components/PhotoGrid'
 import { ask } from '@/lib/ask'
+import type { YearMonth } from '@/lib/auto-fill'
 import { MAX_NAME_LETTERS, MAX_NAME_UNITS } from '@/lib/backup-format'
 import { COVER_COLORS } from '@/lib/cover-colors'
 import { newId } from '@/lib/id'
 import { formatLatLng, isZeroLatLng, parseLatLng } from '@/lib/location'
-import { earliestTakenAt, movePhoto, sortPhotos } from '@/lib/sort'
+import { movePhoto, sortPhotos } from '@/lib/sort'
 import { deletePlace, isQuotaError, savePlace, type PlaceWithPhotos } from '@/lib/store'
-import { countLetters, coverDate } from '@/lib/thai-date'
+import { countLetters, coverDate, MONTH_ABBRS } from '@/lib/thai-date'
+import { useAutoFill } from '@/lib/use-auto-fill'
 import { useDraftPhotos, type DraftPhoto } from '@/lib/use-draft-photos'
 import { LEAVE_QUESTION, useLeaveGuard } from '@/lib/use-leave-guard'
 import { usePhotoUrls } from '@/lib/use-photo-urls'
@@ -32,23 +34,21 @@ type PlaceFormProps = {
 
 export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormProps) {
   const [placeId] = useState(() => place?.id ?? newId())
-  const [name, setName] = useState(place?.name ?? '')
+  // ชื่อ หมุด เดือนและปี: undefined = ยังไม่ได้แตะ ให้ autoFill เติมจากรูป
+  const [typedName, setTypedName] = useState<string>()
   const [color, setColor] = useState(place?.color ?? COVER_COLORS[0].value)
   const [story, setStory] = useState(place?.story ?? '')
-  const [pinText, setPinText] = useState(place?.pin ? formatLatLng(place.pin) : '')
+  const [typedPin, setTypedPin] = useState<string>()
   const [isPinLeft, setIsPinLeft] = useState(false) // ออกจากช่องแล้ว ระหว่างพิมพ์ครั้งแรกยังไม่เตือน
   const [coverPhotoId, setCoverPhotoId] = useState(place?.coverPhotoId)
   const [selectedId, setSelectedId] = useState<string>()
-  // undefined = ยังไม่ได้เลือกเอง ให้ตั้งจากวันถ่ายที่เก่าที่สุด
-  const [pickedDate, setPickedDate] = useState(() => {
-    if (place) return { year: place.year, month: place.month }
-    if (queryMonth) return { year: queryYear ?? new Date().getFullYear(), month: queryMonth }
-    return undefined
-  })
+  const [pickedDate, setPickedDate] = useState<YearMonth>()
   const [isDirty, setIsDirty] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
+  const nameInput = useRef<HTMLInputElement>(null)
+  const monthGroup = useRef<HTMLDivElement>(null)
   const pinInput = useRef<HTMLInputElement>(null)
   const editedNoteIds = useRef(new Set<string>())
 
@@ -62,10 +62,10 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
   const cover = photos.find((photo) => photo.id === coverPhotoId) ?? photos[0]
   const shown = selected ?? cover // รูปบนการ์ดตัวอย่างทั้งด้านหน้าและด้านหลัง
 
-  const earliest = earliestTakenAt(photos)
   const today = new Date()
-  const year = pickedDate?.year ?? (earliest ? Number(earliest.slice(0, 4)) : (queryYear ?? today.getFullYear()))
-  const month = pickedDate?.month ?? (earliest ? Number(earliest.slice(5, 7)) : today.getMonth() + 1)
+  const fill = useAutoFill({ saved: place, queryYear, queryMonth, typedName, typedPin, pickedDate, photos, coverPhotoId, today })
+  const { name, pinText, otherCities, otherDate } = fill
+  const { year, month } = fill.date
   const lastYear = Math.max(today.getFullYear() + 1, year)
   const firstYear = Math.min(FIRST_YEAR, year)
 
@@ -93,7 +93,7 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
 
   // ค่าถูกหรือว่างแล้ว เริ่มนับใหม่
   function changePin(text: string) {
-    edit(setPinText, text)
+    edit(setTypedPin, text)
     if (text.trim() === '' || parseLatLng(text)) setIsPinLeft(false)
   }
 
@@ -242,32 +242,6 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
         <form onSubmit={save} className="flex min-w-0 flex-1 flex-col gap-6">
           <h1 className="text-[36px] leading-[1.3] font-semibold">{place ? 'แก้ไขสถานที่' : 'เพิ่มสถานที่'}</h1>
 
-          <label className="flex max-w-[420px] flex-col gap-1.5 font-medium">
-            ไปที่ไหนมา
-            <input
-              type="text"
-              required
-              maxLength={MAX_NAME_UNITS}
-              aria-invalid={isNameTooLong}
-              value={name}
-              onChange={(event) => edit(setName, event.target.value)}
-              className={`${FIELD} font-normal`}
-            />
-            {isNameTooLong && (
-              <span role="alert" className="text-[15px] font-normal text-danger">
-                ชื่อยาวเกินไป ใช้ได้ไม่เกิน {MAX_NAME_LETTERS} ตัวอักษร (ไม่นับสระบนล่างและวรรณยุกต์)
-              </span>
-            )}
-          </label>
-
-          <MonthPicker month={month} onChange={(picked) => edit(setPickedDate, { year, month: picked })} />
-          <YearPicker year={year} firstYear={firstYear} lastYear={lastYear} onChange={(picked) => edit(setPickedDate, { year: picked, month })} />
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 font-medium">สีปก</legend>
-            <ColorPicker value={color} onChange={(picked) => edit(setColor, picked)} />
-          </fieldset>
-
           <section className="flex flex-col gap-3" aria-label="รูป">
             <h2 className="font-medium">รูป</h2>
             <PhotoGrid photos={photos} selectedId={selectedId} coverId={cover?.id} onSelect={setSelectedId} onMove={move} />
@@ -286,7 +260,9 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
                   }}
                 />
               </label>
-              <span className="text-[15px] text-muted">หรือลากไฟล์มาวาง</span>
+              <span className="text-[15px] text-muted">
+                {!place && photos.length === 0 ? 'หรือลากไฟล์มาวาง แอปจะเติมชื่อเมือง เดือน และตำแหน่งจากรูปให้' : 'หรือลากไฟล์มาวาง'}
+              </span>
               {photos.some((photo) => photo.order !== undefined) && (
                 <button type="button" className="min-h-11 underline" onClick={() => editPhotos((current) => current.map((photo) => ({ ...photo, order: undefined })))}>
                   เรียงตามวันที่
@@ -311,6 +287,77 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
               />
             )}
           </section>
+
+          <div className="flex max-w-[420px] flex-col gap-2">
+            <label className="flex flex-col gap-1.5 font-medium">
+              ไปที่ไหนมา
+              <input
+                ref={nameInput}
+                type="text"
+                required
+                maxLength={MAX_NAME_UNITS}
+                aria-invalid={isNameTooLong}
+                aria-describedby="name-filled"
+                value={name}
+                onChange={(event) => edit(setTypedName, event.target.value)}
+                className={`${FIELD} font-normal`}
+              />
+              {isNameTooLong && (
+                <span role="alert" className="text-[15px] font-normal text-danger">
+                  ชื่อยาวเกินไป ใช้ได้ไม่เกิน {MAX_NAME_LETTERS} ตัวอักษร (ไม่นับสระบนล่างและวรรณยุกต์)
+                </span>
+              )}
+            </label>
+            <p id="name-filled" aria-live="polite" className="text-[15px] text-muted empty:-mt-2">
+              {fill.isNameFilled ? 'เติมจากตำแหน่งในรูป แก้ได้' : ''}
+            </p>
+            {otherCities.length > 0 && (
+              <div role="group" aria-label="เมืองอื่นในรูป" className="flex flex-wrap items-center gap-2">
+                <span aria-hidden className="text-[15px] text-muted">เมืองในรูป</span>
+                {otherCities.map((city) => (
+                  <button
+                    key={city.name}
+                    type="button"
+                    className="min-h-11 rounded-button border border-line px-4 font-ui hover:border-ink"
+                    onClick={() => {
+                      edit(setTypedName, city.name)
+                      nameInput.current?.focus() // ปุ่มนี้หายไปหลังกด
+                    }}
+                  >
+                    {city.name} <span className="text-[15px] text-muted">{city.count} รูป</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div ref={monthGroup}>
+            <MonthPicker month={month} onChange={(picked) => edit(setPickedDate, { year, month: picked })} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <YearPicker year={year} firstYear={firstYear} lastYear={lastYear} onChange={(picked) => edit(setPickedDate, { year: picked, month })} />
+            <p aria-live="polite" className="text-[15px] text-muted empty:-mt-2">
+              {fill.isDateFilled ? 'เดือนและปีเติมจากวันถ่ายในรูป' : otherDate ? `รูปถ่าย ${MONTH_ABBRS[otherDate.month - 1]} ${otherDate.year}` : ''}
+            </p>
+            {otherDate && (
+              <button
+                type="button"
+                className="min-h-11 self-start underline"
+                onClick={() => {
+                  edit(setPickedDate, otherDate)
+                  // ปุ่มนี้หายไปหลังกด ย้ายโฟกัสไปที่เดือนซึ่งเพิ่งเปลี่ยน
+                  monthGroup.current?.querySelectorAll('input')[otherDate.month - 1]?.focus()
+                }}
+              >
+                ใช้เดือนและปีจากรูป
+              </button>
+            )}
+          </div>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 font-medium">สีปก</legend>
+            <ColorPicker value={color} onChange={(picked) => edit(setColor, picked)} />
+          </fieldset>
 
           <label className="flex flex-col gap-1.5 font-medium">
             เล่าสั้นๆ
@@ -349,7 +396,9 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
                   : 'พิกัดไม่ถูกต้อง ใส่ละติจูด (-90 ถึง 90) ตามด้วยจุลภาคและลองจิจูด (-180 ถึง 180)'}
               </p>
             ) : (
-              <p key="help" id="pin-help" className="text-[15px] text-muted">วางพิกัดที่คัดลอกจากแอปแผนที่ได้</p>
+              <p key="help" id="pin-help" className="text-[15px] text-muted">
+                {fill.isPinFilled ? 'เติมจากตำแหน่งในรูป แก้หรือลบได้' : 'วางพิกัดที่คัดลอกจากแอปแผนที่ได้'}
+              </p>
             )}
             <div className="flex flex-wrap gap-6">
               {photoPin && (
