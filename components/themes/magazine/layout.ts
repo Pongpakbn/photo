@@ -3,10 +3,12 @@
 import { coverPhotoOf } from '../../../lib/sort'
 
 export const GAP = 16
-export const CAPTION = 34 // ที่ของคำบรรยายใต้รูปหนึ่งบรรทัด ตรงกับ .mz-caption
-export const DAY_LINE = 46 // ที่ของบรรทัดวันเหนือรูป ตรงกับ .mz-day-line
-export const ROW_GAP = 20
+export const CAPTION = 50 // ที่ของคำบรรยายใต้รูปสองบรรทัด ตรงกับ .mz-caption
+export const ROW_GAP = 12
 const PER_PAGE = 3 // รูปต่อหน้ามากสุด เกินนี้ขึ้นหน้าคู่ใหม่
+const TALL_PAGE = 430 // หน้าเตี้ยกว่านี้ลงได้แค่สองรูป ไม่อย่างนั้นรูปเล็กเกินไป
+const HEAD = 78 // ขอบบนกับบรรทัดหัวหน้า ตรงกับ .mz-page
+const FOOT = 40 // เลขหน้า
 
 export type LayoutPhoto = { id: string; width: number; height: number }
 
@@ -18,45 +20,61 @@ export function coverFirst<T extends { id: string }>(photos: T[], coverPhotoId?:
   return cover ? [cover, ...photos.filter((photo) => photo !== cover)] : []
 }
 
-// รูปในหน้าเปิดเรื่อง ใหญ่สุดที่ลงหนึ่งหน้าได้โดยไม่ตัดรูป
-export function openingBox(photo: LayoutPhoto, width: number, height: number) {
-  const fitted = Math.floor(Math.min(width, height * ratioOf(photo)))
-  return { width: fitted, height: Math.round(fitted / ratioOf(photo)) }
+// หนังสือเล่มเดียวพอดีที่ว่าง สัดส่วนหน้าคู่เท่าฉากฉายรูป กว้างเป็นเลขคู่ให้สองหน้าต่อกันพอดี
+export function openBook(room: { width: number; height: number }) {
+  const width = Math.floor(Math.min(room.width, room.height * 1.6) / 2) * 2
+  const height = Math.round(width / 1.6)
+  const edge = Math.round(width * 0.04)
+  return { width, height, edge, inner: { width: width / 2 - edge * 2, height: height - HEAD - FOOT } } // inner คือที่ลงรูปของหนึ่งหน้า
 }
 
-export type PagePhoto = { id: string; ratio: number; isStart: boolean } // isStart คือรูปแรกของวัน มีบรรทัดวันอยู่เหนือรูป
-export type PageRow = { ids: string[]; hasDay: boolean; height: number; widths: number[] }
-export type InsideSpread = { width: number; pages: [PageRow[], PageRow[]] } // width คือความกว้างของรูปเต็มแถว เท่ากันทั้งสองหน้า
+export type PageRow = { ids: string[]; height: number; widths: number[] }
+export type PageLayout = { width: number; rows: PageRow[] } // width คือความกว้างของแถวที่กว้างสุด
 
-// แบ่งรูปตามลำดับลงหน้าซ้ายกับหน้าขวา ทุกแถวเต็มความกว้างหน้า ไม่มีรูปคร่อมสัน
-// เลือกการแบ่งแถวที่สองหน้าสูงใกล้กันที่สุด แล้วย่อทั้งคู่เท่ากันให้สูงไม่เกิน height
-export function insideSpreads(photos: PagePhoto[], width: number, height: number): InsideSpread[] {
-  const pageCount = Math.ceil(photos.length / PER_PAGE / 2) * 2
-  const page = (at: number) => photos.slice(Math.floor((at * photos.length) / pageCount), Math.floor(((at + 1) * photos.length) / pageCount))
-  return Array.from({ length: pageCount / 2 }, (_, at) => {
-    const best = { score: Infinity, pages: [[], []] as [PagePhoto[][], PagePhoto[][]] }
-    for (const left of partitions(page(at * 2))) {
-      for (const right of partitions(page(at * 2 + 1))) {
-        const [a, b] = [left, right].map((rows) => pictures(rows, width) + extras(rows))
-        const over = Math.max(a, b) - width * 1.15
-        // หน้าสูงไปยังย่อได้ หน้าเตี้ยไปกลายเป็นแถบบางๆ จึงเลี่ยงมากกว่า
-        const score = Math.abs(a - b) + (over > 0 ? over * 0.5 : over * -1.5)
-        if (score < best.score) Object.assign(best, { score, pages: [left, right] })
-      }
+// จัดรูปลงหนึ่งหน้าให้ใหญ่ที่สุด รวมคำบรรยายแล้วสูงไม่เกินหน้า ไม่ตัดรูป
+export function pageLayout(photos: LayoutPhoto[], width: number, height: number): PageLayout {
+  let best = { score: 0, layout: { width: 0, rows: [] } as PageLayout }
+  for (const split of partitions(photos)) {
+    const sums = split.map((row) => row.reduce((sum, photo) => sum + ratioOf(photo), 0))
+    const gaps = split.map((row) => GAP * (row.length - 1))
+    const room = height - split.length * CAPTION - (split.length - 1) * ROW_GAP
+    const fullWidth = (room + gaps.reduce((sum, gap, at) => sum + gap / sums[at], 0)) / sums.reduce((sum, ratios) => sum + 1 / ratios, 0)
+    const alignedWidth = Math.min(width, fullWidth)
+    const most = sums.map((ratios, at) => (width - gaps[at]) / ratios)
+    const level = levelOf(most, room)
+    // แบบแรกทุกแถวกว้างเท่ากัน แบบหลังทุกแถวสูงเท่ากันเท่าที่กว้างพอ ใช้เมื่อมีรูปผอมคู่กับรูปกว้างมาก
+    for (const heights of [sums.map((ratios, at) => (alignedWidth - gaps[at]) / ratios), most.map((tallest) => Math.min(tallest, level))]) {
+      // รวมด้านไม่ใช่พื้นที่ รูปในหน้าจึงขนาดใกล้กัน ไม่ใช่ใหญ่ใบเดียวแล้วที่เหลือจิ๋ว
+      const score = Math.min(...heights) >= 1 ? split.reduce((sum, row, at) => sum + row.reduce((total, photo) => total + heights[at] * Math.sqrt(ratioOf(photo)), 0), 0) : 0
+      if (score <= best.score) continue
+      const rows = split.map((row, at) => ({
+        ids: row.map(({ id }) => id),
+        height: Math.floor(heights[at]),
+        widths: row.map((photo) => Math.floor(heights[at] * ratioOf(photo) + 0.001)),
+      }))
+      best = { score, layout: { width: Math.max(...rows.map((row, at) => row.widths.reduce((sum, item) => sum + item, gaps[at]))), rows } }
     }
-    const scale = Math.min(1, ...best.pages.map((rows) => Math.max(0.6, (height - extras(rows)) / pictures(rows, width))))
-    const fitted = Math.floor(width * scale)
-    return { width: fitted, pages: best.pages.map((rows) => rows.map((row) => toRow(row, fitted))) as InsideSpread['pages'] }
-  })
+  }
+  return best.layout
 }
 
-const rowHeight = (row: PagePhoto[], width: number) => (width - GAP * (row.length - 1)) / row.reduce((sum, { ratio }) => sum + ratio, 0)
-const pictures = (rows: PagePhoto[][], width: number) => rows.reduce((sum, row) => sum + rowHeight(row, width), 0)
-const extras = (rows: PagePhoto[][]) => rows.reduce((sum, row) => sum + CAPTION + ROW_GAP + (row.some(({ isStart }) => isStart) ? DAY_LINE : 0), 0)
+// ความสูงแถวที่ทำให้รวมกันพอดี room โดยแถวที่สูงได้ไม่ถึงให้ที่เหลือกับแถวอื่น
+function levelOf(most: number[], room: number) {
+  let left = room
+  const sorted = [...most].sort((a, b) => a - b)
+  for (const [index, tallest] of sorted.entries()) {
+    const share = left / (sorted.length - index)
+    if (tallest >= share) return share
+    left -= tallest
+  }
+  return Infinity
+}
 
-function toRow(row: PagePhoto[], width: number): PageRow {
-  const height = Math.floor(rowHeight(row, width))
-  return { ids: row.map(({ id }) => id), hasDay: row.some(({ isStart }) => isStart), height, widths: row.length === 1 ? [width] : row.map(({ ratio }) => Math.floor(height * ratio)) }
+// แบ่งรูปตามลำดับลงหน้าซ้ายกับหน้าขวาเท่าๆ กัน ไม่มีรูปคร่อมสัน
+export function insideSpreads(photos: LayoutPhoto[], width: number, height: number): [PageLayout, PageLayout][] {
+  const pageCount = Math.ceil(photos.length / (height < TALL_PAGE ? PER_PAGE - 1 : PER_PAGE) / 2) * 2
+  const page = (at: number) => pageLayout(photos.slice(Math.floor((at * photos.length) / pageCount), Math.floor(((at + 1) * photos.length) / pageCount)), width, height)
+  return Array.from({ length: pageCount / 2 }, (_, at) => [page(at * 2), page(at * 2 + 1)])
 }
 
 // ทุกวิธีแบ่งเป็นแถวโดยคงลำดับ

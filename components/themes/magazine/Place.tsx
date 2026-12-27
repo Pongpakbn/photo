@@ -1,126 +1,219 @@
-import type { CSSProperties } from 'react'
-import DayJump, { dayId } from '@/components/DayJump'
+import { useCallback, useEffect, useEffectEvent, useState, type CSSProperties } from 'react'
+import DayJump from '@/components/DayJump'
+import Icon from '@/components/Icon'
 import PhotoTile from '@/components/PhotoTile'
 import PlaceActions from '@/components/PlaceActions'
 import ThemeHeader from '@/components/ThemeHeader'
 import { clockTime, countLetters, MONTH_NAMES, shortDate } from '@/lib/thai-date'
 import type { PlaceProps, ViewPhoto } from '@/lib/themes'
-import { useBoxSize, useNearPhotos, useRevealPhoto } from '@/lib/use-near-photos'
-import { frameRatio, groupByDay, THUMB_WIDTH } from '@/lib/wall'
-import { CAPTION, coverFirst, GAP, insideSpreads, openingBox, ROW_GAP } from './layout'
+import { groupByDay, THUMB_WIDTH } from '@/lib/wall'
+import { coverFirst, GAP, insideSpreads, openBook, pageLayout, ROW_GAP, type PageLayout } from './layout'
 import { Folio } from './Paper'
 
-const EDGE = 42 // ขอบซ้ายขวาของแต่ละหน้า ต้องตรงกับ .mz-side
+const SIDES = ['left', 'right'] as const
 
+// หนังสือเล่มเดียว เปิดทีละหน้าคู่ คู่แรกคือหน้าเปิดเรื่อง: ตัวหนังสือซ้าย รูปปกขวา
 export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls, onNeedFull, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
-  const { element, setElement, size } = useBoxSize()
+  const [room, setRoom] = useState<{ width: number; height: number }>()
+  const measure = useCallback((element: HTMLDivElement) => {
+    const observer = new ResizeObserver(() => setRoom({ width: element.clientWidth, height: element.clientHeight }))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  // จำเป็นรูป ไม่ใช่เลขหน้า ย่อขยายจอแล้วจัดหน้าใหม่ยังอยู่ที่รูปเดิม from คือหน้าที่กำลังพลิกออก
+  const [open, setOpen] = useState<{ at?: string; from?: string }>({ at: viewingPhotoId })
+
   const ordered = coverFirst(photos, place.coverPhotoId)
   const numberOf = new Map(ordered.map((photo, index) => [photo.id, index + 1]))
   const byId = new Map(photos.map((photo) => [photo.id, photo]))
-  const screen = size?.viewportHeight ?? 0
-  const half = Math.floor((size?.width ?? 0) / 2)
-  const width = size ? half - EDGE * 2 : 0 // ที่ลงรูปของหนึ่งหน้า
-  // มีสองรูปลงหน้าเปิดเรื่องหน้าละใบ ไม่เปิดหน้าคู่ใหม่ให้รูปใบเดียว
-  const openers = size ? ordered.slice(0, ordered.length === 2 ? 2 : 1) : []
-  const isPair = openers.length === 2
-  const opening = openers.map((photo) => openingBox(photo, width, Math.max(360, screen * (isPair ? 0.5 : 0.7))))
-  const groups = groupByDay(ordered.slice(Math.max(1, openers.length)))
-  const dayOf = new Map(groups.filter(({ label }) => label).map((group) => [group.photos[0].id, group]))
-  const inside = groups.flatMap((group) => group.photos).map((photo) => ({ id: photo.id, ratio: frameRatio(photo.width, photo.height), isStart: dayOf.has(photo.id) }))
-  const spreads = size ? insideSpreads(inside, width, Math.max(440, screen * 0.94 - 110)) : []
-  const rows = spreads.flatMap(({ pages }) => pages.flat())
-  const widths = new Map(rows.flatMap((row) => row.ids.map((id, index) => [id, row.widths[index]] as const)))
-  openers.forEach((photo, index) => widths.set(photo.id, opening[index].width))
+  // มีสองรูปลงหน้าเปิดเรื่องทั้งคู่ ไม่เปิดหน้าคู่ใหม่ให้รูปใบเดียว
+  const openers = ordered.slice(0, ordered.length === 2 ? 2 : 1)
+  const rest = groupByDay(ordered.slice(openers.length))
+  const days = rest.filter(({ label }) => label)
+  const dayAt = new Map(days.flatMap((day, index) => day.photos.map((photo) => [photo.id, index] as const)))
 
-  useNearPhotos({
-    element,
-    rows: openers.length > 0 ? [{ key: 'cover', ids: openers.map((photo) => photo.id) }, ...rows.map(({ ids }) => ({ key: ids[0], ids }))] : [],
-    onNeed: (ids) => {
-      onNeedThumbs(ids)
-      onNeedFull(ids.filter((id) => (widths.get(id) ?? 0) > THUMB_WIDTH))
-    },
+  const book = room && openBook(room)
+  const spreads: (PageLayout | undefined)[][] = book
+    ? [[undefined, pageLayout(openers, book.inner.width, book.inner.height)], ...insideSpreads(rest.flatMap((group) => group.photos), book.inner.width, book.inner.height)]
+    : []
+  const idsOf = (page?: PageLayout) => page?.rows.flatMap((row) => row.ids) ?? []
+  const spreadIds = spreads.map((pages) => pages.flatMap(idsOf))
+  const spreadOf = (id?: string) => spreadIds.findIndex((ids) => id !== undefined && ids.includes(id))
+  const view = Math.max(0, spreadOf(open.at))
+  const from = spreadOf(open.from)
+  const isTurning = from >= 0 && from !== view
+  const isForward = view > from
+  // หน้าก่อนกับหน้าถัดไปวาดรอไว้ พลิกแล้วรูปมาทันที
+  const mounted = spreads.map((_, at) => at).filter((at) => Math.abs(at - view) <= 1 || (isTurning && at === from))
+
+  const widthOf = new Map(spreads.flat().flatMap((page) => page?.rows.flatMap((row) => row.ids.map((id, index) => [id, row.widths[index]] as const)) ?? []))
+  const neededKey = mounted.flatMap((at) => spreadIds[at]).join()
+  const fullKey = mounted
+    .flatMap((at) => spreadIds[at])
+    .filter((id) => widthOf.get(id)! > THUMB_WIDTH)
+    .join()
+  useEffect(() => onNeedThumbs(neededKey ? neededKey.split(',') : []), [neededKey, onNeedThumbs])
+  useEffect(() => onNeedFull(fullKey ? fullKey.split(',') : []), [fullKey, onNeedFull])
+
+  function turn(to: number) {
+    if (to === view || !spreads[to]) return
+    const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    setOpen({ at: spreadIds[to][0], from: isStill ? undefined : spreadIds[view][0] })
+  }
+
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (viewingPhotoId || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+    if ((event.target as Element).closest?.('input, select, textarea, [role="dialog"], dialog')) return
+    if (event.key === 'ArrowLeft') turn(view - 1)
+    if (event.key === 'ArrowRight') turn(view + 1)
   })
-  useRevealPhoto(element, size !== undefined, viewingPhotoId)
+  useEffect(() => {
+    const listen = (event: KeyboardEvent) => onKeyDown(event)
+    window.addEventListener('keydown', listen)
+    return () => window.removeEventListener('keydown', listen)
+  }, [])
 
-  const urlOf = (photo: ViewPhoto) => fullUrls[photo.id] ?? thumbUrls[photo.id]
-  const timeOf = (photo: ViewPhoto) => (photo.takenAt ? `${clockTime(photo.takenAt)} น.` : '')
-  const issue = `${MONTH_NAMES[place.month - 1]} ${place.year}`
-  const tile = (photo: ViewPhoto, box: { width: number; height: number }, date?: string) => (
-    <PhotoTile key={photo.id} photo={photo} url={urlOf(photo)} onOpen={onOpenPhoto} className="mz-shot" style={{ width: box.width }} frameStyle={box}>
-      <span className="mz-caption" style={{ minHeight: CAPTION }}>
-        <em className="mz-number">{String(numberOf.get(photo.id)).padStart(2, '0')}</em>
-        <span>
-          {photo.caption} <small>{[date, timeOf(photo)].filter(Boolean).join(' · ')}</small>
-        </span>
-      </span>
-    </PhotoTile>
+  const shownDays = spreadIds[view]?.flatMap((id) => dayAt.get(id) ?? []) ?? []
+
+  const page = (layout: PageLayout) => (
+    <div className="mz-column" style={{ width: layout.width, gap: ROW_GAP }}>
+      {layout.rows.map((row) => (
+        <div key={row.ids[0]} className="mz-row" style={{ gap: GAP }}>
+          {row.ids.map((id, index) => {
+            const photo = byId.get(id)!
+            return (
+              <PhotoTile
+                key={id}
+                photo={photo}
+                url={fullUrls[id] ?? thumbUrls[id]}
+                onOpen={onOpenPhoto}
+                className="mz-shot"
+                style={{ width: row.widths[index] }}
+                frameStyle={{ height: row.height }}
+              >
+                <Caption photo={photo} number={numberOf.get(id)!} />
+              </PhotoTile>
+            )
+          })}
+        </div>
+      ))}
+    </div>
   )
-  const opener = (index: number) => tile(openers[index], opening[index], openers[index].takenAt && shortDate(openers[index].takenAt))
 
   return (
-    <main className="th-page">
+    <main className="th-page mz-place">
       <ThemeHeader
         back={{ href: `/${place.year}?m=${place.month}`, label: String(place.year) }}
         actions={<PlaceActions placeId={place.id} onPlay={onPlay} />}
         add={`/add?year=${place.year}&month=${place.month}`}
       />
-      {groups.length > 1 && <DayJump groups={groups} />}
 
-      <div ref={setElement} className="mz-story">
-        {/* หน้าเปิดเรื่อง: ตัวหนังสือหน้าซ้าย รูปปกหน้าขวา ไม่ตัดรูปและไม่คร่อมสัน */}
-        <div className="mz-paper mz-feature" data-row="cover">
-          <div className="mz-side mz-feature-copy">
-            <Folio left="Snapsake" right={issue} />
-            <h1 style={{ '--letters': countLetters(place.name) } as CSSProperties}>{place.name}</h1>
-            {place.story && <p className="mz-lead">{place.story}</p>}
-            <p className="mz-credit">
-              <i aria-hidden className="th-dot" style={{ '--c': place.color } as CSSProperties} />
-              {photos.length} รูป
-            </p>
-            {isPair && opener(0)}
+      <div ref={measure} className="mz-table">
+        {book && (
+          <div
+            className="mz-book"
+            style={{ width: book.width, height: book.height, '--edge': `${book.edge}px`, '--far': `${book.width * 2}px` } as CSSProperties}
+            onAnimationEnd={(event) => event.animationName === 'mz-arrive' && setOpen(({ at }) => ({ at }))}
+          >
+            {mounted.flatMap((at) =>
+              SIDES.map((side, index) => {
+                const isWaiting = at !== view && !(isTurning && at === from)
+                const layout = spreads[at][index]
+                const isMoving = isTurning && (side === 'left') !== (isForward === (at === from))
+                const move = !isMoving ? undefined : at === from ? 'leave' : at === view ? 'arrive' : undefined
+                return (
+                  <div
+                    key={`${at}-${side}`}
+                    className={`mz-page mz-page-${side}`}
+                    inert={at !== view}
+                    data-waiting={isWaiting || undefined}
+                    data-move={move}
+                    // หน้าซ้ายใหม่ทับเก่า หน้าขวาเก่าทับใหม่ เหมือนกระดาษที่เย็บเล่ม
+                    style={{ zIndex: isWaiting ? 0 : side === 'left' ? at + 1 : spreads.length - at }}
+                  >
+                    {layout ? (
+                      <>
+                        <div className="mz-folio mz-days-here">
+                          {[...new Set(idsOf(layout).flatMap((id) => dayAt.get(id) ?? []))].map((day) => (
+                            <Day key={day} label={days[day].label!} />
+                          ))}
+                          <span>{at === 0 ? `${MONTH_NAMES[place.month - 1]} ${place.year}` : side === 'left' ? 'Snapsake' : place.name}</span>
+                        </div>
+                        {page(layout)}
+                      </>
+                    ) : (
+                      <>
+                        <Folio left="Snapsake" right={`${photos.length} รูป`} />
+                        <div className="mz-opening" style={{ '--letters': countLetters(place.name) } as CSSProperties}>
+                          <h1>{place.name}</h1>
+                          {place.story && <p className="mz-lead">{place.story}</p>}
+                        </div>
+                      </>
+                    )}
+                    <span className="mz-page-number">
+                      {at === 0 && side === 'left' && <i aria-hidden className="th-dot" style={{ '--c': place.color } as CSSProperties} />}
+                      {at * 2 + index + 2}
+                    </span>
+                    <span aria-hidden className="mz-page-shade" />
+                  </div>
+                )
+              }),
+            )}
           </div>
-          <div className="mz-side mz-plate-page" data-pair={isPair || undefined}>
-            {openers.length > 0 && opener(openers.length - 1)}
-          </div>
-        </div>
-        {spreads.map((spread, at) => (
-          <div key={at} className="mz-paper">
-            {spread.pages.map((page, side) => (
-              <div key={side} className="mz-side">
-                <div className="mz-column" style={{ width: spread.width, gap: ROW_GAP }}>
-                  {page.map((row) => (
-                    <div key={row.ids[0]} data-row={row.ids[0]} className="mz-row" style={{ gap: GAP }}>
-                      {row.ids.map((id, index) => {
-                        const day = dayOf.get(id)
-                        const [date, ...month] = day?.label?.split(' ') ?? []
-                        return (
-                          <div key={id} style={{ width: row.widths[index] }}>
-                            {/* แถวที่มีวันใหม่ ใบอื่นเว้นที่เท่ากัน ขอบบนของรูปจึงเสมอกัน */}
-                            {row.hasDay && (
-                              <div className="mz-day-line">
-                                {day && (
-                                  <h2 id={dayId(day.key)} tabIndex={-1}>
-                                    <b data-word={month.length === 0 || undefined}>{date}</b> {month.join(' ')}
-                                  </h2>
-                                )}
-                              </div>
-                            )}
-                            {tile(byId.get(id)!, { width: row.widths[index], height: row.height })}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  ))}
-                </div>
-                <p className="mz-foot">
-                  {side ? place.name : at * 2 + 4}
-                  <span>{side ? at * 2 + 5 : 'Snapsake'}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-        ))}
+        )}
       </div>
+
+      {spreads.length > 1 && (
+        <div className="mz-turner">
+          {days.length > 1 && (
+            <DayJump
+              groups={days}
+              classes={{ nav: 'mz-jump', button: 'th-button th-chip', select: 'th-chip', icon: 'th-ic' }}
+              pages={{
+                shown: shownDays.length > 0 ? [Math.min(...shownDays), Math.max(...shownDays)] : [0, -1],
+                onJump: (to) => turn(spreadOf(days[to].photos[0].id)),
+              }}
+            />
+          )}
+          <nav aria-label="พลิกหน้า">
+            <button type="button" className="th-button" aria-disabled={view === 0} onClick={() => turn(view - 1)}>
+              <Icon name="left" />
+              ก่อนหน้า
+            </button>
+            <span aria-live="polite">
+              <span className="sr-only">หน้าคู่ที่ </span>
+              {view + 1} / {spreads.length}
+            </span>
+            <button type="button" className="th-button" aria-disabled={view === spreads.length - 1} onClick={() => turn(view + 1)}>
+              ถัดไป
+              <Icon name="right" />
+            </button>
+          </nav>
+        </div>
+      )}
     </main>
+  )
+}
+
+// วันของรูปในหน้านี้ เลขใหญ่สีแดงที่หัวหน้า
+function Day({ label }: { label: string }) {
+  const [date, ...month] = label.split(' ')
+  return (
+    <h2>
+      <b data-word={month.length === 0 || undefined}>{date}</b> {month.join(' ')}
+    </h2>
+  )
+}
+
+function Caption({ photo, number }: { photo: ViewPhoto; number: number }) {
+  return (
+    <span className="mz-caption">
+      <em className="mz-number">{String(number).padStart(2, '0')}</em>{' '}
+      {photo.caption} {photo.takenAt && (
+        <small>
+          <span>{shortDate(photo.takenAt)} ·</span> <span>{clockTime(photo.takenAt)} น.</span>
+        </small>
+      )}
+    </span>
   )
 }

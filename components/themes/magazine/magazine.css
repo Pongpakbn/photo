@@ -6,10 +6,13 @@
   color: var(--color-accent);
   font: italic 400 1.1em/1.4 Georgia, serif;
 }
-/* กระดาษพิมพ์สีขาว */
-.mz-paper {
-  background-color: var(--color-print);
-  color: var(--color-on-print);
+/* รอยพับกลางเล่ม จางแบบเดียวกันทุกหน้าและตอนฉายรูป แยกครึ่งซ้ายกับครึ่งขวา */
+.mz-page,
+.mz-show-book,
+.mz-spread,
+.mz-contents {
+  --fold-left: linear-gradient(90deg, transparent 82%, rgb(80 62 38 / 0.02) 90%, rgb(80 62 38 / 0.07) 96%, rgb(57 41 28 / 0.17) 99.5%, rgb(57 41 28 / 0.26));
+  --fold-right: linear-gradient(90deg, rgb(57 41 28 / 0.2), rgb(67 49 27 / 0.1) 0.3%, rgb(67 49 27 / 0.12) 1%, rgb(67 49 27 / 0.05) 5%, transparent 11%);
 }
 
 /* หน้าแรกของนิตยสาร: เล่มกางที่รูปพิมพ์เต็มหน้า กับปกรูปเต็มแนวตั้ง */
@@ -52,7 +55,7 @@
   position: absolute;
   z-index: 3;
   inset: 0;
-  background: linear-gradient(90deg, #0000 34%, rgb(60 45 25 / 0.05) 42%, rgb(40 28 12 / 0.2) 48.6%, rgb(20 12 4 / 0.55) 49.95%, #fff4 50.1%, #fff2 53%, rgb(40 28 12 / 0.1) 57%, #0000 66%, #0000 94%, rgb(40 28 12 / 0.12));
+  background: var(--fold-left) 0 0 / 50% 100% no-repeat, var(--fold-right) 100% 0 / 50% 100% no-repeat;
   pointer-events: none;
 }
 .mz-copy {
@@ -304,7 +307,7 @@
   position: absolute;
   z-index: 3;
   inset: 0;
-  background: linear-gradient(90deg, #0000 38%, rgb(60 45 25 / 0.05) 44%, rgb(40 28 12 / 0.18) 48.8%, rgb(20 12 4 / 0.5) 49.95%, #fff4 50.1%, #fff2 52%, rgb(40 28 12 / 0.09) 55%, #0000 62%, #0000 95%, rgb(40 28 12 / 0.12));
+  background: var(--fold-left) 0 0 / 50% 100% no-repeat, var(--fold-right) 100% 0 / 50% 100% no-repeat;
   pointer-events: none;
 }
 .mz-toc {
@@ -448,97 +451,163 @@
   color: var(--color-on-print-muted);
 }
 
-/* หน้าสถานที่: หน้าเปิดเรื่อง แล้วหน้าคู่ หน้าละไม่เกินสามรูป */
-.mz-story {
-  margin: 26px 5.5% 6vh;
+/* หน้าสถานที่: หนังสือเล่มเดียวพอดีจอ พลิกทีละหน้าคู่ หน้าละไม่เกินสามรูป */
+.mz-place {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
 }
-.mz-paper {
+.mz-table {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-bottom: 34px;
-  box-shadow: 0 1px 1px rgb(73 56 35 / 0.33), 0 3px #f8f6ef, 0 4px #bfb9af, 0 6px #fffdf7, 0 7px #c9c3b9, 0 9px #fffdf7, 0 10px #bfb9af, 0 18px 26px rgb(51 40 21 / 0.2);
+  flex: 1 0 400px;
+  place-items: center;
+  margin: 18px 5.5% 14px;
 }
-/* เงาสันทับทั้งกระดาษและรูป เหมือนหน้าที่เย็บเล่ม */
-.mz-paper::after {
+.mz-place:not(:has(.mz-turner)) .mz-table {
+  margin-bottom: 30px;
+}
+.mz-book {
+  position: absolute; /* ไม่ดันที่ว่างที่ใช้วัด */
+  color: var(--color-on-print);
+  background: var(--color-print);
+  box-shadow: 0 1px 1px rgb(73 56 35 / 0.33), 0 4px #f8f6ef, 0 5px #bfb9af, 0 8px #fffdf7, 0 9px #c9c3b9, 0 18px 26px rgb(51 40 21 / 0.18);
+}
+.mz-page {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  padding: 22px var(--edge) 40px;
+  overflow: hidden;
+  background: var(--color-print);
+  container-type: size;
+}
+.mz-page-left {
+  left: 0;
+  --turn: 90deg;
+  transform-origin: 100% 50%;
+}
+.mz-page-right {
+  left: 50%;
+  --turn: -90deg;
+  transform-origin: 0 50%;
+}
+/* เงาสันทับกระดาษและรูป เหมือนหน้าที่เย็บเล่ม */
+.mz-page::after,
+.mz-page-shade {
   content: "";
   position: absolute;
-  z-index: 2;
   inset: 0;
-  background: linear-gradient(90deg, rgb(40 28 12 / 0.08), #0000 3%, #0000 41%, rgb(60 45 25 / 0.05) 45%, rgb(40 28 12 / 0.16) 49%, rgb(20 12 4 / 0.42) 49.96%, #fff4 50.1%, #fff2 51.5%, rgb(40 28 12 / 0.07) 54%, #0000 60%, #0000 97%, rgb(40 28 12 / 0.08));
   pointer-events: none;
 }
-.mz-side {
+.mz-page-left::after {
+  background: var(--fold-left);
+}
+.mz-page-right::after {
+  background: var(--fold-right);
+}
+.mz-page-shade {
+  background: rgb(57 41 27);
+  opacity: 0;
+}
+/* หน้าที่รออยู่ วาดแทบโปร่งใสไว้ ถึงเวลาพลิกจะได้ไม่ค้าง */
+.mz-page[data-waiting] {
+  opacity: 0.004;
+}
+.mz-page[data-move="leave"] {
+  animation: mz-leave 0.34s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+.mz-page[data-move="arrive"] {
+  animation: mz-arrive 0.38s cubic-bezier(0.1, 0.4, 0.3, 1) 0.34s both;
+}
+.mz-page[data-move="leave"] .mz-page-shade {
+  animation: mz-darken 0.34s ease-in both;
+}
+.mz-page[data-move="arrive"] .mz-page-shade {
+  animation: mz-darken 0.38s ease-in 0.34s reverse both;
+}
+@keyframes mz-leave {
+  from {
+    transform: perspective(var(--far)) rotateY(0deg);
+  }
+  to {
+    transform: perspective(var(--far)) rotateY(var(--turn));
+  }
+}
+@keyframes mz-arrive {
+  from {
+    transform: perspective(var(--far)) rotateY(var(--turn));
+  }
+  to {
+    transform: perspective(var(--far)) rotateY(0deg);
+  }
+}
+@keyframes mz-darken {
+  to {
+    opacity: 0.3;
+  }
+}
+.mz-page > .mz-folio {
+  flex: none;
+  align-items: flex-end;
+  height: 40px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.mz-days-here {
+  justify-content: flex-start;
+  gap: 16px;
+}
+.mz-days-here > span {
+  margin-left: auto;
+  white-space: nowrap;
+}
+/* วันเป็นเลขใหญ่ที่หัวหน้า */
+.th-page .mz-days-here h2 {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: 5px;
   min-width: 0;
-  padding: 34px 42px 18px;
+  font: 600 14px/1.3 var(--font-sans);
+  white-space: nowrap;
 }
-.mz-feature-copy {
-  container-type: inline-size;
+.mz-days-here b {
+  color: var(--color-accent);
+  font: 400 26px/32px var(--font-display);
 }
-.mz-plate-page {
-  align-items: center;
+.mz-days-here b[data-word] {
+  font-size: 18px;
 }
-/* มีสองรูป หน้าละใบ อยู่แถวเดียวกันชิดล่าง */
-.mz-plate-page[data-pair] {
-  justify-content: flex-end;
+/* ชื่อที่กับเรื่องเล่า เรื่องยาวเกินหน้าเลื่อนอ่านได้ */
+.mz-opening {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
-.mz-feature-copy > .mz-shot {
-  align-self: center;
-  margin-top: 26px;
-}
-.mz-feature .mz-side {
-  min-height: 400px;
-  padding-bottom: 24px;
-}
-.mz-column {
-  display: flex;
-  flex-direction: column;
-  margin: 0 auto;
-}
-.th-page .mz-feature-copy h1 {
-  margin-top: 16px;
+.th-page .mz-opening h1 {
   color: #1d1b18;
-  font-size: clamp(34px, min(17cqw, 140cqw / var(--letters)), 150px);
+  font-size: clamp(34px, min(17cqw, 140cqw / var(--letters), 17cqh), 150px);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 .mz-lead {
-  margin-top: 10px;
+  margin-top: 6px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: clamp(16px, 1.35vw, 26px);
+  font-size: clamp(16px, 2.9cqh, 26px);
   line-height: 1.8;
 }
-.mz-credit {
-  margin-top: auto;
-  padding-top: 12px;
-  font-size: 14px;
+.mz-column {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
 }
 .mz-row {
   display: flex;
-  align-items: flex-start; /* คำบรรยายยาวไม่เท่ากัน ขอบบนของรูปยังเสมอกัน */
-  justify-content: space-between;
-}
-/* วันเป็นเลขใหญ่เหนือรูปแรกของวัน */
-.mz-day-line {
-  height: 46px;
-}
-.th-page .mz-day-line h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  font: 600 16px/1.4 var(--font-sans);
-  white-space: nowrap;
-}
-.mz-day-line b {
-  color: var(--color-accent);
-  font: 400 32px/42px var(--font-display);
-}
-/* ป้ายที่ไม่ใช่วันที่ยาวกว่ารูปแคบได้ */
-.mz-day-line b[data-word] {
-  font-size: 20px;
+  justify-content: center;
 }
 .mz-shot {
   position: relative;
@@ -553,41 +622,78 @@
 .mz-shot .th-frame:has(img) {
   background: none; /* ที่เว้นของรูปผอมหรือกว้างมากเป็นเนื้อกระดาษ */
 }
+/* สองบรรทัดพอดี ยาวกว่านั้นอ่านต่อในหน้าดูรูป */
 .mz-caption {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  padding: 6px 20px 0 0;
+  display: block;
+  height: 50px;
+  overflow: hidden;
+  padding: 6px 16px 0 0;
   font-size: 14.5px;
-  line-height: 1.5;
+  line-height: 22px;
   overflow-wrap: anywhere;
 }
-.mz-caption > span {
-  min-width: 0;
+.mz-caption .mz-number {
+  margin-right: 5px;
+  line-height: 1;
 }
 .th-page .mz-caption small {
-  margin-left: 5px;
+  margin-left: 3px;
   color: var(--color-on-print-muted);
   font-size: 13px;
 }
-.mz-foot {
-  display: flex;
-  justify-content: space-between;
-  margin-top: auto;
-  padding-top: 7px;
-  border-top: 1px solid #1d1b1826;
+.mz-caption small span {
+  display: inline-block; /* วันกับเวลาไม่ถูกตัดกลาง */
+}
+.mz-page-number {
+  position: absolute;
+  bottom: 11px;
+  left: var(--edge);
   color: var(--color-on-print-muted);
   font-size: 13px;
+}
+.mz-page-right .mz-page-number {
+  right: var(--edge);
+  left: auto;
 }
 .mz-shot .note-fold {
+  bottom: 50px;
   background: linear-gradient(315deg, var(--color-print) 50%, var(--color-stage-edge) 50%, #f6f3ea);
+}
+/* แถบใต้เล่ม: วันของทริป และปุ่มพลิกหน้า */
+.mz-turner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin: 0 5.5%;
+  padding: 8px 0 12px;
+}
+.mz-turner > nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.mz-turner > nav:last-child {
+  gap: 18px;
+  margin-left: auto;
+}
+.mz-turner > nav:only-child {
+  margin: 0 auto;
+}
+.mz-jump [aria-current] {
+  border-color: var(--color-ink);
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mz-cover,
   .mz-mosaic img {
     transition: none;
+  }
+  .mz-page,
+  .mz-page-shade {
+    animation: none !important;
   }
 }
 
@@ -623,10 +729,10 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent 82%, #fff2 90%, rgb(80 62 38 / 0.07) 96%, rgb(57 41 28 / 0.22) 99.5%, rgb(35 23 7 / 0.42));
+  background: var(--fold-left);
 }
 .mz-show-right::after {
-  background: linear-gradient(90deg, rgb(35 23 7 / 0.3), #fff5 0.4%, rgb(67 49 27 / 0.17) 1.2%, rgb(67 49 27 / 0.07) 5%, transparent 11%);
+  background: var(--fold-right);
 }
 .mz-show-shade {
   position: absolute;

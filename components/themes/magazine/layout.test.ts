@@ -1,47 +1,52 @@
 import { describe, expect, it } from 'vitest'
-import { CAPTION, coverFirst, DAY_LINE, GAP, insideSpreads, mosaicRows, openingBox, ROW_GAP, type LayoutPhoto } from './layout'
+import { CAPTION, coverFirst, GAP, insideSpreads, mosaicRows, openBook, pageLayout, ROW_GAP, type LayoutPhoto, type PageLayout } from './layout'
 
 const SHAPES = { แนวตั้ง: [[900, 1600]], แนวนอน: [[1600, 1067]], ปนกัน: [[900, 1600], [1600, 1067], [1200, 1200]], พาโนรามา: [[1600, 1067], [4000, 1000], [900, 1600]] }
 
 const photosOf = (shape: number[][], count: number): LayoutPhoto[] =>
   Array.from({ length: count }, (_, index) => ({ id: `p${index}`, width: shape[index % shape.length][0], height: shape[index % shape.length][1] }))
 
-it.each([[371, 430], [557, 594], [880, 860]])('หน้ากว้าง %i สูง %i ภาพเปิดเรื่องไม่ถูกตัดและไม่ล้นหน้า', (width, height) => {
-  for (const photo of photosOf([...SHAPES.ปนกัน, ...SHAPES.พาโนรามา], 6)) {
-    const box = openingBox(photo, width, height)
-    expect(box.width).toBeLessThanOrEqual(width)
-    expect(box.height).toBeLessThanOrEqual(height + 1)
-    expect(Math.abs(box.width / box.height - photo.width / photo.height)).toBeLessThan(0.05)
-  }
+const heightOf = ({ rows }: PageLayout) => rows.reduce((sum, row) => sum + row.height + CAPTION, 0) + ROW_GAP * (rows.length - 1)
+
+// ที่ว่างของเล่มบนจอ 1024x768, 1280x720, 1440x900, 1920x1080
+const ROOMS = [{ width: 911, height: 580 }, { width: 1139, height: 520 }, { width: 1281, height: 690 }, { width: 1708, height: 880 }]
+
+it.each(ROOMS)('หนังสือพอดีที่ว่าง $width x $height สองหน้าเท่ากัน', (room) => {
+  const book = openBook(room)
+  expect(book.width).toBeLessThanOrEqual(room.width)
+  expect(book.height).toBeLessThanOrEqual(room.height)
+  expect(book.width % 2).toBe(0)
+  expect(book.inner.height).toBeGreaterThan(300)
 })
 
-describe('insideSpreads', () => {
-  const heightOf = (rows: ReturnType<typeof insideSpreads>[number]['pages'][number]) =>
-    rows.reduce((sum, row) => sum + row.height + CAPTION + ROW_GAP + (row.hasDay ? DAY_LINE : 0), 0)
-  const inputs = (ratios: number[], count: number) => Array.from({ length: count }, (_, index) => ({ id: `p${index}`, ratio: ratios[index % ratios.length], isStart: index % 4 === 0 }))
+describe.each(ROOMS)('จอที่มีที่ว่าง $width x $height', (room) => {
+  const { inner } = openBook(room)
 
-  it.each([0, 2, 3, 4, 5, 7, 40])('%i รูปครบตามลำดับ สองหน้ามีรูปทั้งคู่ และทุกแถวกว้างเต็มหน้า', (count) => {
-    for (const ratios of [[1.5], [0.75], [0.75, 1.5, 1, 1.78]]) {
-      const spreads = insideSpreads(inputs(ratios, count), 557, 740)
-      expect(spreads.flatMap(({ pages }) => pages.flat().flatMap((row) => row.ids))).toEqual(Array.from({ length: count }, (_, index) => `p${index}`))
-      for (const { width, pages } of spreads) {
-        for (const rows of pages) {
-          expect(rows.length).toBeGreaterThan(0)
-          for (const row of rows) {
-            const used = row.widths.reduce((sum, item) => sum + item, 0) + GAP * (row.widths.length - 1)
-            expect(used).toBeLessThanOrEqual(width)
-            expect(used).toBeGreaterThan(width - 8)
-          }
+  it.each([0, 2, 3, 4, 5, 7, 40])('%i รูปครบตามลำดับ มีรูปทั้งสองหน้า ไม่ตัดรูปและไม่ล้นหน้า', (count) => {
+    for (const shape of Object.values(SHAPES)) {
+      const photos = photosOf(shape, count)
+      const pages = insideSpreads(photos, inner.width, inner.height).flat()
+      expect(pages.flatMap(({ rows }) => rows.flatMap((row) => row.ids))).toEqual(photos.map(({ id }) => id))
+      for (const page of pages) {
+        expect(page.rows.length).toBeGreaterThan(0)
+        expect(page.width).toBeLessThanOrEqual(inner.width)
+        expect(heightOf(page)).toBeLessThanOrEqual(inner.height)
+        for (const row of page.rows) {
+          expect(row.widths.reduce((sum, width) => sum + width, 0) + GAP * (row.widths.length - 1)).toBeLessThanOrEqual(page.width)
+          row.ids.forEach((id, index) => {
+            const { width, height } = photos.find((photo) => photo.id === id)!
+            expect(Math.abs(row.widths[index] / row.height / (width / height) - 1)).toBeLessThan(0.03)
+            expect(Math.min(row.widths[index], row.height)).toBeGreaterThan(60) // พาโนรามากับรูปผอมก็ยังดูออก
+          })
         }
       }
     }
   })
+})
 
-  it('รูปแนวนอนสี่ใบได้หน้าละสองใบ สูงเท่ากัน', () => {
-    const [{ pages }] = insideSpreads(inputs([1.5], 4).map((photo) => ({ ...photo, isStart: false })), 557, 900)
-    expect(pages.map((rows) => rows.map((row) => row.ids.length))).toEqual([[1, 1], [1, 1]])
-    expect(heightOf(pages[0])).toBe(heightOf(pages[1]))
-  })
+it('รูปเดียวใหญ่สุดที่ลงหน้าได้', () => {
+  expect(pageLayout(photosOf([[1500, 1000]], 1), 420, 600)).toEqual({ width: 420, rows: [{ ids: ['p0'], height: 280, widths: [420] }] })
+  expect(pageLayout([], 420, 600).rows).toEqual([])
 })
 
 it.each(Array.from({ length: 13 }, (_, count) => count))('รูปปก %i ใบเต็มหน้าไม่มีช่องว่าง ครบตามลำดับ', (count) => {

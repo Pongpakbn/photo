@@ -13,16 +13,20 @@ type DayJumpProps = {
   classes?: { nav: string; button: string; select: string; icon: string }
   icon?: ReactNode
   scroll?: ScrollIntoViewOptions // ค่าที่ต่างจากเลื่อนแนวตั้งตามปกติ เช่นฟิล์มเลื่อนแนวนอน
+  // ธีมที่พลิกหน้าแทนการเลื่อน: ลำดับวันแรกกับวันสุดท้ายในหน้าที่เปิดอยู่ (หน้าที่ไม่มีวันคือ [0, -1]) และวิธีไปวันนั้น
+  pages?: { shown: [number, number]; onJump: (to: number) => void }
 }
 
 const BASE = { nav: 'th-jump', button: 'th-button th-chip', select: 'th-chip', icon: 'th-ic' }
 
 // ทริปที่เกินหนึ่งวัน กระโดดไปวันอื่นได้จากแถบนี้
-export default function DayJump({ groups, classes = BASE, icon, scroll }: DayJumpProps) {
+export default function DayJump({ groups, classes = BASE, icon, scroll, pages }: DayJumpProps) {
   const [chosen, setChosen] = useState(0)
   const index = Math.min(chosen, groups.length - 1)
+  const [first, last] = pages?.shown ?? [index, index]
 
   function jump(to: number, control: HTMLElement, shouldFocus: boolean) {
+    if (pages) return pages.onJump(to)
     const label = document.getElementById(dayId(groups[to].key))
     setChosen(to)
     if (!label) return
@@ -38,18 +42,30 @@ export default function DayJump({ groups, classes = BASE, icon, scroll }: DayJum
       {icon ?? <Icon name="arrow" className={classes.icon} />}
       {groups.length <= BUTTON_LIMIT ? (
         groups.map((group, to) => (
-          <button key={group.key} type="button" className={classes.button} onClick={(event) => jump(to, event.currentTarget, true)}>
+          <button
+            key={group.key}
+            type="button"
+            className={classes.button}
+            aria-current={pages && to >= first && to <= last ? 'true' : undefined}
+            onClick={(event) => jump(to, event.currentTarget, true)}
+          >
             {group.label}
           </button>
         ))
       ) : (
         <>
-          <button type="button" className={classes.button} aria-disabled={index === 0} onClick={(event) => index > 0 && jump(index - 1, event.currentTarget, false)}>
+          <button type="button" className={classes.button} aria-disabled={first === 0} onClick={(event) => first > 0 && jump(first - 1, event.currentTarget, false)}>
             <Icon name="left" className={classes.icon} />
             วันก่อน
           </button>
           {/* เลือกแล้วไม่ย้ายโฟกัส ไม่อย่างนั้นเลื่อนเลือกด้วยลูกศรไม่ได้ */}
-          <select aria-label="เลือกวัน" className={classes.select} value={index} onChange={(event) => jump(Number(event.target.value), event.target, false)}>
+          <select aria-label="เลือกวัน" className={classes.select} value={last < first ? '' : first} onChange={(event) => jump(Number(event.target.value), event.target, false)}>
+            {/* หน้าที่ไม่มีวัน ยังไม่เลือกวันไหน วันแรกจึงกดเลือกได้ */}
+            {last < first && (
+              <option value="" disabled>
+                เลือกวัน
+              </option>
+            )}
             {groups.map((group, to) => (
               <option key={group.key} value={to}>
                 {group.label}
@@ -59,8 +75,8 @@ export default function DayJump({ groups, classes = BASE, icon, scroll }: DayJum
           <button
             type="button"
             className={classes.button}
-            aria-disabled={index === groups.length - 1}
-            onClick={(event) => index < groups.length - 1 && jump(index + 1, event.currentTarget, false)}
+            aria-disabled={last === groups.length - 1}
+            onClick={(event) => last < groups.length - 1 && jump(last + 1, event.currentTarget, false)}
           >
             วันถัดไป
             <Icon name="right" className={classes.icon} />
