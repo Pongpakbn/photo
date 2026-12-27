@@ -12,13 +12,16 @@ import type { PlaceWithPhotos } from '@/lib/store'
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
+import { useIsPhone } from '@/lib/use-media'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
 import { BOOK_HREF } from '@/lib/routes'
 
 const STRIPS = [MONTHS.slice(0, 4), MONTHS.slice(4, 8), MONTHS.slice(8)]
+const PHONE_STRIPS = [MONTHS.slice(0, 3), MONTHS.slice(3, 6), MONTHS.slice(6, 9), MONTHS.slice(9)]
 
 export default function Year({ year, color, places, thumbUrls, onPlay }: YearProps) {
   useFocusMonth(year)
+  const strips = useIsPhone() ? PHONE_STRIPS : STRIPS
 
   return (
     <main className="th-page fm-page">
@@ -30,8 +33,8 @@ export default function Year({ year, color, places, thumbUrls, onPlay }: YearPro
       <div className="fm-table">
         <div className="fm-year">
           <YearTitle year={year} color={color} />
-          {/* ฟิล์มเส้นละ 4 เฟรม 12 เดือนเป็นสามเส้น */}
-          {STRIPS.map((months) => (
+          {/* ฟิล์มเส้นละ 4 เฟรม 12 เดือนเป็นสามเส้น มือถือเส้นละ 3 เฟรม */}
+          {strips.map((months) => (
             <div key={months[0]} className="fm-cut">
               <div aria-hidden className="fm-reel" />
               {months.map((month) => (

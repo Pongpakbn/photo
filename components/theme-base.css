@@ -170,6 +170,20 @@
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 767px) {
+  .th-place-head {
+    flex-direction: column;
+    gap: 6px;
+    margin: 20px 5%;
+  }
+  .th-place-head > div {
+    max-width: none;
+  }
+  .th-place-head h1 {
+    font-size: 34px;
+  }
+}
+
 /* แถบกระโดดวัน */
 .th-jump {
   position: sticky;

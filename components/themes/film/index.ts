@@ -16,7 +16,7 @@ export { default as Year } from './Year'
 
 export const placeImages = 'thumbs'
 export const hasTimePair = true
-export const slideshow: SlideshowStage = { buildTimeline: (slides) => buildFilm(slides).timeline, Stage, hasNotes: true }
+export const slideshow: SlideshowStage = { buildTimeline: (slides, isTall) => buildFilm(slides, isTall).timeline, Stage, hasNotes: true }
 export const fonts = ['400 16px "Bai Jamjuree"', '600 16px "Bai Jamjuree"']
 
 export function homeThumbIds(years: YearSummary[]): string[] {

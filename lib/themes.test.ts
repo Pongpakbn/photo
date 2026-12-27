@@ -37,8 +37,9 @@ describe('การเลือกธีม', () => {
 
   it.each([
     ['polaroid', false, 'polaroid'],
-    ['film', false, 'classic'],
-    ['film', true, 'film'],
+    ['magazine', false, 'classic'],
+    ['film', false, 'film'],
+    ['magazine', true, 'magazine'],
     [null, false, 'polaroid'],
   ])('สคริปต์ก่อนวาดหน้าเลือกธีมตรงกับ activeThemeId: เก็บไว้ %s จอกว้าง %s', (stored, isWide, expected) => {
     const setAttribute = vi.fn()

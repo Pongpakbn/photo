@@ -17,6 +17,7 @@ import Icon from '@/components/Icon'
 import { slideDate, startsChapter, type Slide } from '@/lib/slideshow'
 import { nextSpeed, readSpeed, saveSpeed, type Speed } from '@/lib/slideshow-speed'
 import { advance, imageWindow, MAX_STEP, sameMoment, segmentAt, slideAt, stepTime, timeOfSlide, type SlideState, type Timeline } from '@/lib/slideshow-timeline'
+import { TALL_QUERY } from '@/lib/theme-choice'
 import type { SlideshowStage, StageHandle } from '@/lib/themes'
 import { useMediaQuery } from '@/lib/use-media'
 import { usePhotoUrlCache, type PhotoUrls } from '@/lib/use-photo-urls'
@@ -205,7 +206,8 @@ function viewAt(timeline: Timeline, time: number) {
 // แบบมีฉากของธีม นาฬิกาอยู่ใน ref แล้วสั่งฉากวาดทุกเฟรม React render ใหม่เฉพาะตอนรูปหรือสถานะเปลี่ยน
 function ScenePlayer({ stage, slides, isPlaying, speed, cursor, onCursor, ref }: PlayerProps & { stage: SlideshowStage }) {
   const { buildTimeline, Stage } = stage
-  const timeline = useMemo(() => buildTimeline(slides), [buildTimeline, slides])
+  const isTall = useMediaQuery(TALL_QUERY)
+  const timeline = useMemo(() => buildTimeline(slides, isTall), [buildTimeline, slides, isTall])
   const scene = useRef<StageHandle>(null)
   const [initialTime] = useState(() => {
     if (cursor.index === 0) return 0 // เริ่มใหม่ ให้เห็นฉากเปิด
@@ -222,7 +224,7 @@ function ScenePlayer({ stage, slides, isPlaying, speed, cursor, onCursor, ref }:
     onCursor(reported.current)
   }
 
-  // เปิดปิดโน้ตทำให้เส้นเวลาเปลี่ยน อยู่ที่ช่วงเดิม
+  // เปิดปิดโน้ตหรือหมุนจอทำให้เส้นเวลาเปลี่ยน อยู่ที่ช่วงเดิม
   useLayoutEffect(() => {
     const now = clock.current
     if (now.timeline === timeline) return
@@ -290,7 +292,7 @@ function ScenePlayer({ stage, slides, isPlaying, speed, cursor, onCursor, ref }:
 
   return (
     <div className="absolute inset-0 overflow-hidden">
-      <Stage ref={scene} slides={slides} timeline={timeline} urls={urls} onNeedThumbs={setExtraIds} />
+      <Stage ref={scene} slides={slides} timeline={timeline} isTall={isTall} urls={urls} onNeedThumbs={setExtraIds} />
     </div>
   )
 }

@@ -9,12 +9,13 @@ const HIDDEN_THEME_IDS: readonly ThemeId[] = ['classic', 'minimal']
 export const THEME_IDS: readonly ThemeId[] = ALL_THEME_IDS.filter((id) => !HIDDEN_THEME_IDS.includes(id))
 
 // ธีมที่จัดหน้าสำหรับจอแคบแล้ว ที่เหลือใช้ classic บนจอแคบไปก่อน
-export const NARROW_THEME_IDS: readonly ThemeId[] = ['polaroid']
+export const NARROW_THEME_IDS: readonly ThemeId[] = ['polaroid', 'film']
 
 export const DEFAULT_THEME_ID: ThemeId = 'polaroid'
 export const COMPACT_THEME_ID: ThemeId = 'classic' // ใช้แทนธีมที่ยังไม่พร้อมบนจอแคบ และเมื่อโหลดธีมที่เลือกไม่ได้
 export const WIDE_QUERY = '(min-width: 1024px)'
 export const PHONE_QUERY = '(max-width: 767px)'
+export const TALL_QUERY = '(max-width: 767px) and (orientation: portrait)' // มือถือแนวตั้ง ฉากฉายรูปจัดใหม่
 export const THEME_STORAGE_KEY = 'year-book:theme'
 
 export function toThemeId(value: string | null): ThemeId {

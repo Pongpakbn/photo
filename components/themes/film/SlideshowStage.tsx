@@ -1,7 +1,7 @@
 // ฉากฉายรูปของธีมม้วนฟิล์ม: ฟิล์ม 35 มม. เส้นเดียวไหลบนพื้นครีม ต้นแบบคือ docs/design/slideshow.html#film
 // การไหลและเส้นเวลาคิดใน lib/slideshow-film.ts ที่นี่วาดตามเวลาอย่างเดียว
 // มีในหน้าเฉพาะเฟรมที่อยู่ในจอกับข้างละ 2 เฟรม แต่ละเฟรมเป็นเลเยอร์ของตัวเอง เฟรมเข้าออกจึงไม่ต้องวาดใบอื่นใหม่
-import { Fragment, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import type { Slide } from '@/lib/slideshow'
 import { buildFilm, endSheet, filmPosition, GAP, LEADER, MARGIN, pullBack, soft, type FilmKnot } from '@/lib/slideshow-film'
@@ -13,19 +13,26 @@ const PERFORATIONS = 8 // รูหนามเตยต่อหนึ่งเ
 const RAIL = 64 // รูต่อหนึ่งแผ่นของเส้นในฉากจบ เบราว์เซอร์ปัดขนาดแผ่นเป็นพิกเซลเต็ม แผ่นสั้นๆ ต่อกันยาวแล้วรูเหลื่อม
 const BELT_REACH = 3 // ใกล้จบต่อฟิล์มออกข้างละกี่เท่าของจอ กล้องถอยไกลสุดก่อนเส้นใหญ่จางหมดเห็นราวนี้
 const SPARE = 2 // เฟรมที่วาดเผื่อข้างละเท่านี้
+const FOOT = 150 // มือถือแนวตั้ง ฉากจบเว้นล่างจอให้สรุปกับปุ่ม (px)
 
+// width กับ height วัดตามแนวฟิล์มและขวางฟิล์ม มือถือแนวตั้งจึงสลับกับของจอ
 type View = { width: number; height: number; from: number; to: number; shot: number } // shot คือช่วงในเส้นเวลา
 
-// ขนาดของฟิล์มตามจอ ความสูงรูปเลือกให้รูป 16:9 กว้างไม่เกิน 88% ของจอ
-function sizesOf(width: number, height: number) {
-  const unit = Math.min(height * 0.8, (width * 0.88) / 1.778 / 0.8)
+function screenOf(isTall: boolean) {
+  const { innerWidth, innerHeight } = window
+  return isTall ? { width: innerHeight, height: innerWidth } : { width: innerWidth, height: innerHeight }
+}
+
+// ขนาดของฟิล์มตามจอ ความสูงรูปเลือกให้รูป 16:9 กว้างไม่เกิน 88% ของจอ ฟิล์มแนวตั้งกว้างเกือบเต็มจอ
+function sizesOf(width: number, height: number, isTall: boolean) {
+  const unit = isTall ? (height * 0.74) / 0.8 : Math.min(height * 0.8, (width * 0.88) / 1.778 / 0.8)
   const frame = unit * 0.8 // ความสูงรูป
   const margin = frame * MARGIN
   return {
     unit,
     frame,
     margin,
-    top: (height * 0.91 - frame) / 2 - margin,
+    top: (height * (isTall ? 1 : 0.91) - frame) / 2 - margin,
     band: frame + margin * 2,
     pitch: (frame * (1.5 + GAP)) / PERFORATIONS,
   }
@@ -68,9 +75,19 @@ function framesBetween(knots: FilmKnot[], left: number, right: number): [from: n
   return [Math.max(0, Math.min(first - SPARE, reach)), to]
 }
 
-function LeadFace({ slide, unit }: { slide: Slide; unit: number }) {
+// มือถือแนวตั้ง ทั้งม้วนถูกสลับแกน (.fm-show-turn) ของในเฟรมสลับกลับอีกครั้งจึงตั้งตรง กว้างเท่าด้านขวางฟิล์ม
+function Upright({ isTall, across, along, children }: { isTall: boolean; across: number; along: number; children: ReactNode }) {
+  if (!isTall) return children
+  return (
+    <div className="fm-show-upright" style={{ width: across, height: along }}>
+      {children}
+    </div>
+  )
+}
+
+function LeadFace({ slide, unit, isTall }: { slide: Slide; unit: number; isTall: boolean }) {
   // ชื่อยาวย่อตัวอักษรให้พอดีเฟรม
-  const size = Math.min(0.2, 1.5 / countLetters(slide.placeName))
+  const size = isTall ? Math.min(0.17, 1 / countLetters(slide.placeName)) : Math.min(0.2, 1.5 / countLetters(slide.placeName))
   return (
     <div className="fm-show-frame fm-show-lead" style={{ '--c': slide.color } as CSSProperties}>
       <b style={{ fontSize: unit * size }}>{slide.placeName}</b>
@@ -80,7 +97,7 @@ function LeadFace({ slide, unit }: { slide: Slide; unit: number }) {
   )
 }
 
-function Edges({ slide, number, sizes }: { slide: Slide; number?: number; sizes: Sizes }) {
+function Edges({ slide, number, sizes, isTall }: { slide: Slide; number?: number; sizes: Sizes; isTall: boolean }) {
   const no = number === undefined ? '00' : String(number).padStart(2, '0')
   const time = slide.takenAt && clockTime(slide.takenAt)
   const date =
@@ -90,7 +107,7 @@ function Edges({ slide, number, sizes }: { slide: Slide; number?: number; sizes:
   return (
     <>
       <div aria-hidden className="fm-show-edge" style={{ top: sizes.band * 0.061, right: inset, left: inset, height }}>
-        <span>VELA 400</span>
+        {(!isTall || number === undefined) && <span>VELA 400</span>}
         <i />
         <span>
           {date}
@@ -100,7 +117,7 @@ function Edges({ slide, number, sizes }: { slide: Slide; number?: number; sizes:
       <div aria-hidden className="fm-show-edge" style={{ top: sizes.margin + sizes.frame, right: inset, left: inset, height }}>
         <span>▶ {no}</span>
         <i />
-        <span>135–36</span>
+        {!isTall && <span>135–36</span>}
         <span>{no}A</span>
       </div>
     </>
@@ -110,7 +127,7 @@ function Edges({ slide, number, sizes }: { slide: Slide; number?: number; sizes:
 // GPU คอมไพล์ shader ตอนเจอของแบบใหม่ครั้งแรก ถ้าเกิดกลางการเคลื่อนไหวจะค้างราว 0.1 วินาที
 // จึงวาดของทุกแบบแทบโปร่งใสทับฉากนับถอยหลังซึ่งภาพยังนิ่ง โครงเลเยอร์ต้องเหมือนของจริง
 // ใช้ข้อความหลอก ไม่มีข้อความของผู้ใช้
-function Rehearsal({ url, sizes, holes }: { url?: string; sizes: Sizes; holes: string }) {
+function Rehearsal({ url, sizes, holes, isTall }: { url?: string; sizes: Sizes; holes: string; isTall: boolean }) {
   const slide = { placeName: 'ซ้อม', placeDates: 'ซ้อม', placeStory: 'ซ้อม', color: '#8a5a24', year: 2000 } as Slide
   const width = sizes.frame * 1.5
   const frame = { top: sizes.margin, height: sizes.frame, opacity: 0.9 }
@@ -125,16 +142,18 @@ function Rehearsal({ url, sizes, holes }: { url?: string; sizes: Sizes; holes: s
         {[0, 1].map((at) => (
           <div key={at} className="fm-show-cell" style={{ width, height: sizes.band, transform: `translate3d(${at * width}px,0,0)` }}>
             <div style={frame}>
-              {at ? (
-                <div className="fm-show-frame">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
-                  {url && <img src={url} alt="" />}
-                </div>
-              ) : (
-                <LeadFace slide={slide} unit={sizes.unit} />
-              )}
+              <Upright isTall={isTall} across={sizes.frame} along={width}>
+                {at ? (
+                  <div className="fm-show-frame">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
+                    {url && <img src={url} alt="" />}
+                  </div>
+                ) : (
+                  <LeadFace slide={slide} unit={sizes.unit} isTall={isTall} />
+                )}
+              </Upright>
             </div>
-            <Edges slide={slide} number={at || undefined} sizes={sizes} />
+            <Edges slide={slide} number={at || undefined} sizes={sizes} isTall={isTall} />
           </div>
         ))}
       </div>
@@ -146,19 +165,14 @@ function Rehearsal({ url, sizes, holes }: { url?: string; sizes: Sizes; holes: s
           </div>
         </div>
       </div>
-      <div className="fm-show-sub">
-        <p>ซ้อม</p>
-        <small>ซ้อม</small>
-      </div>
     </>
   )
 }
 
-export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: StageProps) {
-  const film = useMemo(() => buildFilm(slides), [slides])
+export default function SlideshowStage({ slides, isTall, urls, onNeedThumbs, ref }: StageProps) {
+  const film = useMemo(() => buildFilm(slides, isTall), [slides, isTall])
   const [view, setView] = useState<View>(() => ({
-    width: window.innerWidth,
-    height: window.innerHeight,
+    ...screenOf(isTall),
     from: 0,
     to: Math.min(film.knots.length - 1, SPARE * 2),
     shot: 0,
@@ -170,12 +184,13 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
   const sub = useRef<HTMLDivElement>(null)
   const table = useRef<HTMLDivElement>(null)
   const summary = useRef<HTMLParagraphElement>(null)
+  const foot = useRef<HTMLDivElement>(null)
   const count = useRef<HTMLDivElement>(null)
   const number = useRef<SVGTextElement>(null)
   const sweep = useRef<SVGPathElement>(null)
   const rehearsal = useRef<HTMLDivElement>(null)
 
-  const sizes = sizesOf(view.width, view.height)
+  const sizes = sizesOf(view.width, view.height, isTall)
   const perforations = Math.ceil(view.width / sizes.pitch) + PERFORATIONS * 2 + 2 // ยาวตามจอ ไม่ยาวตามจำนวนรูป
   const holes = useMemo(() => railImage(perforations), [perforations])
   const rail = useMemo(() => railImage(RAIL), [])
@@ -185,7 +200,7 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
   const beltWidth = sizes.pitch * perforations
   const reach = isNearEnd ? BELT_REACH : 0
   const holesStyle = { backgroundImage: holes, backgroundSize: `${beltWidth}px 100%` }
-  const sheet = useMemo(() => (isNearEnd ? endSheet(film, view.width, view.height) : undefined), [isNearEnd, film, view.width, view.height])
+  const sheet = useMemo(() => (isNearEnd ? endSheet(film, view.width - (isTall ? FOOT : 0), view.height, isTall) : undefined), [isNearEnd, film, view.width, view.height, isTall])
   useEffect(() => {
     const near = film.knots.slice(Math.max(0, view.from - SPARE), view.to + SPARE + 1)
     const ids = near.flatMap((knot) => (knot.kind === 'photo' ? slides[knot.slide].photoId : []))
@@ -196,11 +211,12 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
   useImperativeHandle(ref, () => ({
     positionAt(time) {
       if (time < LEADER) return undefined
-      return filmPosition(film, time) * sizesOf(window.innerWidth, window.innerHeight).frame
+      const { width, height } = screenOf(isTall)
+      return filmPosition(film, time) * sizesOf(width, height, isTall).frame
     },
     draw(time, slip) {
-      const { innerWidth: width, innerHeight: height } = window
-      const size = sizesOf(width, height)
+      const { width, height } = screenOf(isTall)
+      const size = sizesOf(width, height, isTall)
       const x = filmPosition(film, time) * size.frame + slip
       const half = width / 2 / size.frame
       const [from, to] = framesBetween(film.knots, x / size.frame - half, x / size.frame + half)
@@ -254,6 +270,7 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
       if (table.current) table.current.style.opacity = back ? '1' : '0.004' // วาดรอไว้ก่อน ถึงเวลาจะได้ไม่ค้าง
       const settled = String(back ? soft((since - 2) / 0.8) : 0) // ตัวหนังสือขึ้นตอนกล้องเกือบหยุด
       summary.current!.style.opacity = settled
+      if (foot.current) foot.current.style.opacity = settled
       table.current?.style.setProperty('--names', settled)
       summary.current!.style.visibility = back ? '' : 'hidden' // โปรแกรมอ่านหน้าจอไม่อ่านสรุปก่อนจบ
       if (!back || !sheet || !table.current) return
@@ -276,90 +293,100 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
   const places = new Set(slides.map((slide) => slide.placeId)).size
 
   return (
-    <div className="fm-show" style={{ '--grain': grain, '--rail': rail, '--h': `${sizes.unit}px` } as CSSProperties}>
-      {sheet && (
-        <div ref={table} aria-hidden className="fm-show-sheet" style={{ opacity: 0.004 }}>
-          {sheet.rows.map((row) => {
-            const margin = sheet.height * MARGIN
-            const tile = ((sheet.height * (1.5 + GAP)) / PERFORATIONS) * RAIL
-            const tail = row.frames[row.frames.length - 1]
-            const style = {
-              top: row.y - sheet.height / 2 - margin,
-              height: sheet.height + margin * 2,
-              '--tile': `${tile}px`,
-              '--origin': `${row.origin + Math.round((tail.x - row.origin) / tile) * tile}px`, // เริ่มนับรูใกล้รูปท้ายแถว ให้ตรงกับเส้นใหญ่ที่ย่อลงมาทับ
-            }
-            return (
-              <div key={row.frames[0].knot} className="fm-show-strip" style={style as CSSProperties}>
-                {row.frames.map(({ knot: at, x, w, name }) => {
-                  const slide = slides[film.knots[at].slide]
-                  const url = urls[slide.photoId]
-                  const box = { left: `calc(var(--bleed) + ${x}px)`, top: margin, width: w, height: sheet.height }
-                  if (film.knots[at].kind === 'title') {
-                    const size = sheet.height * Math.min(0.25, 1.9 / countLetters(slide.placeName))
+    <div className="fm-show" data-tall={isTall || undefined} style={{ '--grain': grain, '--rail': rail, '--h': `${sizes.unit}px` } as CSSProperties}>
+      <div className="fm-show-turn" style={isTall ? { width: view.width, height: view.height } : undefined}>
+        {sheet && (
+          <div ref={table} aria-hidden className="fm-show-sheet" style={{ opacity: 0.004 }}>
+            {sheet.rows.map((row) => {
+              const margin = sheet.height * MARGIN
+              const tile = ((sheet.height * (1.5 + GAP)) / PERFORATIONS) * RAIL
+              const tail = row.frames[row.frames.length - 1]
+              const style = {
+                top: row.y - sheet.height / 2 - margin,
+                height: sheet.height + margin * 2,
+                '--tile': `${tile}px`,
+                '--origin': `${row.origin + Math.round((tail.x - row.origin) / tile) * tile}px`, // เริ่มนับรูใกล้รูปท้ายแถว ให้ตรงกับเส้นใหญ่ที่ย่อลงมาทับ
+              }
+              return (
+                <div key={row.frames[0].knot} className="fm-show-strip" style={style as CSSProperties}>
+                  {row.frames.map(({ knot: at, x, w, name }) => {
+                    const slide = slides[film.knots[at].slide]
+                    const url = urls[slide.photoId]
+                    const box = { left: `calc(var(--bleed) + ${x}px)`, top: margin, width: w, height: sheet.height }
+                    if (film.knots[at].kind === 'title') {
+                      const size = sheet.height * Math.min(isTall ? 0.2 : 0.25, (isTall ? 1.1 : 1.9) / countLetters(slide.placeName))
+                      return (
+                        <div key={at} className="fm-show-mini" style={box}>
+                          <Upright isTall={isTall} across={sheet.height} along={w}>
+                            <div className="fm-show-tag" style={{ '--c': slide.color } as CSSProperties}>
+                              <b style={{ fontSize: size }}>{slide.placeName}</b>
+                              <i>{slide.placeDates}</i>
+                            </div>
+                          </Upright>
+                        </div>
+                      )
+                    }
                     return (
-                      <div key={at} className="fm-show-mini fm-show-tag" style={{ ...box, '--c': slide.color } as CSSProperties}>
-                        <b style={{ fontSize: size }}>{slide.placeName}</b>
-                        <i>{slide.placeDates}</i>
-                      </div>
+                      <Fragment key={at}>
+                        <div className="fm-show-mini" style={box}>
+                          <Upright isTall={isTall} across={sheet.height} along={w}>
+                            {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
+                            {url && <img src={url} alt="" draggable={false} />}
+                          </Upright>
+                        </div>
+                        {name !== undefined && (
+                          <span className="fm-show-name" style={{ left: box.left, maxWidth: name, '--gap': `${sheet.gap}px` } as CSSProperties}>
+                            {slide.placeName}
+                          </span>
+                        )}
+                      </Fragment>
                     )
-                  }
-                  return (
-                    <Fragment key={at}>
-                      <div className="fm-show-mini" style={box}>
+                  })}
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        <div ref={band} className="fm-show-band" style={{ top: sizes.top, height: sizes.band }}>
+          <div ref={belt} className="fm-show-belt" style={{ left: -reach * beltWidth, width: (reach * 2 + 1) * beltWidth }}>
+            <div className="fm-show-base" style={{ backgroundSize: `${sizes.pitch * 2}px ${sizes.pitch * 2}px` }} />
+            <div className="fm-show-holes" style={holesStyle} />
+            <div className="fm-show-holes" style={holesStyle} />
+          </div>
+          {film.knots.slice(view.from, view.to + 1).map((each, offset) => {
+            const at = view.from + offset
+            const slide = slides[each.slide]
+            const width = each.ratio * sizes.frame
+            const url = urls[slide.photoId]
+            return (
+              <div
+                key={at}
+                ref={(element) => {
+                  cells.current.set(at, element!)
+                  return () => void cells.current.delete(at)
+                }}
+                className="fm-show-cell"
+                style={{ width, height: sizes.band }}
+              >
+                {/* ตัวแรกของช่องคือเฟรมรูป draw ปรับความจางที่นี่ */}
+                <div style={{ top: sizes.margin, height: sizes.frame }}>
+                  <Upright isTall={isTall} across={sizes.frame} along={width}>
+                    {each.kind === 'title' ? (
+                      <LeadFace slide={slide} unit={sizes.unit} isTall={isTall} />
+                    ) : (
+                      <div className="fm-show-frame">
                         {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
-                        {url && <img src={url} alt="" draggable={false} />}
+                        {url && <img src={url} alt={slide.caption ?? ''} draggable={false} />}
                       </div>
-                      {name !== undefined && (
-                        <span className="fm-show-name" style={{ left: box.left, maxWidth: name, '--gap': `${sheet.gap}px` } as CSSProperties}>
-                          {slide.placeName}
-                        </span>
-                      )}
-                    </Fragment>
-                  )
-                })}
+                    )}
+                  </Upright>
+                </div>
+                <Edges slide={slide} number={each.kind === 'title' ? undefined : each.slide + 1} sizes={sizes} isTall={isTall} />
               </div>
             )
           })}
         </div>
-      )}
-
-      <div ref={band} className="fm-show-band" style={{ top: sizes.top, height: sizes.band }}>
-        <div ref={belt} className="fm-show-belt" style={{ left: -reach * beltWidth, width: (reach * 2 + 1) * beltWidth }}>
-          <div className="fm-show-base" style={{ backgroundSize: `${sizes.pitch * 2}px ${sizes.pitch * 2}px` }} />
-          <div className="fm-show-holes" style={holesStyle} />
-          <div className="fm-show-holes" style={holesStyle} />
-        </div>
-        {film.knots.slice(view.from, view.to + 1).map((each, offset) => {
-          const at = view.from + offset
-          const slide = slides[each.slide]
-          const width = each.ratio * sizes.frame
-          const url = urls[slide.photoId]
-          return (
-            <div
-              key={at}
-              ref={(element) => {
-                cells.current.set(at, element!)
-                return () => void cells.current.delete(at)
-              }}
-              className="fm-show-cell"
-              style={{ width, height: sizes.band }}
-            >
-              {/* ตัวแรกของช่องคือเฟรมรูป draw ปรับความจางที่นี่ */}
-              <div style={{ top: sizes.margin, height: sizes.frame }}>
-                {each.kind === 'title' ? (
-                  <LeadFace slide={slide} unit={sizes.unit} />
-                ) : (
-                  <div className="fm-show-frame">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
-                    {url && <img src={url} alt={slide.caption ?? ''} draggable={false} />}
-                  </div>
-                )}
-              </div>
-              <Edges slide={slide} number={each.kind === 'title' ? undefined : each.slide + 1} sizes={sizes} />
-            </div>
-          )
-        })}
       </div>
 
       <div ref={sub} className="fm-show-sub" style={{ opacity: 0 }}>
@@ -367,6 +394,8 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
         {current?.note && <small>{current.note}</small>}
       </div>
 
+      {/* ฟิล์มแนวตั้งยาวเลยล่างจอ พื้นจางรองสรุปกับปุ่ม */}
+      {isTall && <div ref={foot} aria-hidden className="fm-show-foot" style={{ opacity: 0 }} />}
       <p ref={summary} className="fm-show-summary" style={{ opacity: 0, visibility: 'hidden' }}>
         <b>{places > 1 ? slides[0].year : slides[0].placeName}</b>
         {places > 1 ? `${places} สถานที่ ${slides.length} รูป` : slides[0].placeDates}
@@ -385,7 +414,13 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
       </div>
 
       <div ref={rehearsal} aria-hidden className="fm-show-rehearsal" style={{ display: 'none' }}>
-        <Rehearsal url={urls[slides[0].photoId]} sizes={sizes} holes={holes} />
+        <div className="fm-show-turn" style={isTall ? { width: view.width, height: view.height } : undefined}>
+          <Rehearsal url={urls[slides[0].photoId]} sizes={sizes} holes={holes} isTall={isTall} />
+        </div>
+        <div className="fm-show-sub">
+          <p>ซ้อม</p>
+          <small>ซ้อม</small>
+        </div>
       </div>
     </div>
   )

@@ -42,6 +42,31 @@ const SCREENS = [
 const cases = YEARS.flatMap(([name, slides]) => SCREENS.map(([width, height]) => ({ name, slides, width, height })))
 
 describe('ฉากจบของม้วนฟิล์ม', () => {
+  // มือถือแนวตั้ง ฟิล์มยาวตามแนวตั้งของจอ width ที่ส่งหักที่ของปุ่มแล้ว
+  const PHONES = [
+    [844 - 150, 390],
+    [640 - 150, 360],
+    [926 - 150, 428],
+  ]
+  it.each(YEARS.flatMap(([name, slides]) => PHONES.map(([width, height]) => ({ name, slides, width, height }))))(
+    '$name ฟิล์มแนวตั้ง $width x $height อยู่ในจอครบ ไม่ทับกัน และเล็กกว่าตอนไหล',
+    ({ slides, width, height }) => {
+      const film = buildFilm(slides, true)
+      expect(film.knots.find((knot) => knot.slide === 0 && knot.kind === 'photo')!.ratio).toBeCloseTo(slides[0].height / slides[0].width)
+      const sheet = endSheet(film, width, height, true)
+      const half = sheet.height * (0.5 + MARGIN)
+      const frames = sheet.rows.flatMap((row) => row.frames)
+      expect(frames.filter((frame) => film.knots[frame.knot].kind === 'photo').length).toBe(Math.min(slides.length, SHEET_LIMIT))
+      expect(Math.min(...frames.map((frame) => frame.x))).toBeGreaterThanOrEqual(0)
+      expect(Math.max(...frames.map((frame) => frame.x + frame.w))).toBeLessThanOrEqual(width)
+      expect(sheet.rows[0].y - half).toBeGreaterThanOrEqual(0)
+      const under = frames.some((frame) => frame.name !== undefined) ? sheet.gap : 0
+      expect(sheet.rows[sheet.rows.length - 1].y + half + under).toBeLessThanOrEqual(height)
+      expect(sheet.height).toBeLessThan(height * 0.74)
+      sheet.rows.slice(1).forEach((row, at) => expect(row.y - sheet.rows[at].y - half * 2).toBeCloseTo(sheet.gap))
+    },
+  )
+
   it.each(cases)('$name จอ $width x $height อยู่ในจอครบและไม่ทับกัน', ({ slides, width, height }) => {
     const film = buildFilm(slides)
     const sheet = endSheet(film, width, height)

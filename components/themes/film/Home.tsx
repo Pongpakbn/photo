@@ -9,13 +9,15 @@ import YearColorButton from '@/components/YearColorButton'
 import { rollPhotos } from '@/lib/film-roll'
 import { memoryName, pairGapText, pairSides, photoDate, photoHref } from '@/lib/memory-text'
 import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
+import { useIsPhone } from '@/lib/use-media'
 import { useYearWindow } from '@/lib/use-year-window'
 import Can from './Can'
 
 const YEARS_PER_PAGE = 5
+const PHONE_YEARS = 6 // มือถือแถวละสองม้วน
 
 export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel }: HomeProps) {
-  const { containerRef, onKeyDown, ...list } = useYearWindow(years, YEARS_PER_PAGE)
+  const { containerRef, onKeyDown, ...list } = useYearWindow(years, useIsPhone() ? PHONE_YEARS : YEARS_PER_PAGE)
 
   return (
     <main className="th-page fm-page">

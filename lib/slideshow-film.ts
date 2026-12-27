@@ -13,6 +13,7 @@ export const LEADER = 3
 export const HOLD = 2.4
 
 export const LEAD_RATIO = 1.5 // เฟรมการ์ดชื่อของสถานที่
+export const TALL_LEAD_RATIO = 0.8 // แบบเดียวกันบนฟิล์มแนวตั้ง
 export const TIMED_RATIO_LIMIT = 2.4 // รูปกว้างกว่านี้ยังวาดเต็มความกว้าง แต่คิดเวลาเท่านี้
 export const SHEET_LIMIT = 36 // รูปในฉากจบ
 export const MARGIN = 0.16 // ขอบฟิล์มบนล่างที่มีรูหนามเตย ข้างละกี่เท่าของความสูงรูป
@@ -25,7 +26,7 @@ const COAST = 0.35 // วินาทีที่ฟิล์มใช้ผ่�
 export type FilmKnot = {
   kind: 'title' | 'photo'
   slide: number // การ์ดชื่อคือรูปแรกของสถานที่
-  ratio: number // กว้างต่อสูงของเฟรม ตรงกับรูปจริง
+  ratio: number // ยาวตามแนวฟิล์มต่อขวางฟิล์ม ฟิล์มแนวนอนคือกว้างต่อสูงของรูป แนวตั้งคือสูงต่อกว้าง
   c: number // กลางเฟรมบนฟิล์ม
   ph: number // เฟสที่เฟรมถึงกลางจอ
   hold: boolean // มีโน้ต ฟิล์มชะลอให้อ่าน
@@ -82,7 +83,8 @@ export function filmPosition(film: Film, time: number): number {
   return at(end) + speed * COAST * (1 - Math.exp((end - time) / COAST))
 }
 
-export function buildFilm(slides: Slide[]): Film {
+// isTall คือมือถือแนวตั้ง ฟิล์มไหลจากล่างขึ้นบน รูปจึงกว้างเกือบเต็มจอ
+export function buildFilm(slides: Slide[], isTall = false): Film {
   const knots: FilmKnot[] = []
   let left = 0 // ขอบซ้ายของเฟรมถัดไปบนฟิล์ม
   let timedLeft = 0 // แบบเดียวกันแต่จำกัดความกว้างพาโนรามา ใช้คิดเฟส
@@ -97,8 +99,8 @@ export function buildFilm(slides: Slide[]): Film {
     timedLeft += counted + GAP
   }
   slides.forEach((slide, index) => {
-    if (slides[index - 1]?.placeId !== slide.placeId) add('title', index, LEAD_RATIO, false)
-    add('photo', index, ratioOf(slide), Boolean(slide.note))
+    if (slides[index - 1]?.placeId !== slide.placeId) add('title', index, isTall ? TALL_LEAD_RATIO : LEAD_RATIO, false)
+    add('photo', index, isTall ? 1 / ratioOf(slide) : ratioOf(slide), Boolean(slide.note))
   })
 
   const film = { knots }
@@ -134,12 +136,15 @@ export type SheetRow = { y: number; frames: SheetFrame[]; origin: number } // y 
 export type EndSheet = { rows: SheetRow[]; height: number; gap: number } // height คือความสูงรูป gap คือช่องสว่างใต้แต่ละเส้น (px)
 
 const SHEET = { width: 0.9, top: 0.035, height: 0.8, tallest: 0.24, widest: 0.3, gap: 0.24 } // gap เว้นให้เห็นพื้นระหว่างเส้น
+// ฟิล์มแนวตั้ง "สูง" คือด้านกว้างของจอ ไม่มีปุ่มอยู่ด้านนั้น ผู้เรียกหักที่ของปุ่มออกจากด้านยาวแล้ว
+const TALL_SHEET: typeof SHEET = { width: 0.94, top: 0.03, height: 0.94, tallest: 0.42, widest: 0.3, gap: 0.24 }
 const SMALLEST_NAMED = 0.085 // รูปเล็กกว่านี้ของจอ เลิกแยกแถวตามสถานที่
 const NAME_GAP = 26 // ช่องสว่างต้องสูงพอให้เขียนชื่อสถานที่ (px)
 
 // ฉากจบ: ฟิล์มวางเรียงกัน แถวละสถานที่ขึ้นด้วยเฟรมชื่อ ที่ที่รูปเยอะแบ่งหลายแถว
 // ที่มากจนรูปเล็กเกินไป เรียงรวมกันแล้วเขียนชื่อในช่องสว่างใต้รูปแรกของแต่ละที่แทนเฟรมชื่อ รูปสุดท้ายอยู่ท้ายแถวล่างสุดเสมอ กล้องถอยออกจากใบนั้น
-export function endSheet({ knots }: Pick<Film, 'knots'>, width: number, height: number): EndSheet {
+export function endSheet({ knots }: Pick<Film, 'knots'>, width: number, height: number, isTall = false): EndSheet {
+  const area = isTall ? TALL_SHEET : SHEET
   const photos = [...knots.keys()].filter((at) => knots[at].kind === 'photo')
   const picks = pickEvenly(photos, SHEET_LIMIT)
   picks[picks.length - 1] = photos[photos.length - 1]
@@ -150,13 +155,13 @@ export function endSheet({ knots }: Pick<Film, 'knots'>, width: number, height: 
     if (knot.kind === 'title') places.push([at])
     else if (picked.has(at)) places[places.length - 1].push(at)
   })
-  const named = arrange(knots, places.filter((place) => place.length > 1), width, height)
+  const named = arrange(knots, places.filter((place) => place.length > 1), width, height, area)
   if (named.height >= height * SMALLEST_NAMED) return named
 
   const firsts = new Set(places.map((place) => place[1])) // [0] คือการ์ดชื่อ
-  const sheet = arrange(knots, [picks], width, height, NAME_GAP)
+  const sheet = arrange(knots, [picks], width, height, area, NAME_GAP)
   for (const { frames } of sheet.rows) {
-    let right = width * (1 - (1 - SHEET.width) / 2)
+    let right = width * (1 - (1 - area.width) / 2)
     for (const frame of [...frames].reverse()) {
       if (!firsts.has(frame.knot)) continue
       frame.name = Math.max(0, right - frame.x)
@@ -167,7 +172,7 @@ export function endSheet({ knots }: Pick<Film, 'knots'>, width: number, height: 
 }
 
 // under คือความสูงขั้นต่ำของช่องใต้ทุกเส้นรวมเส้นล่างสุด ถ้ามีอะไรเขียนอยู่ในช่อง
-function arrange(knots: FilmKnot[], groups: number[][], width: number, height: number, under = 0): EndSheet {
+function arrange(knots: FilmKnot[], groups: number[][], width: number, height: number, area: typeof SHEET, under = 0): EndSheet {
   const widthOf = (row: number[]) => row.reduce((sum, at) => sum + knots[at].ratio + GAP, -GAP)
   const longest = Math.max(...groups.map(widthOf))
   let best: { rows: number[][]; size: number } = { rows: [], size: 0 }
@@ -175,20 +180,20 @@ function arrange(knots: FilmKnot[], groups: number[][], width: number, height: n
     const limit = longest / pieces
     const rows = groups.flatMap((group) => rowsOf(group.map((at) => knots[at].ratio), Math.ceil(widthOf(group) / limit - 1e-6)).map((row) => row.map((at) => group[at])))
     const size = Math.min(
-      height * SHEET.tallest,
-      width * SHEET.widest, // จอตั้งสูงมาก รูปฉากจบต้องเล็กกว่าตอนไหลเสมอ ไม่งั้นไม่มีระยะให้กล้องถอย
-      (width * SHEET.width) / Math.max(...rows.map(widthOf)),
-      (height * SHEET.height) / (rows.length * (1 + MARGIN * 2 + SHEET.gap) - (under ? 0 : SHEET.gap)),
-      (height * SHEET.height - rows.length * under) / (rows.length * (1 + MARGIN * 2)),
+      height * area.tallest,
+      width * area.widest, // จอตั้งสูงมาก รูปฉากจบต้องเล็กกว่าตอนไหลเสมอ ไม่งั้นไม่มีระยะให้กล้องถอย
+      (width * area.width) / Math.max(...rows.map(widthOf)),
+      (height * area.height) / (rows.length * (1 + MARGIN * 2 + area.gap) - (under ? 0 : area.gap)),
+      (height * area.height - rows.length * under) / (rows.length * (1 + MARGIN * 2)),
     )
     if (size > best.size) best = { rows, size }
   }
 
   const { rows, size } = best
   const left = (width - Math.max(...rows.map(widthOf)) * size) / 2 // ชิดซ้ายเสมอกัน เฟรมชื่อจึงเรียงเป็นคอลัมน์
-  const gap = Math.max(size * SHEET.gap, under)
+  const gap = Math.max(size * area.gap, under)
   const step = size * (1 + MARGIN * 2) + gap
-  const first = height * (SHEET.top + SHEET.height / 2) - (step * (rows.length - 1) + (under && gap)) / 2
+  const first = height * (area.top + area.height / 2) - (step * (rows.length - 1) + (under && gap)) / 2
   return {
     height: size,
     gap,

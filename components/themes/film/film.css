@@ -511,6 +511,132 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* แท็บเล็ตกับมือถือแนวนอน: ฟิล์มยังวางแนวนอน แค่ย่อให้พอดีจอ */
+@media (max-width: 1023px) {
+  .fm-year {
+    --cell: 25vw;
+    width: 100%;
+  }
+  .fm-names a {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .fm-today .fm-lead {
+    width: 34vw;
+  }
+  .fm-today .fm-pair {
+    width: min(54vw, var(--fh) * 2.35);
+  }
+  .fm-lead article {
+    padding: 6px 18px;
+  }
+  /* ช่องเลือกสีของสองม้วนซ้ายเปิดไปทางขวา ไม่งั้นล้นขอบจอ */
+  .fm-rolls > div:nth-child(-n + 2) .th-picker {
+    right: auto;
+    left: 0;
+  }
+}
+/* มือถือ: ฟิล์มท่อนใหญ่กับหน้าสถานที่ตั้งตรง รูหนามเตยอยู่ซ้ายขวา */
+@media (max-width: 767px) {
+  [data-theme="film"] {
+    --fm-hole-side: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 40' preserveAspectRatio='none'%3E%3Crect x='1' y='9' width='24' height='22' rx='5' fill='%23f4f1ea' stroke='%23000' stroke-opacity='.4'/%3E%3C/svg%3E");
+  }
+  .fm-today {
+    flex-direction: column;
+    gap: 27px;
+    width: auto;
+    height: auto;
+    margin: 12px 5% 0;
+    padding: 16px 30px 28px;
+  }
+  .fm-today::before,
+  .fm-today::after {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 8px;
+    width: 14px;
+    height: auto;
+    background: var(--fm-hole-side) 0 0 / 100% 24px repeat-y;
+    background-repeat: no-repeat round;
+  }
+  .fm-today::after {
+    right: 8px;
+    left: auto;
+  }
+  .fm-today .fm-frame {
+    width: 100%;
+    height: 64vw;
+  }
+  /* รูปอยู่บน การ์ดชื่ออยู่ล่าง ตัวพิมพ์ใต้รูปหลบให้ตัวพิมพ์เหนือการ์ด */
+  .fm-today .fm-frame:not(.fm-lead) {
+    order: -1;
+  }
+  .fm-today .fm-frame:not(.fm-lead) > .fm-print {
+    display: none;
+  }
+  .fm-today .fm-lead {
+    height: auto;
+  }
+  .fm-lead article {
+    height: auto;
+    padding: 14px 18px;
+  }
+  .fm-lead h1 {
+    font-size: 34px;
+  }
+
+  .fm-rolls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+  .fm-roll {
+    --u: calc(100cqw / 280);
+  }
+  .fm-rolls > div .th-picker,
+  .fm-rolls > div:nth-child(2) .th-picker {
+    right: 0;
+    left: auto;
+  }
+  .fm-rolls > div:nth-child(odd) .th-picker {
+    right: auto;
+    left: 0;
+  }
+
+  .fm-year {
+    --cell: 33.334vw;
+    --fh: calc(var(--fw) * 0.74);
+  }
+  .fm-cut {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fm-names {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .fm-strip {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin-top: 0;
+    padding: 6px 34px 22px;
+    overflow: visible;
+    background:
+      var(--fm-hole-side) 9px 0 / 16px 27px repeat-y,
+      var(--fm-hole-side) calc(100% - 9px) 0 / 16px 27px repeat-y,
+      #150e0a;
+  }
+  .fm-cell {
+    padding-bottom: 0;
+  }
+  .fm-edge {
+    height: auto;
+    padding-top: 12px;
+  }
+}
+
 /* ฉากฉายรูป (SlideshowStage) ถอดจาก docs/design/slideshow.html#film พื้นสีเดียวกับหน้าอื่นของธีม ฟิล์มเป็นของสีดำวางอยู่บนนั้น
    --h คือหน่วยของฟิล์ม (px) --grain กับ --rail คือลายที่ฉากสร้างเอง */
 .fm-show {
@@ -520,6 +646,24 @@
   background: var(--color-page);
   color: var(--color-ink);
   user-select: none;
+}
+/* มือถือแนวตั้ง ฟิล์มไหลขึ้น: ทั้งม้วนสลับแกนนอนกับแกนตั้ง ของในเฟรมสลับกลับอีกครั้งจึงตั้งตรง สูตรการไหลใช้ชุดเดิม */
+.fm-show-turn {
+  position: absolute;
+  inset: 0;
+}
+[data-tall] .fm-show-turn {
+  inset: 0 auto auto 0;
+}
+[data-tall] .fm-show-turn,
+.fm-show-upright {
+  transform: matrix(0, 1, 1, 0, 0, 0);
+  transform-origin: 0 0;
+}
+.fm-show-upright {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 .fm-show-band {
   position: absolute;
@@ -727,6 +871,7 @@
 }
 .fm-show-tag {
   display: flex;
+  height: 100%;
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
@@ -786,4 +931,50 @@
   inset: 0;
   opacity: 0.004; /* 0 เบราว์เซอร์ไม่วาด */
   pointer-events: none;
+}
+@media (max-width: 767px) {
+  .fm-show-lead i,
+  .fm-show-lead em {
+    font-size: max(14px, calc(var(--h) * 0.043));
+  }
+  .fm-show-sub {
+    right: 5%;
+    left: 5%;
+  }
+}
+[data-tall] .fm-show-strip {
+  --bleed: 60vh;
+}
+/* ตัวพิมพ์ขอบฟิล์มอ่านจากบนลงล่างตามแนวฟิล์ม */
+[data-tall] .fm-show-edge,
+[data-tall] .fm-show-name {
+  transform: scaleY(-1);
+}
+[data-tall] .fm-show-tag {
+  padding: 0 6px 0 8px;
+}
+[data-tall] .fm-show-tag b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-tall] .fm-show-tag i {
+  display: none;
+}
+.fm-show-foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 190px;
+  background: linear-gradient(transparent, var(--color-page) 34%);
+  pointer-events: none;
+}
+/* จอตั้ง ข้างปุ่มตอนจบไม่พอ สรุปจึงอยู่เหนือปุ่ม */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .fm-show-summary {
+    right: 5%;
+    bottom: 88px;
+    max-width: none;
+    text-align: center;
+  }
 }

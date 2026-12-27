@@ -61,13 +61,14 @@ export type StageHandle = {
 export type StageProps = {
   slides: Slide[] // note มีเฉพาะตอนเปิดปุ่ม "โน้ต"
   timeline: Timeline
+  isTall: boolean // มือถือแนวตั้ง
   urls: PhotoUrls // รูปที่ถอดรหัสแล้ว เป็นรูปเต็มถ้ามาแล้ว ไม่งั้นรูปย่อ ใบที่ไม่มีคือยังไม่มาหรือถูกลบ
   onNeedThumbs: (photoIds: string[]) => void // รูปย่อที่ต้องใช้เพิ่มจากใบรอบรูปปัจจุบัน ส่งชุดที่ต้องใช้ตอนนี้ทั้งหมด
   ref: Ref<StageHandle>
 }
 
 export type SlideshowStage = {
-  buildTimeline: (slides: Slide[]) => Timeline
+  buildTimeline: (slides: Slide[], isTall: boolean) => Timeline // isTall คือมือถือแนวตั้ง หมุนจอระหว่างฉายแล้วสร้างใหม่
   Stage: ComponentType<StageProps>
   hasNotes?: boolean // ฉากแสดงโน้ตหลังรูปได้ ปุ่ม "โน้ต" จึงขึ้นเมื่อชุดรูปมีโน้ต
 }
