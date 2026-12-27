@@ -7,7 +7,7 @@ import { MONTH_NAMES } from '@/lib/thai-date'
 import type { PlaceProps, ViewPhoto } from '@/lib/themes'
 import { useIsPhone } from '@/lib/use-media'
 import { useBoxSize, useNearPhotos, useRevealPhoto } from '@/lib/use-near-photos'
-import { fillHeight, frameRatio, groupByDay, packDayRows, THUMB_WIDTH } from '@/lib/wall'
+import { fillHeight, frameRatio, groupByDay, packDayRows, singleRows, THUMB_WIDTH } from '@/lib/wall'
 
 const PRINT_EDGE = 16 // ขอบกระดาษซ้ายรวมขวา ต้องตรงกับ .pc-print
 const GAP = 20
@@ -15,25 +15,24 @@ const GAP = 20
 export default function Place({ place, photos, thumbUrls, fullUrls, onNeedThumbs, onNeedFull, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
   const { element, setElement, size } = useBoxSize()
   // จอแคบเตี้ยลงจนรูป 3:2 ลงแถวละสองใบ
-  const pairHeight = (((size?.width ?? 0) - GAP) / 2 - PRINT_EDGE) / 1.5
+  const pairHeight = (((size?.width ?? 0) - GAP * 3) / 2 - PRINT_EDGE) / 1.5
   const height = Math.round(Math.min(230, pairHeight, Math.max(150, (size?.viewportHeight ?? 0) * 0.22)))
-  const isPhone = useIsPhone() // มือถือแถวละใบ รูปกว้างเต็มจอ
-  const widthOf = (photo: ViewPhoto) => (isPhone ? size!.width : Math.round(height * frameRatio(photo.width, photo.height)) + PRINT_EDGE)
+  const widthOf = (photo: ViewPhoto) => Math.round(height * frameRatio(photo.width, photo.height)) + PRINT_EDGE
   const groups = groupByDay(photos)
   // ทุกแถวขยายให้เต็มความกว้าง ยกเว้นแถวสุดท้าย
-  const widths = new Map<string, number>()
-  const rows = (size ? packDayRows(groups, widthOf, size.width, GAP) : []).map((segments, index, all) => {
-    const inRow = segments.flatMap((segment) => segment.photos)
-    const ratios = inRow.map((photo) => frameRatio(photo.width, photo.height))
-    const rowHeight = isPhone
-      ? Math.floor(Math.min((size!.width - PRINT_EDGE) / ratios[0], size!.viewportHeight * 0.72))
-      : index < all.length - 1
-        ? fillHeight(ratios, size!.width, height, GAP, PRINT_EDGE)
-        : height
-    inRow.forEach((photo, at) => widths.set(photo.id, Math.floor(rowHeight * ratios[at])))
-    const ids = inRow.map((photo) => photo.id)
-    return { key: ids[0], segments, ids, height: rowHeight }
-  })
+  function wideRows() {
+    const widths = new Map<string, number>()
+    const rows = (size ? packDayRows(groups, widthOf, size.width, GAP) : []).map((segments, index, all) => {
+      const inRow = segments.flatMap((segment) => segment.photos)
+      const ratios = inRow.map((photo) => frameRatio(photo.width, photo.height))
+      const rowHeight = index < all.length - 1 ? fillHeight(ratios, size!.width, height, GAP, PRINT_EDGE) : height
+      inRow.forEach((photo, at) => widths.set(photo.id, Math.floor(rowHeight * ratios[at])))
+      const ids = inRow.map((photo) => photo.id)
+      return { key: ids[0], segments, ids, height: rowHeight }
+    })
+    return { rows, widths }
+  }
+  const { rows, widths } = useIsPhone() ? singleRows(groups, size?.width ?? 0, PRINT_EDGE, (size?.viewportHeight ?? 0) * 0.72) : wideRows()
   const numberOf = new Map(photos.map((photo, index) => [photo.id, index + 1]))
 
   useNearPhotos({

@@ -120,6 +120,9 @@ describe('ท่าแผ่นกับรูป', () => {
     [1024, 768],
     [1440, 900],
     [1920, 1080],
+    [390, 844],
+    [768, 1024],
+    [844, 390],
   ])('จอ %ix%i รูปใหญ่กับช่องอยู่ในแผ่น', (width, height) => {
     const screen = { width, height }
     const sheet = sheetBox(screen)
@@ -170,6 +173,25 @@ describe('ของที่ต้องวาดและแผ่นจบ', (
       expect(x + w / 2).toBeLessThan(sheet.w)
       expect(y - h / 2).toBeGreaterThan(sheet.h * 0.14)
       expect(y + h / 2).toBeLessThan(sheet.h)
+    }
+  })
+
+  it.each([
+    [390, 844],
+    [360, 740],
+    [844, 390],
+  ])('มือถือ %ix%i แผ่นจบไม่ทับสรุปกับปุ่ม', (width, height) => {
+    const screen = { width, height }
+    const sheet = sheetBox(screen)
+    for (const counts of [[5], [40], [5, 5, 5, 5, 5, 5, 5]]) {
+      const slides = placesOf(counts)
+      const scene = buildScrapbook(slides)
+      for (const { x, y, w, h } of endBoxes(scene, slides, screen)) {
+        expect(x - w / 2).toBeGreaterThan(0)
+        expect(x + w / 2).toBeLessThan(sheet.w)
+        expect(sheet.y + y - h / 2).toBeGreaterThan(40)
+        expect(sheet.y + y + h / 2).toBeLessThan(height - 66)
+      }
     }
   })
 })

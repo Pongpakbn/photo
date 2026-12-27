@@ -3,6 +3,7 @@
 export const PRINT_EDGE = 14 // ขอบขาวซ้ายรวมขวา ต้องตรงกับ .sb-mount
 export const LEAF_LEFT = 62 // ขอบหน้าสมุดด้านที่ร้อยห่วง
 export const LEAF_RIGHT = 34
+export const PHONE_LEAF = [34, 14] // ขอบซ้ายกับขวาของมือถือ
 export const GAP = 26
 
 // ตัวเลขคงที่จากรหัส ใช้แทนการสุ่ม รูปเดิมจึงเอียงและติดแบบเดิมเสมอ

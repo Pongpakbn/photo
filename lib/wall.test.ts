@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fillDayRows, fillHeight, frameRatio, groupByDay, justifyRows, MAX_RATIO, MIN_RATIO, packDayRows, packRows } from './wall'
+import { fillDayRows, fillHeight, frameRatio, groupByDay, justifyRows, MAX_RATIO, MIN_RATIO, packDayRows, packRows, singleRows } from './wall'
 
 describe('กรอบรูปบนผนัง', () => {
   it('อยู่ในช่วง 3:4 ถึง 16:9 รูปนอกช่วงใช้ขอบของช่วง', () => {
@@ -174,5 +174,25 @@ describe('fillDayRows', () => {
 
   it('ยังไม่รู้ความกว้าง ยังไม่จัดแถว', () => {
     expect(run([3], 0).rows).toEqual([])
+  })
+})
+
+describe('singleRows', () => {
+  const photo = (id: string, width: number, height: number) => ({ id, width, height })
+
+  it('แถวละใบ กว้างเต็ม ใบสูงไม่เกินที่กำหนด ป้ายวันอยู่ใบแรกของวัน', () => {
+    const groups = [
+      { key: 'd1', label: '1 ม.ค.', photos: [photo('a', 1500, 1000), photo('b', 1000, 2000)] },
+      { key: 'd2', label: '2 ม.ค.', photos: [photo('c', 1000, 1000)] },
+    ]
+    const { rows, widths } = singleRows(groups, 316, 16, 350)
+    expect(rows.map((row) => row.ids)).toEqual([['a'], ['b'], ['c']])
+    expect(rows.map((row) => row.segments[0].isStart)).toEqual([true, false, true])
+    expect(rows.map((row) => row.height)).toEqual([200, 350, 300])
+    expect([...widths.values()]).toEqual([300, 262, 300])
+  })
+
+  it('ยังไม่รู้ความกว้าง ยังไม่จัดแถว', () => {
+    expect(singleRows([{ key: 'd1', photos: [photo('a', 1, 1)] }], 0, 16, 350).rows).toEqual([])
   })
 })

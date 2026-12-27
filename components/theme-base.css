@@ -422,3 +422,16 @@
   white-space: nowrap;
   translate: -50% 0;
 }
+
+/* มือถือแนวนอน สรุปตอนจบเหลือบรรทัดเดียว */
+@media (max-width: 1023px) and (max-height: 500px) {
+  .th-show-summary {
+    z-index: 1;
+    font-size: 15px;
+  }
+  .th-show-summary b {
+    display: inline;
+    margin-right: 10px;
+    font-size: min(24px, var(--fit));
+  }
+}

@@ -2,7 +2,7 @@
 // เป็น pure function ทุกท่าคำนวณจากเวลา ขนาดเป็น px ของจอ ตำแหน่งรูปนับจากมุมซ้ายบนของแผ่น
 import type { Slide } from './slideshow'
 import {
-  clamp, ease, END_READY, lerp, noteTime, noteTurn, placeNumbers, printSize, ratioOf, readTime, spreadBoxes, spreadPhotos,
+  clamp, ease, END_READY, isTall, lerp, noteTime, noteTurn, placeNumbers, printSize, ratioOf, readTime, spreadBoxes, spreadPhotos,
   type Box, type PrintSize, type Spread, type View,
 } from './slideshow-spread'
 import { jitter } from './slideshow-table'
@@ -82,7 +82,10 @@ export function buildScrapbook(slides: Slide[]): ScrapbookScene {
   return { pages, photos, timeline, endSegment, spread: spreadPhotos(slides) }
 }
 
-export function sheetBox({ width, height }: View) {
+export function sheetBox(view: View) {
+  const { width, height } = view
+  // จอตั้ง แผ่นเกือบเต็มจอ เว้นซ้ายให้ห่วง ล่างให้ปุ่ม
+  if (isTall(view)) return { x: Math.round(width * 0.065), y: Math.round(height * 0.03), w: Math.round(width * 0.89), h: Math.round(height * 0.8) }
   const w = Math.round(width * 0.82)
   const h = Math.round(height * 0.86)
   return { x: Math.round((width - w) / 2), y: Math.round(height * 0.035), w, h }
@@ -90,7 +93,7 @@ export function sheetBox({ width, height }: View) {
 
 export function mountSize(slide: Slide, view: View): PrintSize {
   const { w, h } = sheetBox(view)
-  return printSize(slide, { width: w, height: h }, { w: 0.86, h: 0.83 })
+  return printSize(slide, { width: w, height: h }, { w: isTall(view) ? 0.92 : 0.86, h: 0.83 }, isTall(view))
 }
 
 // พื้นที่วางรูปในแผ่น ใต้ชื่อสถานที่
@@ -114,7 +117,9 @@ export function slotBoxes(page: AlbumPage, slides: Slide[], view: View): Box[] {
 export function endBoxes({ spread }: ScrapbookScene, slides: Slide[], view: View): Box[] {
   const { w, h } = sheetBox(view)
   const ratios = spread.groups.map(([index]) => (spread.isPiles ? 1.3 : ratioOf(slides[index])))
-  return spreadBoxes(ratios, { x: w / 2, y: h * 0.565, w: w * 0.93, h: h * 0.79 }, w * 0.014, spread.isPiles ? PILE_LABEL : 0)
+  // มือถือแนวนอน สรุปเหลือบรรทัดเดียวและปุ่มทับล่างแผ่น
+  const area = view.height < 500 ? { y: 0.51, h: 0.7 } : { y: 0.565, h: 0.79 }
+  return spreadBoxes(ratios, { x: w / 2, y: h * area.y, w: w * 0.93, h: h * area.h }, w * (isTall(view) ? 0.035 : 0.014), spread.isPiles ? PILE_LABEL : 0)
 }
 
 export function sheetPose(page: AlbumPage, time: number, view: View): SheetPose {

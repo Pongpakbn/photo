@@ -5,16 +5,22 @@ import PlaceActions from '@/components/PlaceActions'
 import ThemeHeader from '@/components/ThemeHeader'
 import { countLetters, MONTH_NAMES } from '@/lib/thai-date'
 import type { PlaceProps } from '@/lib/themes'
+import { useIsPhone } from '@/lib/use-media'
 import { useBoxSize, useNearPhotos, useRevealPhoto } from '@/lib/use-near-photos'
-import { fillDayRows, groupByDay, THUMB_WIDTH } from '@/lib/wall'
-import { attachOf, GAP, LEAF_LEFT, LEAF_RIGHT, PRINT_EDGE, splitLeaves, tiltOf } from './layout'
+import { fillDayRows, groupByDay, singleRows, THUMB_WIDTH } from '@/lib/wall'
+import { attachOf, GAP, LEAF_LEFT, LEAF_RIGHT, PHONE_LEAF, PRINT_EDGE, splitLeaves, tiltOf } from './layout'
 import { Clip, Flight, TORN } from './Paper'
 
 export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls, onNeedFull, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
   const { element, setElement, size } = useBoxSize()
   const target = Math.round(Math.min(290, Math.max(160, (size?.viewportHeight ?? 0) * 0.27)))
   const groups = groupByDay(photos)
-  const { rows, widths } = fillDayRows(groups, size ? size.width - LEAF_LEFT - LEAF_RIGHT : 0, target, GAP, PRINT_EDGE, 1.9)
+  const isPhone = useIsPhone()
+  const [left, right] = isPhone ? PHONE_LEAF : [LEAF_LEFT, LEAF_RIGHT]
+  const inner = size ? size.width - left - right : 0
+  const { rows, widths } = isPhone
+    ? singleRows(groups, inner, PRINT_EDGE, (size?.viewportHeight ?? 0) * 0.68)
+    : fillDayRows(groups, inner, target, GAP, PRINT_EDGE, 1.9)
   const leaves = splitLeaves(rows)
   const numberOf = new Map(photos.map((photo, index) => [photo.id, index + 1]))
   const days = groups.flatMap((group) => (group.key !== 'manual' && group.key !== 'undated' && group.label) || [])
@@ -72,7 +78,7 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls
 
       <div ref={setElement} className="sb-sheets">
         {(leaves.length ? leaves : [[]]).map((leaf, at) => (
-          <div key={leaf[0]?.key ?? 'empty'} className="sb-kraft sb-sheet" style={{ padding: `26px ${LEAF_RIGHT}px 26px ${LEAF_LEFT}px` }}>
+          <div key={leaf[0]?.key ?? 'empty'} className="sb-kraft sb-sheet" style={{ padding: `26px ${right}px 26px ${left}px` }}>
             <span aria-hidden className="sb-rings" />
             {at === 0 && head}
             {leaf.map((row) => (
