@@ -44,6 +44,12 @@ describe.each(ROOMS)('จอที่มีที่ว่าง $width x $heigh
   })
 })
 
+it('รูปแนวนอนสัดส่วนต่างกันเล็กน้อย ขอบซ้ายขวาตรงกันทุกแถว', () => {
+  const { rows } = pageLayout(photosOf([[1370, 1000], [1500, 1000]], 2), 450, 550)
+  expect(rows).toHaveLength(2)
+  expect(Math.abs(rows[0].widths[0] - rows[1].widths[0])).toBeLessThanOrEqual(1)
+})
+
 it('รูปเดียวใหญ่สุดที่ลงหน้าได้', () => {
   expect(pageLayout(photosOf([[1500, 1000]], 1), 420, 600)).toEqual({ width: 420, rows: [{ ids: ['p0'], height: 280, widths: [420] }] })
   expect(pageLayout([], 420, 600).rows).toEqual([])

@@ -7,6 +7,7 @@ export const CAPTION = 50 // ที่ของคำบรรยายใต้
 export const ROW_GAP = 12
 const PER_PAGE = 3 // รูปต่อหน้ามากสุด เกินนี้ขึ้นหน้าคู่ใหม่
 const TALL_PAGE = 430 // หน้าเตี้ยกว่านี้ลงได้แค่สองรูป ไม่อย่างนั้นรูปเล็กเกินไป
+const ALIGNED_BONUS = 1.12
 const HEAD = 78 // ขอบบนกับบรรทัดหัวหน้า ตรงกับ .mz-page
 const FOOT = 40 // เลขหน้า
 
@@ -42,10 +43,12 @@ export function pageLayout(photos: LayoutPhoto[], width: number, height: number)
     const alignedWidth = Math.min(width, fullWidth)
     const most = sums.map((ratios, at) => (width - gaps[at]) / ratios)
     const level = levelOf(most, room)
-    // แบบแรกทุกแถวกว้างเท่ากัน แบบหลังทุกแถวสูงเท่ากันเท่าที่กว้างพอ ใช้เมื่อมีรูปผอมคู่กับรูปกว้างมาก
-    for (const heights of [sums.map((ratios, at) => (alignedWidth - gaps[at]) / ratios), most.map((tallest) => Math.min(tallest, level))]) {
+    // แบบแรกทุกแถวกว้างเท่ากัน ขอบรูปตรงกัน แบบหลังทุกแถวสูงเท่ากันเท่าที่กว้างพอ ใช้เมื่อได้รูปใหญ่กว่าชัดเจน เช่นรูปผอมคู่กับรูปกว้างมาก
+    const aligned = sums.map((ratios, at) => (alignedWidth - gaps[at]) / ratios)
+    const leveled = most.map((tallest) => Math.min(tallest, level))
+    for (const [heights, weight] of [[aligned, ALIGNED_BONUS], [leveled, 1]] as const) {
       // รวมด้านไม่ใช่พื้นที่ รูปในหน้าจึงขนาดใกล้กัน ไม่ใช่ใหญ่ใบเดียวแล้วที่เหลือจิ๋ว
-      const score = Math.min(...heights) >= 1 ? split.reduce((sum, row, at) => sum + row.reduce((total, photo) => total + heights[at] * Math.sqrt(ratioOf(photo)), 0), 0) : 0
+      const score = Math.min(...heights) >= 1 ? split.reduce((sum, row, at) => sum + row.reduce((total, photo) => total + heights[at] * Math.sqrt(ratioOf(photo)), 0), 0) * weight : 0
       if (score <= best.score) continue
       const rows = split.map((row, at) => ({
         ids: row.map(({ id }) => id),
