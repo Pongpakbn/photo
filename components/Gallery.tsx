@@ -6,11 +6,18 @@ import HomeHeader from '@/components/HomeHeader'
 import HomeSpace from '@/components/HomeSpace'
 import { useThemeState } from '@/components/ThemeProvider'
 import { BOOK_HREF } from '@/lib/routes'
+import { storeTheme, type ThemeId } from '@/lib/theme-choice'
 import { THEMES } from '@/lib/themes'
 
 // หน้าแรกบนจอกว้าง: เห็นหน้าตาทุกแบบเป็นตาราง เพิ่มกี่แบบก็เรียงต่อไปได้ กดโลโก้จากที่ไหนก็กลับมาที่นี่
 export default function Gallery({ backupPanel }: { backupPanel: ReactNode }) {
   const { chosenId, select } = useThemeState()
+
+  // select จดค่าหลังโหลดธีมเสร็จ แท็บใหม่อาจเปิดก่อนนั้น จึงจดให้ทันที
+  function pick(id: ThemeId, isNewTab: boolean) {
+    if (isNewTab) storeTheme(id)
+    select(id)
+  }
 
   return (
     <>
@@ -30,9 +37,9 @@ export default function Gallery({ backupPanel }: { backupPanel: ReactNode }) {
                 {/* หน้าสมุดรอจนธีมที่กดโหลดเสร็จ โหลดไม่สำเร็จก็ใช้ตัวเดิมและบอกผู้ใช้ */}
                 <Link
                   href={BOOK_HREF}
-                  onClick={() => select(theme.id)}
+                  onClick={(event) => pick(theme.id, event.ctrlKey || event.metaKey || event.shiftKey)}
                   // คลิกกลางเปิดแท็บใหม่ไม่เรียก onClick ต้องจำที่เลือกไว้ให้แท็บนั้นด้วย
-                  onAuxClick={(event) => event.button === 1 && select(theme.id)}
+                  onAuxClick={(event) => event.button === 1 && pick(theme.id, true)}
                   className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-3 text-center font-medium shadow-button transition-transform hover:-translate-y-1 focus-visible:outline-3 focus-visible:outline-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- ภาพตัวอย่างคงที่ ไม่ต้องย่อ */}
