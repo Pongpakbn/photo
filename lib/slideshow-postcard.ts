@@ -2,7 +2,7 @@
 // เป็น pure function ทุกท่าคำนวณจากเวลา ขนาดเป็น px ของจอที่ส่งเข้ามา
 import type { Slide } from './slideshow'
 import { segmentAt, toTimeline, type Segment, type Timeline } from './slideshow-timeline'
-import { clamp, ease, lerp, noteTime, noteTurn, printSize, readTime, spreadPhotos, SPREAD_MOVE, STAGGER, type PrintSize, type View } from './slideshow-spread'
+import { clamp, ease, isTall, lerp, noteTime, noteTurn, printSize, readTime, spreadPhotos, SPREAD_MOVE, STAGGER, type PrintSize, type View } from './slideshow-spread'
 import { jitter } from './slideshow-table'
 
 export const MOVE = 0.85 // วินาทีที่การ์ดใช้เลื่อนเข้าหรือเลื่อนไปกอง
@@ -56,14 +56,17 @@ export function buildPostcards(slides: Slide[]): PostcardScene {
 }
 
 export function cardSize(card: PostCard, slide: Slide, view: View): PrintSize {
-  if (card.kind === 'photo') return printSize(slide, view, { w: 0.62, h: 0.74 })
-  const w = Math.round(Math.min(view.width * 0.56, view.height * 0.66 * 1.45))
-  return { w, h: Math.round(w / 1.45), pic: { w: 0, h: 0 }, pad: 0, band: 0 }
+  const tall = isTall(view)
+  if (card.kind === 'photo') return printSize(slide, view, tall ? { w: 0.9, h: 0.66 } : { w: 0.62, h: 0.74 }, tall)
+  const ratio = tall ? 1.2 : 1.45
+  const w = Math.round(Math.min(view.width * (tall ? 0.9 : 0.56), view.height * 0.66 * ratio))
+  return { w, h: Math.round(w / ratio), pic: { w: 0, h: 0 }, pad: 0, band: 0 }
 }
 
 // ช่องของภาพรวม: เลือกจำนวนคอลัมน์ที่การ์ดใหญ่ที่สุด แถวสุดท้ายอยู่กลาง
 function spreadCell(count: number, at: number, largest: { w: number; h: number }, { width, height }: View) {
-  const area = { w: width * 0.92, h: height * 0.7 }
+  const isShort = height < 500 // มือถือแนวนอน เว้นล่างจอให้ปุ่ม
+  const area = { w: width * 0.92, h: height * (isShort ? 0.62 : 0.7) }
   let best = { columns: 1, scale: 0 }
   for (let columns = 1; columns <= count; columns += 1) {
     const rows = Math.ceil(count / columns)
@@ -76,7 +79,7 @@ function spreadCell(count: number, at: number, largest: { w: number; h: number }
   const inRow = row === rows - 1 ? count - row * columns : columns
   return {
     x: width / 2 + ((at % columns) - (inRow - 1) / 2) * (area.w / columns),
-    y: height * 0.17 + (row + 0.5) * (area.h / rows),
+    y: height * (isShort ? 0.16 : 0.17) + (row + 0.5) * (area.h / rows),
     w: area.w / columns,
     h: area.h / rows,
     scale: Math.min(0.72, best.scale),
@@ -95,7 +98,8 @@ function deskPose(scene: PostcardScene, index: number, time: number, view: View,
   const { cards, timeline } = scene
   const card = cards[index]
   const at = timeline.segments[card.segment].at + (index === 0 ? LEAD : 0)
-  const rest = { x: view.width / 2, y: view.height * 0.47, scale: 1, rotate: jitter(index + 0.2) * 1.8, opacity: 1, turn: 0 }
+  const tall = isTall(view)
+  const rest = { x: view.width / 2, y: view.height * (tall ? 0.5 : 0.47), scale: 1, rotate: jitter(index + 0.2) * 1.8, opacity: 1, turn: 0 }
   if (time < at) return { ...rest, opacity: 0 }
 
   const next = cards[index + 1]
@@ -104,11 +108,11 @@ function deskPose(scene: PostcardScene, index: number, time: number, view: View,
     const enter = ease((time - at) / MOVE)
     return { ...rest, x: lerp(view.width + size.w * 0.6, rest.x, enter), rotate: lerp(9, rest.rotate, enter) }
   }
-  // กองอยู่ซ้ายของจอ
+  // กองอยู่ซ้ายของจอ จอตั้งอยู่บน
   const pile = {
-    x: view.width * 0.15 + jitter(index + 0.5) * view.width * 0.025,
-    y: view.height * 0.47 + jitter(index + 0.8) * view.height * 0.07,
-    scale: 0.46,
+    x: tall ? view.width * (0.5 + jitter(index + 0.5) * 0.14) : view.width * 0.15 + jitter(index + 0.5) * view.width * 0.025,
+    y: tall ? view.height * (0.15 + jitter(index + 0.8) * 0.02) : view.height * 0.47 + jitter(index + 0.8) * view.height * 0.07,
+    scale: tall ? 0.4 : 0.46,
     rotate: jitter(index + 0.9) * 9,
   }
   const back = ease((time - retiredAt) / MOVE)

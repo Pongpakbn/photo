@@ -11,13 +11,16 @@ import type { PlaceWithPhotos } from '@/lib/store'
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
+import { useIsPhone } from '@/lib/use-media'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
 import { BOOK_HREF } from '@/lib/routes'
 
 const FOLDS = [MONTHS.slice(0, 4), MONTHS.slice(4, 8), MONTHS.slice(8)]
+const PHONE_FOLDS = [MONTHS.slice(0, 3), MONTHS.slice(3, 6), MONTHS.slice(6, 9), MONTHS.slice(9)]
 
 export default function Year({ year, color, places, thumbUrls, onPlay }: YearProps) {
   useFocusMonth(year)
+  const folds = useIsPhone() ? PHONE_FOLDS : FOLDS
 
   return (
     <main className="th-page pc-year-page">
@@ -27,8 +30,8 @@ export default function Year({ year, color, places, thumbUrls, onPlay }: YearPro
         add={`/add?year=${year}`}
       />
       <YearTitle year={year} color={color} />
-      {/* โปสการ์ดพับแถบละสี่หน้า รอยพับสลับขึ้นลง */}
-      {FOLDS.map((months) => (
+      {/* โปสการ์ดพับแถบละสี่หน้า มือถือแถบละสาม รอยพับสลับขึ้นลง */}
+      {folds.map((months) => (
         <div key={months[0]} className="pc-fold">
           {months.map((month) => (
             <Month key={month} year={year} month={month} places={places.filter((place) => place.month === month)} thumbUrls={thumbUrls} />

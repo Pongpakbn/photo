@@ -9,7 +9,7 @@ const HIDDEN_THEME_IDS: readonly ThemeId[] = ['classic', 'minimal']
 export const THEME_IDS: readonly ThemeId[] = ALL_THEME_IDS.filter((id) => !HIDDEN_THEME_IDS.includes(id))
 
 // ธีมที่จัดหน้าสำหรับจอแคบแล้ว ที่เหลือใช้ classic บนจอแคบไปก่อน
-export const NARROW_THEME_IDS: readonly ThemeId[] = ['polaroid', 'film']
+export const NARROW_THEME_IDS: readonly ThemeId[] = ['polaroid', 'film', 'postcard']
 
 export const DEFAULT_THEME_ID: ThemeId = 'polaroid'
 export const COMPACT_THEME_ID: ThemeId = 'classic' // ใช้แทนธีมที่ยังไม่พร้อมบนจอแคบ และเมื่อโหลดธีมที่เลือกไม่ได้

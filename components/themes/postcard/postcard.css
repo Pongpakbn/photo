@@ -58,6 +58,9 @@
   justify-content: flex-end;
   text-align: right;
 }
+.pc-sides i {
+  font-style: normal;
+}
 .pc-sides small {
   display: block;
   color: var(--color-on-print-muted);
@@ -369,6 +372,117 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* แท็บเล็ตกับมือถือแนวนอน: โครงเดิม กดง่ายขึ้น */
+@media (max-width: 1023px) {
+  .pc-behind {
+    padding-left: 25%;
+  }
+  .pc-panel .th-place,
+  .pc-panel .th-more {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+/* มือถือ: การ์ดสองใบวันนี้เรียงลงมา ใบล่างโผล่จากใต้รูป แสตมป์แถวละสาม */
+@media (max-width: 767px) {
+  .pc-home {
+    margin: 0 5%;
+  }
+  .pc-today {
+    height: auto;
+    margin-top: 14px;
+  }
+  .pc-front {
+    position: relative;
+    left: 0;
+    grid-template-rows: 62vw auto;
+    width: 100%;
+    height: auto;
+    padding: 10px 10px 0;
+    rotate: -1deg;
+  }
+  .th-page .pc-sides {
+    font-size: 14px;
+  }
+  .pc-sides small i {
+    display: none;
+  }
+  .pc-sides small span {
+    display: block;
+  }
+  .pc-behind {
+    position: relative;
+    inset: auto;
+    margin: -16px 0 0 5%;
+    padding: 34px 18px 18px;
+    rotate: 1.2deg;
+  }
+  .pc-stamp {
+    position: absolute;
+    top: 24px;
+    right: 12px;
+    width: 132px;
+  }
+  .pc-behind h1 {
+    display: flex;
+    align-items: flex-end;
+    min-height: 84px;
+    padding-right: 128px;
+    font-size: 27px;
+  }
+
+  .pc-years {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 14px;
+  }
+  .pc-perf {
+    --r: 3.5px;
+    padding: 9px 9px 4px;
+  }
+  .pc-year-photo {
+    height: 25vw;
+  }
+  .pc-perf b {
+    font-size: 23px;
+  }
+  .pc-year .th-picker {
+    right: auto;
+    left: 0;
+  }
+  .pc-year:nth-child(3n + 2) .th-picker {
+    left: 50%;
+    translate: -50% 0;
+  }
+  .pc-year:nth-child(3n) .th-picker {
+    right: 0;
+    left: auto;
+  }
+
+  .pc-fold {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 4% 8px;
+  }
+  .pc-sheet {
+    height: 36vw;
+  }
+  .pc-shots {
+    gap: 3px;
+    margin: 7px 7px 0;
+  }
+  .th-page .pc-month-name {
+    padding: 5px 9px 7px;
+    font-size: 14px;
+  }
+  .pc-panel .th-places {
+    flex-flow: column;
+    padding: 4px 4px 0 8px;
+  }
+
+  .pc-photos {
+    margin: 16px 5% 32px;
+  }
+}
+
 /* ฉากฉายรูป (SlideshowStage) ขยับแค่ transform กับ opacity เงาติดมากับการ์ดตั้งแต่แรก */
 .pc-show {
   position: absolute;
@@ -540,5 +654,43 @@
   .pc-front,
   .pc-year > a {
     transition: none;
+  }
+}
+
+/* จอตั้ง คำบรรยายอยู่เหนือวันที่ ตัวหนังสือบนการ์ดใหญ่ขึ้นเทียบกับการ์ด */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .pc-show-cap {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+  }
+  .pc-show-cap small {
+    margin-left: 0;
+  }
+  .pc-show-label {
+    padding: 2px 8px;
+    font-size: 14px;
+  }
+  .pc-show-greet span {
+    font-size: 5cqw;
+  }
+  .pc-show-greet i {
+    font-size: 4.4cqw;
+  }
+  .pc-show-greet em {
+    max-width: 88%;
+    font-size: 4.2cqw;
+  }
+}
+/* มือถือแนวนอน สรุปตอนจบเหลือบรรทัดเดียว */
+@media (max-width: 1023px) and (max-height: 500px) {
+  .pc-show-summary {
+    font-size: 15px;
+  }
+  .pc-show-summary b {
+    display: inline;
+    margin-right: 10px;
+    font-size: 24px;
   }
 }

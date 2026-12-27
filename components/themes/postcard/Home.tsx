@@ -9,13 +9,15 @@ import YearColorButton from '@/components/YearColorButton'
 import { yearCoverPhoto } from '@/lib/covers'
 import { memoryName, pairGapText, pairSides, photoDate, photoHref } from '@/lib/memory-text'
 import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
+import { useIsPhone } from '@/lib/use-media'
 import { useYearWindow } from '@/lib/use-year-window'
 import Stamp from './Stamp'
 
 const YEARS_PER_PAGE = 5
+const PHONE_YEARS = 6 // มือถือแถวละสามดวง
 
 export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel }: HomeProps) {
-  const { containerRef, onKeyDown, ...list } = useYearWindow(years, YEARS_PER_PAGE)
+  const { containerRef, onKeyDown, ...list } = useYearWindow(years, useIsPhone() ? PHONE_YEARS : YEARS_PER_PAGE)
 
   return (
     <main className="th-page">
@@ -73,7 +75,9 @@ function Today({ pair, ...memory }: MemoryPhoto & { pair?: PairPhoto }) {
                   <span>
                     {side.place.name}
                     <small>
-                      {side.time} · {side.date}
+                      {side.time}
+                      <i> · </i>
+                      <span>{side.date}</span>
                     </small>
                   </span>
                 </Link>

@@ -28,18 +28,20 @@ export const noteTime = (note: string | undefined) => (note ? 3.6 + readTime(not
 export const ratioOf = ({ width, height }: Pick<Slide, 'width' | 'height'>) => (width > 0 && height > 0 ? width / height : 1.5)
 
 export type View = { width: number; height: number }
+export const isTall = ({ width, height }: View) => width < 1024 && height > width // มือถือหรือแท็บเล็ตแนวตั้ง ฉากจัดใหม่ให้รูปกว้างเกือบเต็มจอ
 export type PrintSize = { w: number; h: number; pic: { w: number; h: number }; pad: number; band: number }
 
 // รูปขอบขาวที่ใหญ่สุดในกรอบ most (สัดส่วนของจอ) ไม่ตัดรูป band คือแถบคำบรรยายล่าง
-export function printSize(slide: Slide, { width, height }: View, most: { w: number; h: number }): PrintSize {
+// isUpright คือจอตั้ง คำบรรยายอยู่เหนือวันที่ แถบจึงสูงขึ้น
+export function printSize(slide: Slide, { width, height }: View, most: { w: number; h: number }, isUpright = false): PrintSize {
   const ratio = ratioOf(slide)
   const pad = Math.round(Math.max(12, height * 0.018))
-  const band = Math.round(Math.max(48, height * 0.072))
+  const band = Math.round(Math.max(isUpright ? 78 : 48, height * 0.072))
   const room = { w: width * most.w - pad * 2, h: height * most.h - pad - band }
   const picW = Math.min(room.w, room.h * ratio)
   const pic = { w: Math.round(picW), h: Math.round(picW / ratio) }
   // กระดาษต้องกว้างพอให้คำบรรยาย และสูงพอให้โน้ตหลังรูป รูปแคบหรือเตี้ยอยู่กลางกระดาษ
-  const w = Math.round(Math.max(pic.w + pad * 2, Math.min(340, width * 0.34)))
+  const w = Math.round(Math.max(pic.w + pad * 2, Math.min(340, width * (isUpright ? 0.7 : 0.34))))
   const h = Math.round(Math.max(pic.h + pad + band, Math.min(height * 0.5, w * 0.62)))
   return { w, h, pic, pad, band }
 }

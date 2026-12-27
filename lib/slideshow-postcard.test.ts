@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Slide } from './slideshow'
 import { buildPostcards, cardSize, MOVE, poseAt, shownCards } from './slideshow-postcard'
-import { SPREAD_LIMIT } from './slideshow-spread'
+import { isTall, SPREAD_LIMIT } from './slideshow-spread'
 import { segmentAt, stepTime } from './slideshow-timeline'
 
 const view = { width: 1440, height: 900 }
@@ -78,7 +78,23 @@ describe('เส้นเวลาโปสการ์ด', () => {
     expect(poseAt(scene, slides, 3, time, view).opacity).toBe(0)
   })
 
-  it('จบแล้วใบในภาพรวมอยู่ในจอทุกใบ รวมที่ที่เลื่อนออกไปแล้ว', () => {
+  it('จอตั้ง รูปกว้างเกือบเต็มจอ กองของใบก่อนอยู่ข้างบน', () => {
+    const phone = { width: 390, height: 844 }
+    const slides = many(3)
+    const scene = buildPostcards(slides)
+    const time = stepTime(scene.timeline, scene.timeline.segments[1].go, 1, () => false)
+    expect(cardSize(scene.cards[2], slides[1], phone).w).toBeGreaterThan(phone.width * 0.85)
+    expect(poseAt(scene, slides, 2, time, phone)).toMatchObject({ x: 195, y: 422, opacity: 1 })
+    expect(poseAt(scene, slides, 1, time, phone).y).toBeLessThan(200)
+  })
+
+  it.each([
+    [1440, 900],
+    [390, 844],
+    [844, 390],
+    [768, 1024],
+  ])('จบแล้วใบในภาพรวมอยู่ในจอทุกใบ รวมที่ที่เลื่อนออกไปแล้ว จอ %i x %i', (width, height) => {
+    const view = { width, height }
     for (const slides of [many(20, 4), many(100, 7), many(100)]) {
       const scene = buildPostcards(slides)
       for (const index of scene.spread.groups.flat()) {
@@ -109,13 +125,13 @@ describe('เส้นเวลาโปสการ์ด', () => {
 
   it('รูปทุกสัดส่วนอยู่ในการ์ด ไม่ถูกยืดหรือตัด', () => {
     for (const [width, height] of [[4000, 3000], [3000, 4000], [6000, 1500], [1000, 1000]]) {
-      for (const screen of [view, { width: 1024, height: 768 }, { width: 1920, height: 1080 }]) {
+      for (const screen of [view, { width: 1024, height: 768 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 844, height: 390 }]) {
         const size = cardSize({ kind: 'photo', slide: 0, place: 0, segment: 1 }, slide(0, { width, height }), screen)
         expect(size.pic.w / size.pic.h).toBeCloseTo(width / height, 1)
         expect(size.pic.w).toBeLessThanOrEqual(size.w)
         expect(size.pic.h).toBeLessThanOrEqual(size.h)
         expect(size.h).toBeLessThan(screen.height * 0.8)
-        expect(size.w).toBeLessThan(screen.width * 0.7)
+        expect(size.w).toBeLessThan(screen.width * (isTall(screen) ? 0.95 : 0.7))
       }
     }
   })
