@@ -73,7 +73,7 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
   )
 }
 
-// นิตยสารที่กางอยู่: หน้าซ้ายจัดตัวหนังสือแบบเปิดเรื่อง รูปของวันนี้พิมพ์เต็มหน้าขวาจนชนขอบและกินข้ามสัน
+// นิตยสารที่กางอยู่: หน้าซ้ายจัดตัวหนังสือแบบเปิดเรื่อง รูปของวันนี้พิมพ์เต็มหน้าขวา สองหน้าเท่ากัน
 function Today({ pair, underUrl, ...memory }: MemoryPhoto & { pair?: PairPhoto; underUrl?: string }) {
   const { place, photo, label, url } = memory
   const sides = pair && pairSides(memory, pair)

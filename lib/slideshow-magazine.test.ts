@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Slide } from './slideshow'
-import { bookBox, buildMagazine, endBoxes, leafPose, MARGIN, photoBox, shownPages, TURN } from './slideshow-magazine'
+import { bookBox, buildMagazine, endBoxes, leafPose, photoBoxes, photoSeen, shownPages, TURN } from './slideshow-magazine'
 
 const view = { width: 1440, height: 900 }
 const book = bookBox(view)
@@ -35,60 +35,83 @@ describe('เส้นเวลานิตยสาร', () => {
       expect(segment.go).toBeLessThan(segment.at + segment.duration)
       at += segment.duration
     }
-    expect(pages).toHaveLength(timeline.segments.length)
-    expect(pages.flatMap((page) => page.slide ?? [])).toEqual([...slides.keys()])
+    expect(pages.flatMap((page) => page.slides)).toEqual([...slides.keys()])
+    expect(timeline.segments.flatMap((segment) => segment.slide ?? [])).toEqual([...slides.keys()])
+    // ทุกหน้าคู่เริ่มพร้อมช่วงใดช่วงหนึ่ง
+    for (const page of pages) expect(timeline.segments.some((segment) => Math.abs(segment.at - page.at) < 1e-6)).toBe(true)
   })
 
-  it('ที่ใหม่มีเรื่องเล่าได้หน้าคั่นบท ไม่มีเรื่องเล่ารูปแรกขึ้นหน้าคั่นบทเลย', () => {
-    const kinds = (extra?: Partial<Slide>) => buildMagazine(placesOf([1, 2], extra)).pages.map((page) => `${page.kind}${page.slide ?? ''}`)
-    expect(kinds({ placeStory: 'หมอกเต็มดอย' })).toEqual(['cover', 'photo0', 'chapter', 'photo1', 'photo2', 'end'])
-    expect(kinds()).toEqual(['cover', 'photo0', 'chapter1', 'photo2', 'end'])
+  const kinds = (slides: Slide[]) => buildMagazine(slides).pages.map((page) => [page.kind, ...page.slides].join(' '))
+  const flat = { width: 1600, height: 1067 }
+
+  it('หน้าคู่ละสองรูป เศษสามใบแนวนอนลงด้วยกัน ที่ใหม่ขึ้นหน้าคั่นบทคู่กับรูปแรก', () => {
+    expect(kinds(placesOf([5, 3], flat))).toEqual(['cover', 'photo 0 1', 'photo 2 3 4', 'chapter 5', 'photo 6 7', 'end'])
+    expect(kinds(placesOf([3], { width: 800, height: 1600 }))).toEqual(['cover', 'photo 0 1', 'photo 2', 'end'])
   })
 
-  it('เปิดโน้ตแล้วรูปแนวนอนย่อไปหน้าขวา และได้เวลาอ่านเพิ่ม', () => {
-    const plain = buildMagazine([slide(0)])
-    const noted = buildMagazine([slide(0, { note: 'ลมแรงมาก' })])
-    expect(plain.pages[1].isWide).toBe(true)
-    expect(noted.pages[1].isWide).toBe(false)
-    expect(noted.timeline.total).toBeGreaterThan(plain.timeline.total)
+  it('รูปที่เปิดโน้ตได้หน้าคู่ของตัวเอง และได้เวลาอ่านเพิ่ม', () => {
+    const plain = placesOf([4], flat)
+    const noted = plain.map((item, index) => (index === 1 ? { ...item, note: 'ลมแรงมาก' } : item))
+    expect(kinds(noted)).toEqual(['cover', 'photo 0', 'photo 1', 'photo 2 3', 'end'])
+    expect(buildMagazine(noted).timeline.total).toBeGreaterThan(buildMagazine(plain).timeline.total)
+  })
+
+  it('ใบแรกมาพร้อมหน้ากระดาษ ใบถัดไปขึ้นเมื่อถึงช่วงของตัวเอง', () => {
+    const scene = buildMagazine(placesOf([2], flat))
+    const second = scene.timeline.segments.find((segment) => segment.slide === 1)!
+    expect(photoSeen(scene, 0, 0, scene.pages[1].at)).toBe(1)
+    expect(photoSeen(scene, 1, 1, second.at)).toBe(0)
+    expect(photoSeen(scene, 1, 1, second.go)).toBe(1) // กดข้ามตอนหยุดอยู่ต้องเห็นรูปเต็ม
   })
 })
 
 describe('รูปในหน้า', () => {
-  it.each([[1024, 768], [1280, 720], [1920, 1080]])('จอ %ix%i รูปไม่ถูกตัด ไม่ล้นหน้า และแนวตั้งไม่ข้ามสัน', (width, height) => {
+  it.each([[1024, 768], [1280, 720], [1920, 1080]])('จอ %ix%i รูปไม่ถูกตัด อยู่ในหน้าของตัวเอง และรูปข้างกันขอบบนเสมอกัน', (width, height) => {
     const box = bookBox({ width, height })
     expect(box.y + box.h).toBeLessThan(height * 0.9)
-    const slides = placesOf([6])
-    for (const page of buildMagazine(slides).pages) {
-      if (page.slide === undefined) continue
-      const photo = slides[page.slide]
-      const { x, y, w, h } = photoBox(photo, page, box)
-      expect(w / h).toBeCloseTo(photo.width / photo.height)
-      // ชนขอบบนกับขอบขวาพอดี รูปที่กินสองหน้าเหลือแถบซ้ายให้คำบรรยาย
-      expect(x - w / 2).toBeGreaterThanOrEqual(box.w * (page.isWide ? MARGIN : 0.5) - 0.001)
-      expect(x + w / 2).toBeCloseTo(box.w)
-      expect(y - h / 2).toBeCloseTo(0)
-      expect(y + h / 2).toBeLessThanOrEqual(box.h + 0.001)
+    const all = [[1600, 1067], [800, 1600], [4000, 1000], [1000, 1000]].map(([w, h]) => ({ width: w, height: h }))
+    const groups = all.flatMap((a) => [[a], ...all.map((b) => [a, b]), [a, all[0], all[0]], [a, all[2], all[0]]])
+    for (const group of groups) {
+      const boxes = photoBoxes(group, box)
+      boxes.forEach(({ x, y, w, h }, index) => {
+        expect(w / h).toBeCloseTo(group[index].width / group[index].height)
+        expect(Math.abs(x - box.w / 2) - w / 2).toBeGreaterThan(box.w * 0.03)
+        expect(Math.abs(x - box.w / 2) + w / 2).toBeLessThan(box.w * 0.47)
+        expect(y - h / 2).toBeGreaterThan(box.h * 0.02)
+        expect(y + h / 2).toBeLessThan(box.h * 0.92)
+        expect(x > box.w / 2).toBe(group.length === 1 || index > 0)
+      })
+      if (group.length === 2) expect(boxes[0].y - boxes[0].h / 2).toBeCloseTo(boxes[1].y - boxes[1].h / 2)
     }
   })
 
-  it.each([1, 2, 7, 24, 40])('ภาพท้ายเล่ม %i รูปไม่คร่อมสันและไม่ล้นหน้า', (count) => {
-    const slides = placesOf([count])
+  it.each([[[1]], [[2]], [[7]], [[24]], [[40]], [Array(40).fill(1)], [Array(80).fill(1)]])('ภาพท้ายเล่มที่ละ %j รูปไม่คร่อมสันและไม่ล้นหน้า', (counts) => {
+    const slides = placesOf(counts)
     const scene = buildMagazine(slides)
     const boxes = endBoxes(scene, slides, book)
     expect(boxes).toHaveLength(scene.spread.groups.length)
     boxes.forEach(({ x, y, w, h }) => {
+      expect(Math.min(w, h)).toBeGreaterThan(10)
       expect(Math.abs(x - book.w / 2)).toBeGreaterThan(w / 2)
       expect(x - w / 2).toBeGreaterThan(0)
       expect(x + w / 2).toBeLessThan(book.w)
       expect(y + h / 2).toBeLessThan(book.h)
+      if (x < book.w / 2) expect(y - h / 2).toBeGreaterThan(book.h * 0.16) // ไม่ทับหัวเรื่อง
     })
+  })
+
+  it('ภาพท้ายเล่มสามรูปแนวนอน ซ้ายหนึ่งขวาสอง ขนาดเท่ากัน ใบซ้ายตรงกับแถวล่าง', () => {
+    const slides = placesOf([3], { width: 1600, height: 1067 })
+    const [a, b, c] = endBoxes(buildMagazine(slides), slides, book)
+    expect([a, b, c].map(({ x }) => x > book.w / 2)).toEqual([false, true, true])
+    expect(a.w).toBeCloseTo(b.w)
+    expect(a.y).toBeCloseTo(c.y)
   })
 })
 
 describe('พลิกหน้า', () => {
   const scene = buildMagazine(placesOf([4]))
-  const start = scene.timeline.segments[1].at
+  const start = scene.pages[1].at
 
   it('กระดาษแผ่นเดียวเห็นทีละด้านตลอดการพลิก ด้านหน้ากับด้านหลังห่างกันครึ่งรอบ', () => {
     for (let step = 0; step <= 20; step += 1) {

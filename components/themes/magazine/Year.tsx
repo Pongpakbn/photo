@@ -29,7 +29,7 @@ export default function Year({ year, color, places, thumbUrls, onPlay }: YearPro
         add={`/add?year=${year}`}
       />
       <YearTitle year={year} color={color} />
-      {/* หน้าสารบัญของฉบับ: ซ้ายเป็นรายการสิบสองเดือน ขวาเป็นรูปเต็มหน้าไม่มีขอบ */}
+      {/* หน้าสารบัญของฉบับ สองหน้าเท่ากัน: ซ้ายเป็นรายการสิบสองเดือน ขวาเป็นตารางรูปในขอบกระดาษ ไม่มีอะไรคร่อมสัน */}
       <div className="mz-issue" style={{ '--c': color } as CSSProperties}>
         <PageShape />
         <span aria-hidden className="mz-leaf" />
@@ -47,7 +47,10 @@ export default function Year({ year, color, places, thumbUrls, onPlay }: YearPro
                     <em aria-hidden>{String(month).padStart(2, '0')}</em>
                     <h2>{name}</h2>
                     {list.length > 0 ? (
-                      <PlaceLinks year={year} places={list} />
+                      <>
+                        <PlaceLinks year={year} places={list} />
+                        <small>{list.reduce((sum, place) => sum + place.photos.length, 0)} รูป</small>
+                      </>
                     ) : (
                       <Link href={`/add?year=${year}&month=${month}`} className="th-button mz-add" aria-label={`เพิ่มสถานที่ในเดือน${name}`}>
                         <span aria-hidden>+</span>

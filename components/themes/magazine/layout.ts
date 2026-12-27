@@ -3,8 +3,10 @@
 import { coverPhotoOf } from '../../../lib/sort'
 
 export const GAP = 16
-const ROWS_PER_SPREAD = 2 // เกินนี้ขึ้นหน้าคู่ใหม่ จะได้ไม่เป็นกระดาษแผ่นยาว
-const WIDE = 2 // กว้างเกินนี้ภาพเปิดเรื่องกินทั้งสองหน้า
+export const CAPTION = 34 // ที่ของคำบรรยายใต้รูปหนึ่งบรรทัด ตรงกับ .mz-caption
+export const DAY_LINE = 46 // ที่ของบรรทัดวันเหนือรูป ตรงกับ .mz-day-line
+export const ROW_GAP = 20
+const PER_PAGE = 3 // รูปต่อหน้ามากสุด เกินนี้ขึ้นหน้าคู่ใหม่
 
 export type LayoutPhoto = { id: string; width: number; height: number }
 
@@ -16,22 +18,57 @@ export function coverFirst<T extends { id: string }>(photos: T[], coverPhotoId?:
   return cover ? [cover, ...photos.filter((photo) => photo !== cover)] : []
 }
 
-// ภาพเปิดเรื่องสูงเท่าหน้ากระดาษ ชนขอบบน ขวา และล่างโดยไม่ตัดรูป รูปกว้างมากกินทั้งความกว้างแล้วตัวหนังสืออยู่ใต้รูป
-export function openingBox(cover: LayoutPhoto, width: number, screen: number) {
-  const ratio = ratioOf(cover)
-  if (ratio > WIDE) return { isWide: true, width, height: width / ratio }
-  const height = Math.min(Math.max(400, Math.min(680, screen * 0.66)), (width * 0.63) / ratio)
-  return { isWide: false, width: height * ratio, height }
+// รูปในหน้าเปิดเรื่อง ใหญ่สุดที่ลงหนึ่งหน้าได้โดยไม่ตัดรูป
+export function openingBox(photo: LayoutPhoto, width: number, height: number) {
+  const fitted = Math.floor(Math.min(width, height * ratioOf(photo)))
+  return { width: fitted, height: Math.round(fitted / ratioOf(photo)) }
 }
 
-export function splitSpreads<T>(rows: T[]): T[][] {
-  return Array.from({ length: Math.ceil(rows.length / ROWS_PER_SPREAD) }, (_, at) => rows.slice(at * ROWS_PER_SPREAD, (at + 1) * ROWS_PER_SPREAD))
+export type PagePhoto = { id: string; ratio: number; isStart: boolean } // isStart คือรูปแรกของวัน มีบรรทัดวันอยู่เหนือรูป
+export type PageRow = { ids: string[]; hasDay: boolean; height: number; widths: number[] }
+export type InsideSpread = { width: number; pages: [PageRow[], PageRow[]] } // width คือความกว้างของรูปเต็มแถว เท่ากันทั้งสองหน้า
+
+// แบ่งรูปตามลำดับลงหน้าซ้ายกับหน้าขวา ทุกแถวเต็มความกว้างหน้า ไม่มีรูปคร่อมสัน
+// เลือกการแบ่งแถวที่สองหน้าสูงใกล้กันที่สุด แล้วย่อทั้งคู่เท่ากันให้สูงไม่เกิน height
+export function insideSpreads(photos: PagePhoto[], width: number, height: number): InsideSpread[] {
+  const pageCount = Math.ceil(photos.length / PER_PAGE / 2) * 2
+  const page = (at: number) => photos.slice(Math.floor((at * photos.length) / pageCount), Math.floor(((at + 1) * photos.length) / pageCount))
+  return Array.from({ length: pageCount / 2 }, (_, at) => {
+    const best = { score: Infinity, pages: [[], []] as [PagePhoto[][], PagePhoto[][]] }
+    for (const left of partitions(page(at * 2))) {
+      for (const right of partitions(page(at * 2 + 1))) {
+        const [a, b] = [left, right].map((rows) => pictures(rows, width) + extras(rows))
+        const over = Math.max(a, b) - width * 1.15
+        // หน้าสูงไปยังย่อได้ หน้าเตี้ยไปกลายเป็นแถบบางๆ จึงเลี่ยงมากกว่า
+        const score = Math.abs(a - b) + (over > 0 ? over * 0.5 : over * -1.5)
+        if (score < best.score) Object.assign(best, { score, pages: [left, right] })
+      }
+    }
+    const scale = Math.min(1, ...best.pages.map((rows) => Math.max(0.6, (height - extras(rows)) / pictures(rows, width))))
+    const fitted = Math.floor(width * scale)
+    return { width: fitted, pages: best.pages.map((rows) => rows.map((row) => toRow(row, fitted))) as InsideSpread['pages'] }
+  })
 }
 
-// รูปเรียงเต็มหน้าไม่มีช่องว่าง จำนวนไม่ลงตัวให้บางใบกว้างสองช่อง สลับซ้ายขวาทีละแถว
+const rowHeight = (row: PagePhoto[], width: number) => (width - GAP * (row.length - 1)) / row.reduce((sum, { ratio }) => sum + ratio, 0)
+const pictures = (rows: PagePhoto[][], width: number) => rows.reduce((sum, row) => sum + rowHeight(row, width), 0)
+const extras = (rows: PagePhoto[][]) => rows.reduce((sum, row) => sum + CAPTION + ROW_GAP + (row.some(({ isStart }) => isStart) ? DAY_LINE : 0), 0)
+
+function toRow(row: PagePhoto[], width: number): PageRow {
+  const height = Math.floor(rowHeight(row, width))
+  return { ids: row.map(({ id }) => id), hasDay: row.some(({ isStart }) => isStart), height, widths: row.length === 1 ? [width] : row.map(({ ratio }) => Math.floor(height * ratio)) }
+}
+
+// ทุกวิธีแบ่งเป็นแถวโดยคงลำดับ
+function partitions<T>(items: T[]): T[][][] {
+  if (items.length === 0) return [[]]
+  return items.flatMap((_, index) => partitions(items.slice(index + 1)).map((rest) => [items.slice(0, index + 1), ...rest]))
+}
+
+// ตารางรูปหนึ่งหน้ากระดาษ สิบสองใบเป็นแถวละ 3 สี่แถว จำนวนไม่ลงตัวให้บางใบกว้างสองช่อง สลับซ้ายขวาทีละแถว
 export function mosaicRows<T>(items: T[]): { item: T; span: number }[][] {
-  const columns = Math.ceil(Math.sqrt(items.length))
-  const count = columns && Math.ceil(items.length / columns)
+  const count = Math.ceil(Math.sqrt(items.length))
+  const columns = count && Math.ceil(items.length / count)
   const extra = columns * count - items.length
   const rows: { item: T; span: number }[][] = []
   let at = 0

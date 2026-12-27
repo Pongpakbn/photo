@@ -1,27 +1,47 @@
 import { describe, expect, it } from 'vitest'
-import { coverFirst, mosaicRows, openingBox, splitSpreads, type LayoutPhoto } from './layout'
+import { CAPTION, coverFirst, DAY_LINE, GAP, insideSpreads, mosaicRows, openingBox, ROW_GAP, type LayoutPhoto } from './layout'
 
 const SHAPES = { แนวตั้ง: [[900, 1600]], แนวนอน: [[1600, 1067]], ปนกัน: [[900, 1600], [1600, 1067], [1200, 1200]], พาโนรามา: [[1600, 1067], [4000, 1000], [900, 1600]] }
 
 const photosOf = (shape: number[][], count: number): LayoutPhoto[] =>
   Array.from({ length: count }, (_, index) => ({ id: `p${index}`, width: shape[index % shape.length][0], height: shape[index % shape.length][1] }))
 
-describe('openingBox', () => {
-  it.each([[800, 768], [1140, 900], [1700, 1080]])('หน้ากว้าง %i จอสูง %i ภาพเปิดเรื่องไม่ถูกตัด และเหลือที่ให้ตัวหนังสือ', (width, screen) => {
-    for (const photo of photosOf(SHAPES.พาโนรามา, 3)) {
-      const box = openingBox(photo, width, screen)
-      expect(box.width / box.height).toBeCloseTo(photo.width / photo.height)
-      if (box.isWide) expect(box.width).toBe(width)
-      else expect(box.width).toBeLessThanOrEqual(width * 0.63 + 0.001)
-    }
-  })
+it.each([[371, 430], [557, 594], [880, 860]])('หน้ากว้าง %i สูง %i ภาพเปิดเรื่องไม่ถูกตัดและไม่ล้นหน้า', (width, height) => {
+  for (const photo of photosOf([...SHAPES.ปนกัน, ...SHAPES.พาโนรามา], 6)) {
+    const box = openingBox(photo, width, height)
+    expect(box.width).toBeLessThanOrEqual(width)
+    expect(box.height).toBeLessThanOrEqual(height + 1)
+    expect(Math.abs(box.width / box.height - photo.width / photo.height)).toBeLessThan(0.05)
+  }
 })
 
-it.each([0, 1, 2, 5, 40])('%i แถวแบ่งหน้าคู่ละไม่เกินสองแถว ครบตามลำดับ', (count) => {
-  const rows = Array.from({ length: count }, (_, index) => index)
-  const spreads = splitSpreads(rows)
-  expect(spreads.flat()).toEqual(rows)
-  for (const spread of spreads) expect([1, 2]).toContain(spread.length)
+describe('insideSpreads', () => {
+  const heightOf = (rows: ReturnType<typeof insideSpreads>[number]['pages'][number]) =>
+    rows.reduce((sum, row) => sum + row.height + CAPTION + ROW_GAP + (row.hasDay ? DAY_LINE : 0), 0)
+  const inputs = (ratios: number[], count: number) => Array.from({ length: count }, (_, index) => ({ id: `p${index}`, ratio: ratios[index % ratios.length], isStart: index % 4 === 0 }))
+
+  it.each([0, 2, 3, 4, 5, 7, 40])('%i รูปครบตามลำดับ สองหน้ามีรูปทั้งคู่ และทุกแถวกว้างเต็มหน้า', (count) => {
+    for (const ratios of [[1.5], [0.75], [0.75, 1.5, 1, 1.78]]) {
+      const spreads = insideSpreads(inputs(ratios, count), 557, 740)
+      expect(spreads.flatMap(({ pages }) => pages.flat().flatMap((row) => row.ids))).toEqual(Array.from({ length: count }, (_, index) => `p${index}`))
+      for (const { width, pages } of spreads) {
+        for (const rows of pages) {
+          expect(rows.length).toBeGreaterThan(0)
+          for (const row of rows) {
+            const used = row.widths.reduce((sum, item) => sum + item, 0) + GAP * (row.widths.length - 1)
+            expect(used).toBeLessThanOrEqual(width)
+            expect(used).toBeGreaterThan(width - 8)
+          }
+        }
+      }
+    }
+  })
+
+  it('รูปแนวนอนสี่ใบได้หน้าละสองใบ สูงเท่ากัน', () => {
+    const [{ pages }] = insideSpreads(inputs([1.5], 4).map((photo) => ({ ...photo, isStart: false })), 557, 900)
+    expect(pages.map((rows) => rows.map((row) => row.ids.length))).toEqual([[1, 1], [1, 1]])
+    expect(heightOf(pages[0])).toBe(heightOf(pages[1]))
+  })
 })
 
 it.each(Array.from({ length: 13 }, (_, count) => count))('รูปปก %i ใบเต็มหน้าไม่มีช่องว่าง ครบตามลำดับ', (count) => {
@@ -30,6 +50,10 @@ it.each(Array.from({ length: 13 }, (_, count) => count))('รูปปก %i ใ
   expect(rows.flat().map(({ item }) => item)).toEqual(items)
   const spans = rows.map((row) => row.reduce((total, { span }) => total + span, 0))
   expect(new Set(spans).size).toBeLessThanOrEqual(1)
+})
+
+it('สิบสองเดือนเป็นแถวละ 3 สี่แถว', () => {
+  expect(mosaicRows(Array.from({ length: 12 })).map((row) => row.length)).toEqual([3, 3, 3, 3])
 })
 
 describe('coverFirst', () => {

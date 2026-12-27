@@ -1,11 +1,11 @@
 // ฉากฉายรูปของธีมนิตยสาร ท่าและเส้นเวลาคิดใน lib/slideshow-magazine.ts ที่นี่วาดตามเวลาอย่างเดียว
-import { useEffect, useImperativeHandle, useMemo, useRef, type CSSProperties } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, type CSSProperties } from 'react'
 import SlideEnd from '@/components/SlideEnd'
 import SlideNote from '@/components/SlideNote'
 import type { Slide } from '@/lib/slideshow'
-import { bookBox, buildMagazine, endBoxes, leafPose, photoBox, shownPages, type MagazinePage, type MagazineScene } from '@/lib/slideshow-magazine'
+import { bookBox, buildMagazine, endBoxes, leafPose, photoBoxes, photoSeen, shownPages, type MagazinePage, type MagazineScene } from '@/lib/slideshow-magazine'
 import { ratioOf, type Box } from '@/lib/slideshow-spread'
-import { countLetters } from '@/lib/thai-date'
+import { clockTime, countLetters, shortDate } from '@/lib/thai-date'
 import type { StageProps } from '@/lib/themes'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
 import { showEnd, useStageFrame } from '@/lib/use-stage-frame'
@@ -21,13 +21,20 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
   const { view, shown, sync } = useStageFrame((time) => shownPages(scene, time))
   const book = useMemo(() => bookBox(view), [view])
   const boxes = useMemo(() => endBoxes(scene, slides, book), [scene, slides, book])
+  const onLeft = boxes.filter((box) => box.x < book.w / 2)
+  const titleLeft = onLeft.length > 0 ? Math.min(...onLeft.map((box) => box.x - box.w / 2)) : book.w * 0.07 // หัวเรื่องตรงกับขอบรูป
   const halves = useRef(new Map<string, HTMLDivElement>())
+  const photos = useRef(new Map<number, HTMLElement>())
+  const keepPhoto = useCallback((index: number, element: HTMLElement) => {
+    photos.current.set(index, element)
+    return () => void photos.current.delete(index)
+  }, [])
   const end = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const wanted = shown.flatMap((at) => {
       const page = scene.pages[at]
-      return page?.kind === 'end' ? scene.spread.groups.map(([index]) => index) : (page?.slide ?? [])
+      return page?.kind === 'end' ? scene.spread.groups.map(([index]) => index) : (page?.slides ?? [])
     })
     onNeedThumbs([...new Set(wanted)].flatMap((index) => slides[index]?.photoId ?? []))
   }, [shown, scene, slides, onNeedThumbs])
@@ -42,9 +49,13 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
           // ด้านที่ยังไม่เห็นวาดแทบโปร่งใสรอไว้ ถึงเวลาจะได้ไม่ค้าง
           half.style.opacity = isSeen ? '1' : '0.004'
           half.style.transform = isSeen && Math.abs(angle) > 0.01 ? `perspective(${book.w * 2}px) rotateY(${angle}deg)` : ''
-          half.ariaHidden = isSeen && time >= scene.timeline.segments[at].at ? null : 'true'
+          half.ariaHidden = isSeen && time >= scene.pages[at].at ? null : 'true'
           ;(half.lastElementChild as HTMLElement).style.opacity = String(shade)
         }
+        scene.pages[at].slides.forEach((slide, order) => {
+          const photo = photos.current.get(slide)
+          if (photo) photo.style.opacity = String(Math.max(0.004, photoSeen(scene, slide, order, time)))
+        })
       }
       showEnd(end.current, time - scene.timeline.segments.at(-1)!.at)
     },
@@ -65,13 +76,13 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
               // หน้าซ้ายใหม่ทับเก่า หน้าขวาเก่าทับใหม่ เหมือนกระดาษที่เย็บเล่ม
               style={{ zIndex: side === 'left' ? at + 1 : scene.pages.length - at }}
             >
-              <Half scene={scene} page={scene.pages[at]} side={side} slides={slides} urls={urls} book={book} boxes={boxes} />
+              <Half scene={scene} page={scene.pages[at]} side={side} slides={slides} urls={urls} book={book} boxes={boxes} keepPhoto={keepPhoto} />
               <span aria-hidden className="mz-show-shade" />
             </div>
           )),
         )}
         {shown.includes(scene.pages.length - 1) && (
-          <div className="mz-show-end" style={{ zIndex: scene.pages.length + 1 }}>
+          <div className="mz-show-end" style={{ zIndex: scene.pages.length + 1, '--left': `${titleLeft}px` } as CSSProperties}>
             <SlideEnd ref={end} slides={slides} spread={scene.spread} boxes={boxes} />
           </div>
         )}
@@ -80,48 +91,70 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
   )
 }
 
-type HalfProps = { scene: MagazineScene; page?: MagazinePage; side: Side; slides: Slide[]; urls: PhotoUrls; book: { w: number; h: number }; boxes: Box[] }
+type HalfProps = {
+  scene: MagazineScene
+  page?: MagazinePage
+  side: Side
+  slides: Slide[]
+  urls: PhotoUrls
+  book: { w: number; h: number }
+  boxes: Box[]
+  keepPhoto: (index: number, element: HTMLElement) => () => void
+}
 
-function Half({ scene, page, side, slides, urls, book, boxes }: HalfProps) {
+function Half({ scene, page, side, slides, urls, book, boxes, keepPhoto }: HalfProps) {
   const first = page && slides[page.first]
   if (!first) return null
-  const { kind, isWide } = page
-  const slide = page.slide === undefined ? undefined : slides[page.slide]
-
+  const { kind } = page
   if (kind === 'end') return <Contacts scene={scene} side={side} slides={slides} urls={urls} book={book} boxes={boxes} />
-  // รูปที่กินสองหน้าวาดในทั้งสองครึ่ง แต่ละครึ่งเห็นส่วนของตัวเอง
-  const photo = slide && (isWide || side === 'right') && (
-    <div className="mz-show-spread" style={{ width: book.w }}>
-      <Photo slide={slide} url={urls[slide.photoId]} box={photoBox(slide, page, book)} isRepeat={isWide && side === 'right'} />
-    </div>
-  )
-  if (side === 'left') {
-    if (kind === 'cover') return <Issue slides={slides} url={urls[slides[0].photoId]} />
-    if (isWide)
-      return (
-        <>
-          {photo}
-          <div className="mz-show-margin" style={{ width: book.w - photoBox(slide!, page, book).w }}>
-            <Number value={page.slide!} />
-            {slide!.caption && <p>{slide!.caption}</p>}
-          </div>
-        </>
-      )
+  if (kind === 'cover') {
+    if (side === 'left') return <Issue slides={slides} url={urls[slides[0].photoId]} />
     return (
       <div className="mz-show-text">
-        <Folio left="Snapsake" right={first.placeDates} />
-        {kind === 'chapter' ? <Chapter slide={first} place={page.place} /> : slide && <Aside slide={slide} index={page.slide!} />}
-        {kind === 'chapter' && slide?.caption && <p className="mz-show-story">{slide.caption}</p>}
-        {slide?.note && <SlideNote slide={slide} w={book.w * 0.39} h={book.h * (kind === 'chapter' ? 0.42 : 0.62)} />}
+        <Folio left={`ฉบับปี ${first.year}`} right={first.placeDates} />
+        <Chapter slide={first} place={page.place} isOnly={slides.every((other) => other.placeId === first.placeId)} />
+        {first.placeStory && <p className="mz-show-story">{first.placeStory}</p>}
       </div>
     )
   }
-  if (slide) return photo
+
+  const isAlone = page.slides.length === 1
+  if (side === 'left' && isAlone) {
+    const slide = slides[page.slides[0]]
+    return (
+      <div className="mz-show-text">
+        <Folio left="Snapsake" right={first.placeDates} />
+        {/* มีโน้ตแล้วหัวของโน้ตบอกชื่อที่กับวันอยู่แล้ว */}
+        {kind === 'chapter' ? <Chapter slide={first} place={page.place} /> : !slide.note && <Name>{slide.placeName}</Name>}
+        {kind === 'chapter' && first.placeStory && <p className="mz-show-story">{first.placeStory}</p>}
+        {slide.note && <SlideNote slide={slide} w={book.w * 0.39} h={book.h * (kind === 'chapter' ? 0.4 : 0.62)} />}
+      </div>
+    )
+  }
+  const places = photoBoxes(page.slides.map((index) => slides[index]), book)
   return (
-    <div className="mz-show-text">
-      <Folio left={`ฉบับปี ${first.year}`} right={first.placeDates} />
-      {kind === 'cover' && <Chapter slide={first} place={page.place} isOnly={slides.every((other) => other.placeId === first.placeId)} />}
-      {first.placeStory && <p className={kind === 'cover' ? 'mz-show-story' : 'mz-show-story mz-show-lead'}>{first.placeStory}</p>}
+    <div className="mz-show-spread" style={{ width: book.w }}>
+      {page.slides.map((index, order) => {
+        const slide = slides[index]
+        const box = places[order]
+        if ((box.x < book.w / 2 ? 'left' : 'right') !== side) return null
+        return (
+          <div
+            key={index}
+            ref={(element) => keepPhoto(index, element!)}
+            className="mz-show-figure"
+          >
+            <Photo slide={slide} url={urls[slide.photoId]} box={box} />
+            {/* รูปแคบให้คำบรรยายกว้างกว่ารูปได้ แต่ไม่ออกนอกขอบหน้า */}
+            <p style={{ left: box.x - box.w / 2, top: box.y + box.h / 2, width: Math.max(box.w, book.w * 0.215 + box.w / 2) }}>
+              <Number value={index} />
+              <span>
+                {slide.caption} {slide.takenAt && <small>{`${shortDate(slide.takenAt)} · ${clockTime(slide.takenAt)} น.`}</small>}
+              </span>
+            </p>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -155,43 +188,34 @@ function Issue({ slides, url }: { slides: Slide[]; url?: string }) {
   )
 }
 
+function Name({ children }: { children: string }) {
+  return (
+    <b className="mz-show-name" style={fitted(children)}>
+      {children}
+    </b>
+  )
+}
+
 function Chapter({ slide, place, isOnly }: { slide: Slide; place: number; isOnly?: boolean }) {
   return (
     <>
       {!isOnly && <Number value={place} />}
-      <b className="mz-show-name" style={fitted(slide.placeName)}>
-        {slide.placeName}
-      </b>
+      <Name>{slide.placeName}</Name>
     </>
   )
 }
 
-// หน้าซ้ายข้างรูปแนวตั้ง มีโน้ตแล้วหัวของโน้ตบอกชื่อที่กับวันอยู่แล้ว
-function Aside({ slide, index }: { slide: Slide; index: number }) {
-  return (
-    <>
-      <Number value={index} />
-      {!slide.note && (
-        <b className="mz-show-name" style={fitted(slide.placeName)}>
-          {slide.placeName}
-        </b>
-      )}
-      {slide.caption && <p className="mz-show-story">{slide.caption}</p>}
-    </>
-  )
-}
-
-function Photo({ slide, url, box, isRepeat }: { slide: Slide; url?: string; box: Box; isRepeat?: boolean }) {
+function Photo({ slide, url, box }: { slide: Slide; url?: string; box: Box }) {
   return (
     <span className="mz-show-photo" style={placed(box)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
-      {url && <img src={url} alt={isRepeat ? '' : (slide.caption ?? '')} draggable={false} />}
+      {url && <img src={url} alt={slide.caption ?? ''} draggable={false} />}
     </span>
   )
 }
 
 // ภาพท้ายเล่ม: ตารางตรง มีเลขภาพ หลายที่เป็นรูปเดียวต่อที่ ชื่อที่ขึ้นทีหลังจาก SlideEnd
-function Contacts({ scene, side, slides, urls, book, boxes }: Omit<HalfProps, 'page'>) {
+function Contacts({ scene, side, slides, urls, book, boxes }: Omit<HalfProps, 'page' | 'keepPhoto'>) {
   const { groups, isPiles } = scene.spread
   return (
     <div className="mz-show-spread" style={{ width: book.w }}>
