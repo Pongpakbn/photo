@@ -1,281 +1,401 @@
-/* ธีมนิตยสาร ถอดจาก docs/design/magazine.html ชื่อคลาสขึ้นต้น mz- */
-[data-theme="magazine"] .th-header {
-  border-bottom: 5px double var(--color-ink);
+/* ธีมนิตยสาร: นิตยสารท่องเที่ยวเล่มจริง กระดาษขาว ตัวหนังสือน้อย ต้นแบบคือ docs/design/v2/magazine.html ชื่อคลาสขึ้นต้น mz- */
+
+/* เลขภาพและเลขเดือน ที่เดียวที่ใช้สีแดงอิฐ */
+.mz-number {
+  flex: none;
+  color: var(--color-accent);
+  font: italic 400 1.1em/1.4 Georgia, serif;
 }
-.mz-home .logo {
-  height: clamp(44px, 3.9vw, 72px);
+/* กระดาษหลายหน้าซ้อนกัน เห็นความหนาที่ขอบล่าง */
+.mz-spread,
+.mz-column,
+.mz-paper {
+  --stack: 0 1px 1px rgb(73 56 35 / 0.33), 0 3px #f8f6ef, 0 4px #bfb9af, 0 6px #fffdf7, 0 7px #c9c3b9, 0 14px 22px rgb(51 40 21 / 0.18), 0 7px 6px rgb(51 40 21 / 0.12);
+  --fold: linear-gradient(90deg, transparent 41%, #fff2 45%, rgb(80 62 38 / 0.08) 48%, rgb(57 41 28 / 0.22) 49.75%, rgb(35 23 7 / 0.4) 49.98%, #fff5 50.12%, rgb(67 49 27 / 0.15) 50.6%, transparent 55%);
+  background-color: var(--color-print);
+  color: var(--color-on-print);
 }
 
-/* หน้าแรก: ภาพนำซ้าย เลือกฉบับขวา */
-.mz-cover {
-  display: grid;
-  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
-  gap: 3.2vw;
-  margin: 0 4.5vw;
+/* หน้าแรก: หน้าคู่ของวันนี้ ปีเป็นปกนิตยสารเรียงแถวอยู่ล่าง */
+.mz-home {
+  margin: 0 5.5%;
 }
-.mz-solo {
-  grid-template-columns: minmax(0, 640px);
-  justify-content: center;
-}
-.mz-section {
+.mz-today {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  min-height: 72px;
+  justify-content: center;
+  height: clamp(340px, 47vh, 560px);
+  margin-top: 26px;
 }
-.mz-section h2 {
-  font-size: 27px;
+.mz-open {
+  position: relative;
+  width: min(86%, 124vh);
+  height: 92%;
+  rotate: -1.5deg;
 }
-.mz-image {
-  display: block;
-  height: min(55vh, 36vw);
-  min-height: 260px;
-  overflow: hidden;
+/* อีกฉบับที่ปิดอยู่ โผล่ออกมาทางซ้าย */
+.mz-under {
+  position: absolute;
+  inset: 5% 70% 1% -3.4%;
+  padding: 7% 2% 2%;
+  border-left: 3px solid #ccc6ba;
+  background: var(--color-print);
+  box-shadow: 0 1px 1px rgb(73 56 35 / 0.33), 0 3px #f8f6ef, 0 4px #bfb9af, 0 12px 20px rgb(51 40 21 / 0.18);
+  rotate: -4.5deg;
 }
-.mz-image .time-pair-stage {
+.mz-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40% 60%;
+  grid-template-rows: minmax(0, 1fr); /* ไม่ให้รูปดันหน้ากระดาษยืด */
+  height: 100%;
+  box-shadow: var(--stack);
+}
+/* เงาสันกับลวดเย็บอยู่เหนือรูป รับเมาส์ผ่านไปที่รูป */
+.mz-spread::before,
+.mz-spread::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.mz-spread::before {
+  inset: 0;
+  background: var(--fold);
+}
+.mz-spread::after {
+  top: 20%;
+  bottom: 20%;
+  left: calc(50% - 2px);
+  width: 4px;
+  background: linear-gradient(90deg, #433f37, #fff, #948f85, #393631);
+  clip-path: polygon(0 0, 100% 0, 100% 10%, 0 10%, 0 90%, 100% 90%, 100% 100%, 0 100%);
+}
+.mz-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 5% 0 14%;
+}
+.mz-copy h1 {
+  font-size: clamp(27px, 2.6vw, 46px);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.mz-copy p {
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.mz-copy .th-button {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.mz-plate {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+.mz-plate .time-pair-stage {
   height: 100%;
 }
-.mz-single {
+.mz-picture {
   display: block;
+  min-height: 0;
+  overflow: hidden;
 }
-.mz-bar,
-.mz-headlines {
+/* ชื่อกับเวลาอยู่ในหน้าขวา พ้นสัน */
+.mz-sides {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  margin-left: 16.67%;
+  padding: 0 14px 0 18px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.mz-sides > * {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding-top: 1.5vh;
-}
-.mz-bar > b,
-.mz-headlines b {
   min-width: 0;
-  font-family: var(--font-display);
-  font-size: clamp(32px, 4vw, 72px);
-  font-weight: 400;
-  line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.mz-bar .th-dot {
-  flex: none;
-  border-radius: 0;
-}
-.mz-round {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-left: auto;
-  border: 1px solid;
-  border-radius: 50%;
-}
-.mz-headlines {
-  justify-content: space-between;
-}
-.mz-headlines a {
-  min-width: 0;
-}
-.mz-headlines a + a {
+.mz-sides > * + * {
+  justify-content: flex-end;
   text-align: right;
 }
-.mz-headlines b {
+.mz-sides small {
   display: block;
-  font-size: clamp(28px, 3vw, 54px);
-}
-.mz-headlines small {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.mz-issues {
-  border-top: 2px solid var(--color-ink);
-}
-.mz-issue {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid var(--color-line);
-}
-.mz-issue > a {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 1.5vw;
-  min-width: 0;
-  height: 14vh;
-  min-height: 96px;
-}
-.mz-issue > a:hover {
-  color: var(--color-danger);
-}
-.mz-issue > a .th-ic {
-  margin-left: auto;
-}
-.mz-issue .mz-mini {
-  width: 30%;
-  height: 76%;
-}
-.mz-issue b {
-  display: block;
-  font: 400 clamp(32px, 4vw, 62px) / 1.05 "Times New Roman", serif;
-  letter-spacing: -0.04em;
-}
-.mz-mini {
-  display: block;
-  flex: none;
-  background: var(--color-stage-edge);
+  color: var(--color-on-print-muted);
 }
 
-/* หน้าปี: สารบัญ 4x3 */
-.mz-months {
+.mz-shelf {
+  padding: 26px 0 20px;
+}
+.mz-shelf .th-section h2 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+}
+.mz-shelf .th-empty {
+  margin-bottom: 20px;
+}
+.mz-years {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 30px;
+  margin-top: 12px;
+}
+/* ปก: กระดาษขาว เลขปีเป็นหัวหนังสือ รูปอยู่ในกรอบขาว สันสีปก หน้ากระดาษข้างในโผล่ขวาล่าง */
+.mz-cover {
+  position: relative;
+  display: block;
+  padding: 2px 11px 11px 15px;
+  border-left: 5px solid var(--c, var(--color-field));
+  background: var(--color-print);
+  color: var(--color-on-print);
+  box-shadow:
+    0 0 0 0.5px rgb(73 56 35 / 0.18), 1px 1px #b8b3a9, 3px 2px #fff, 4px 3px #c9c3b7, 5px 4px #fffdf6, 6px 5px #beb8ac, 2px 12px 15px rgb(51 40 21 / 0.19),
+    1px 4px 6px rgb(51 40 21 / 0.13);
+  rotate: -1.2deg;
+  transition: translate 0.25s;
+}
+.mz-year:nth-child(even) .mz-cover {
+  rotate: 0.9deg;
+}
+.mz-year:nth-child(3) .mz-cover {
+  rotate: -0.5deg;
+}
+.mz-cover:hover {
+  translate: 0 -6px;
+}
+.mz-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 10px;
+  background: linear-gradient(90deg, #0002, #fff6 28%, rgb(69 54 37 / 0.11) 45%, transparent);
+}
+.mz-cover b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 2.9vw, 50px);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  text-align: center;
+}
+.mz-cover-photo {
+  display: block;
+  height: clamp(92px, 13vh, 168px);
+  overflow: hidden;
+  background: var(--color-stage-edge);
+}
+.mz-year .th-year-color {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+/* จอเตี้ย: ย่อให้ปีอยู่ในจอแรก */
+@media (max-height: 780px) {
+  .mz-shelf {
+    padding-top: 16px;
+  }
+}
+
+/* หน้าปี: สามหน้าคู่ หน้าคู่ละสี่เดือน ความสูงเท่ากับธีมอื่น จอเตี้ยเลื่อนลงได้ */
+.mz-year-page {
+  padding-bottom: 8px;
+}
+.mz-year-page .th-year-title {
+  margin: 12px 5% 16px;
+}
+.mz-line {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
-  gap: 20px 26px;
-  margin: 2vh 4.5vw 5vh;
+  margin: 0 5.5% 12px;
 }
 .mz-month {
-  border-top: 2px solid var(--color-ink);
-  padding-top: 8px;
-  min-height: 18vh;
+  min-width: 0;
 }
-.mz-month h2 {
-  font-size: 21px;
-}
-.mz-places {
+.mz-column {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 8px;
+  height: max(180px, min((100dvh - 340px) / 3, 20vw));
+  padding: 4px 13px 13px;
+  box-shadow: 0 1px #dad5ca, 0 3px #fffefa, 0 4px #cfc9bd, 0 10px 11px -5px rgb(51 40 21 / 0.24);
 }
-.mz-place {
+/* เงาสันอยู่ที่ขอบคอลัมน์ที่สองกับสาม */
+.mz-month:nth-child(2) .mz-column {
+  background-image: linear-gradient(90deg, transparent 82%, rgb(80 62 38 / 0.07) 94%, rgb(57 41 28 / 0.26));
+}
+.mz-month:nth-child(3) .mz-column {
+  background-image: linear-gradient(90deg, rgb(35 23 7 / 0.32), rgb(67 49 27 / 0.12) 2%, transparent 12%);
+}
+.th-page .mz-column h2 {
   display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  min-height: 52px;
-  overflow-wrap: anywhere;
-}
-.mz-place:hover {
-  color: var(--color-danger);
-}
-.mz-place .mz-mini {
-  width: 29%;
-  height: 52px;
-}
-.mz-place .th-dot {
   flex: none;
-  border-radius: 0;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 32px;
 }
-.mz-place > span:nth-last-child(1),
-.mz-place > span:nth-last-child(2) {
-  min-width: 0;
-}
-.mz-place small {
-  flex: none;
-  margin-left: auto;
-  color: var(--color-muted);
-}
-.mz-add {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  margin-top: 8px;
-  color: var(--color-muted);
-}
-.mz-add:hover {
-  color: var(--color-danger);
-}
-
-/* หน้าสถานที่: เปิดเรื่องด้วยบทความกับปก แล้วต่อด้วยแถวสลับจังหวะ */
-.mz-story {
-  margin: 2vh 4.5vw 8vh;
-}
-.mz-opening {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding-bottom: 32px;
-  border-bottom: 1px solid var(--color-line);
-}
-.mz-opening article {
-  flex: none;
-  width: 38%;
-  border-top: 8px solid var(--c);
-  padding: 22px 0;
-}
-.mz-opening h1 {
-  margin: 14px 0;
-  font-size: clamp(36px, 4.4vw, 80px);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.mz-opening .mz-bare h1 {
-  font-size: clamp(48px, 6vw, 108px);
-}
-.mz-opening p {
-  font: 20px / 1.8 "Noto Serif Thai", serif;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.mz-hero {
+.mz-shots {
   display: flex;
   flex: 1;
-  justify-content: center;
-  min-width: 0;
+  gap: 5px;
+  min-height: 0;
 }
-.mz-day {
-  margin-top: 40px;
-  border-bottom: 1px solid var(--color-line);
-  font-size: 22px;
+.mz-shots > a {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.mz-shots .th-cover {
+  transition: scale 0.35s;
+}
+.mz-shots > a:hover .th-cover {
+  scale: 1.05;
+}
+/* เดือนว่าง: คอลัมน์ที่ยังไม่มีเรื่อง */
+.mz-add {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  background: repeating-linear-gradient(#0000 0 9px, #e8e4db 9px 10px) 50% calc(100% - 8px) / 56% 30px no-repeat;
+  color: var(--color-field);
+  font-size: 28px;
+}
+.mz-add:hover,
+.mz-add:focus-visible {
+  color: var(--color-accent);
+}
+/* ชื่อใต้หน้าคู่เรียงแนวนอน บรรทัดเดียวต่อชื่อ ยาวเกินจบด้วยจุดสามจุด */
+.mz-month .th-places {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  padding: 8px 13px 0;
+}
+.mz-month .th-place,
+.mz-month .th-more {
+  min-width: 0;
+  min-height: 28px;
+}
+.mz-month .th-place > span {
+  overflow: hidden;
+  line-height: 1.8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* หน้าสถานที่: ภาพเปิดเรื่องหน้าคู่แรก แล้ววันละหน้าคู่ */
+.mz-story {
+  margin: 3.4vh 5.5% 6vh;
+}
+.mz-paper {
+  margin-bottom: 32px;
+  padding: 30px;
+  /* เงาสันอยู่บนกระดาษ ไม่ทับรูป */
+  background-image: var(--fold);
+  box-shadow: var(--stack);
+}
+.th-page .mz-paper h2 {
+  margin: -12px 0 6px;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 38px;
 }
 .mz-row {
   display: flex;
   align-items: flex-start;
-  justify-content: center;
-  margin-top: 40px;
 }
-.mz-left {
-  justify-content: flex-start;
-}
-.mz-right {
-  justify-content: flex-end;
+.mz-row + .mz-row {
+  margin-top: 10px;
 }
 .mz-shot {
   position: relative;
   display: block;
   flex: none;
-  max-width: 100%;
   text-align: left;
   cursor: pointer;
 }
-.mz-shot .th-frame {
-  display: block;
-  overflow: hidden;
-}
-.mz-shot .th-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.mz-shot:hover .th-frame {
+  opacity: 0.94;
 }
 .mz-caption {
   display: flex;
-  gap: 14px;
-  min-height: 34px;
-  padding-top: 8px;
+  align-items: baseline;
+  gap: 9px;
+  min-height: 30px;
+  padding: 5px 20px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
-}
-.mz-caption b {
-  font: italic 19px Georgia, serif;
 }
 .mz-caption > span {
   min-width: 0;
 }
-.mz-caption small {
-  color: var(--color-muted);
+.th-page .mz-caption small {
+  color: var(--color-on-print-muted);
+  font-size: 13px;
 }
-.mz-shot:has(.mz-caption) .note-fold {
-  bottom: 42px;
+.mz-caption small:not(:first-child) {
+  margin-left: 9px;
+}
+.mz-shot .note-fold {
+  background: linear-gradient(315deg, var(--color-print) 50%, var(--color-stage-edge) 50%, #f6f3ea);
+}
+/* ภาพเปิดเรื่องอยู่หน้าซ้าย คำบรรยายใหญ่อยู่หน้าขวา */
+.mz-opening {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+}
+.mz-opening .th-frame {
+  flex: none;
+}
+.mz-opening .mz-caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: calc(50% + 34px);
+  flex-direction: column;
+  gap: 0;
+  font-size: clamp(18px, 1.5vw, 24px);
+}
+.mz-opening .mz-number {
+  font-size: clamp(38px, 4vw, 64px);
+  line-height: 1.2;
+}
+.th-page .mz-opening small {
+  display: block;
+  margin: 0;
+  font-size: 15px;
+}
+.mz-wide {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.mz-wide .mz-caption {
+  position: static;
+  flex-direction: row;
+  gap: 14px;
+  padding-top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mz-cover,
+  .mz-shots .th-cover {
+    transition: none;
+  }
 }

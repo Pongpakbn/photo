@@ -1,66 +1,73 @@
-'use client'
-
 import Link from 'next/link'
-import Icon from '@/components/Icon'
 import PlaceLinks from '@/components/PlaceLinks'
 import SlideshowButton from '@/components/SlideshowButton'
 import ThemeHeader from '@/components/ThemeHeader'
 import YearTitle from '@/components/YearTitle'
-import { MONTHS } from '@/lib/covers'
+import { MONTHS, STACK_LIMIT } from '@/lib/covers'
+import { BOOK_HREF } from '@/lib/routes'
 import { coverPhotoOf } from '@/lib/sort'
 import type { PlaceWithPhotos } from '@/lib/store'
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
-import { BOOK_HREF } from '@/lib/routes'
 
-const LINKS = { list: 'mz-places', link: 'mz-place', dot: 'th-dot', more: 'th-button th-more' }
+const SPREADS = [MONTHS.slice(0, 4), MONTHS.slice(4, 8), MONTHS.slice(8)]
 
 export default function Year({ year, color, places, thumbUrls, onPlay }: YearProps) {
   useFocusMonth(year)
 
   return (
-    <main className="th-page">
+    <main className="th-page mz-year-page">
       <ThemeHeader
         back={{ href: BOOK_HREF, label: 'เลือกปี' }}
         actions={onPlay && <SlideshowButton className="th-button" onClick={onPlay} />}
         add={`/add?year=${year}`}
       />
       <YearTitle year={year} color={color} />
-      <div className="mz-months">
-        {MONTHS.map((month) => (
-          <Month key={month} year={year} month={month} places={places.filter((place) => place.month === month)} thumbUrls={thumbUrls} />
-        ))}
-      </div>
+      {/* สามหน้าคู่ หน้าคู่ละสี่เดือน สันอยู่กลางแถว */}
+      {SPREADS.map((months) => (
+        <div key={months[0]} className="mz-line">
+          {months.map((month) => (
+            <Month key={month} year={year} month={month} places={places.filter((place) => place.month === month)} thumbUrls={thumbUrls} />
+          ))}
+        </div>
+      ))}
     </main>
   )
 }
 
 function Month({ year, month, places, thumbUrls }: { year: number; month: number; places: PlaceWithPhotos[]; thumbUrls: PhotoUrls }) {
   const name = MONTH_NAMES[month - 1]
-
   return (
     <section className="mz-month" data-month={month} aria-label={name}>
-      <h2>{name}</h2>
-      {places.length === 0 ? (
-        <Link href={`/add?year=${year}&month=${month}`} className="mz-add" aria-label={`เพิ่มสถานที่ในเดือน${name}`}>
-          <Icon name="plus" />
-        </Link>
-      ) : (
-        <PlaceLinks
-          year={year}
-          places={places}
-          classes={LINKS}
-          lead={(place) => {
-            const cover = coverPhotoOf(place)
-            const url = cover && thumbUrls[cover.id]
-            // eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL
-            return <span className="mz-mini">{url && <img src={url} alt="" className="th-cover" />}</span>
-          }}
-          detail={(place) => <small>{place.photos.length} รูป</small>}
-        />
-      )}
+      <div className="mz-column">
+        <h2>
+          <em aria-hidden className="mz-number">
+            {String(month).padStart(2, '0')}
+          </em>
+          {name}
+        </h2>
+        {places.length === 0 ? (
+          <Link href={`/add?year=${year}&month=${month}`} className="mz-add" aria-label={`เพิ่มสถานที่ในเดือน${name}`}>
+            <span aria-hidden>+</span>
+          </Link>
+        ) : (
+          <div className="mz-shots">
+            {places.slice(0, STACK_LIMIT).map((place) => {
+              const cover = coverPhotoOf(place)
+              const url = cover && thumbUrls[cover.id]
+              return (
+                <Link key={place.id} href={`/${year}/${place.id}`} aria-label={`เดือน${name} เปิด ${place.name}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
+                  {url ? <img src={url} alt="" className="th-cover" /> : <span className="th-blank" />}
+                </Link>
+              )
+            })}
+          </div>
+        )}
+      </div>
+      {places.length > 0 && <PlaceLinks year={year} places={places} />}
     </section>
   )
 }
