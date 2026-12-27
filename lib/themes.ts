@@ -34,11 +34,7 @@ export type YearProps = {
   places: PlaceWithPhotos[]
   thumbUrls: PhotoUrls // ของรูปที่ yearThumbIds ขอไว้
   onPlay?: () => void // ฉายรูปทั้งปี ไม่มีเมื่อปีนั้นไม่มีรูป ธีมไม่แสดงปุ่ม
-  allYears?: YearSummary[] // ทุกปี มีเฉพาะธีมที่ตั้ง needsAllYears
 }
-
-// compareMonth คือเดือนที่หน้าปีกำลังเทียบข้ามปี (?compare=)
-export type YearContext = { allYears?: YearSummary[]; compareMonth?: number }
 
 export type PlaceProps = {
   place: PlaceWithPhotos
@@ -82,8 +78,7 @@ export type ThemeComponents = {
   Year: ComponentType<YearProps>
   Place: ComponentType<PlaceProps>
   homeThumbIds: (years: YearSummary[]) => string[]
-  yearThumbIds: (places: PlaceWithPhotos[], context?: YearContext) => string[]
-  needsAllYears?: boolean // หน้าปีต้องใช้ข้อมูลของปีอื่นด้วย ไม่ตั้งคือส่วนกลางไม่โหลด
+  yearThumbIds: (places: PlaceWithPhotos[]) => string[]
   placeImages: 'full' | 'thumbs' // หน้าสถานที่: รูปเต็มทุกใบ หรือรูปย่อเท่าที่ธีมขอ
   hasTimePair: boolean // หน้าแรกแสดง "เวลาซ้อน" ไหม ถ้าไม่ ส่วนกลางไม่จับคู่และไม่โหลดรูปที่สอง
   slideshow?: SlideshowStage // ไม่มีคือฉายแบบจางสลับของส่วนกลาง
@@ -103,11 +98,6 @@ const INFO: Record<ThemeId, Omit<ThemeInfo, 'id'>> = {
     name: 'โพลารอยด์',
     preview: '/themes/polaroid.webp',
     load: () => import('../components/themes/polaroid'),
-  },
-  timeline: {
-    name: 'ไทม์ไลน์',
-    preview: '/themes/timeline.webp',
-    load: () => import('../components/themes/timeline'),
   },
   film: {
     name: 'ม้วนฟิล์ม',

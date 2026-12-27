@@ -1,7 +1,7 @@
 // การเลือกธีม เป็นโค้ดล้วนที่ไม่ import อะไร เพราะ layout ฝั่งเซิร์ฟเวอร์ใช้สร้างสคริปต์ก่อนวาดหน้า
 // จำต่อเครื่องใน localStorage ไม่เข้าไฟล์สำรอง
 
-export const ALL_THEME_IDS = ['polaroid', 'classic', 'timeline', 'film', 'postcard', 'scrapbook', 'magazine', 'minimal'] as const
+export const ALL_THEME_IDS = ['polaroid', 'classic', 'film', 'postcard', 'scrapbook', 'magazine', 'minimal'] as const
 export type ThemeId = (typeof ALL_THEME_IDS)[number]
 
 // ซ่อนจากรายการเลือกแต่โค้ดยังอยู่ เอาชื่อออกจากชุดนี้เพื่อเปิดกลับ classic ยังใช้บนจอเล็ก ที่เหลือยังขัดไม่เสร็จ

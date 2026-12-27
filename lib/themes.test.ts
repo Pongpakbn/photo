@@ -13,9 +13,10 @@ describe('การเลือกธีม', () => {
   })
 
   it('ธีมที่ซ่อนไว้ไม่อยู่ในรายการ ค่าที่เคยเลือกไว้กลับไปใช้ธีมตั้งต้น', () => {
-    expect(THEME_IDS).toEqual(['polaroid', 'timeline', 'film', 'postcard', 'scrapbook', 'magazine'])
+    expect(THEME_IDS).toEqual(['polaroid', 'film', 'postcard', 'scrapbook', 'magazine'])
     expect(toThemeId('minimal')).toBe(DEFAULT_THEME_ID)
     expect(toThemeId('classic')).toBe(DEFAULT_THEME_ID)
+    expect(toThemeId('timeline')).toBe(DEFAULT_THEME_ID) // ธีมที่ถอดออกแล้ว
   })
 
   it('อ่าน localStorage ไม่ได้ ใช้ธีมตั้งต้น เขียนไม่ได้ไม่พัง', () => {

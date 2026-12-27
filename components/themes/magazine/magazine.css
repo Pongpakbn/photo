@@ -7,7 +7,6 @@
   font: italic 400 1.1em/1.4 Georgia, serif;
 }
 /* กระดาษหลายหน้าซ้อนกัน เห็นความหนาที่ขอบล่าง */
-.mz-spread,
 .mz-column,
 .mz-paper {
   --stack: 0 1px 1px rgb(73 56 35 / 0.33), 0 3px #f8f6ef, 0 4px #bfb9af, 0 6px #fffdf7, 0 7px #c9c3b9, 0 14px 22px rgb(51 40 21 / 0.18), 0 7px 6px rgb(51 40 21 / 0.12);
@@ -16,122 +15,229 @@
   color: var(--color-on-print);
 }
 
-/* หน้าแรก: หน้าคู่ของวันนี้ ปีเป็นปกนิตยสารเรียงแถวอยู่ล่าง */
-.mz-home {
-  margin: 0 5.5%;
-}
+/* หน้าแรกของนิตยสาร: เล่มกางที่รูปพิมพ์เต็มหน้า กับปกรูปเต็มแนวตั้ง */
 .mz-today {
+  position: relative;
   display: flex;
-  align-items: center;
   justify-content: center;
-  height: clamp(340px, 47vh, 560px);
-  margin-top: 26px;
+  height: clamp(350px, 48vh, 580px);
+  margin-top: 18px;
 }
 .mz-open {
   position: relative;
-  width: min(86%, 124vh);
-  height: 92%;
-  rotate: -1.5deg;
+  width: min(88%, 128vh);
+  height: 96%;
+  rotate: -1.1deg;
+  filter: drop-shadow(0 2px 2px rgb(51 40 21 / 0.25)) drop-shadow(0 14px 16px rgb(51 40 21 / 0.22));
 }
-/* อีกฉบับที่ปิดอยู่ โผล่ออกมาทางซ้าย */
-.mz-under {
+.mz-leaf,
+.mz-spread {
   position: absolute;
-  inset: 5% 70% 1% -3.4%;
-  padding: 7% 2% 2%;
-  border-left: 3px solid #ccc6ba;
-  background: var(--color-print);
-  box-shadow: 0 1px 1px rgb(73 56 35 / 0.33), 0 3px #f8f6ef, 0 4px #bfb9af, 0 12px 20px rgb(51 40 21 / 0.18);
-  rotate: -4.5deg;
+  inset: 0;
+  clip-path: url(#mz-pages);
+}
+.mz-leaf {
+  background: #cfc9bc;
+  inset: 5px -5px -7px;
+}
+.mz-leaf + .mz-leaf {
+  background: #f6f3ea;
+  inset: 3px -3px -4px;
 }
 .mz-spread {
-  position: relative;
   display: grid;
-  grid-template-columns: 40% 60%;
-  grid-template-rows: minmax(0, 1fr); /* ไม่ให้รูปดันหน้ากระดาษยืด */
-  height: 100%;
-  box-shadow: var(--stack);
+  grid-template: minmax(0, 1fr) / 37% 63%;
+  background: #fffefa;
+  color: var(--color-on-print);
 }
-/* เงาสันกับลวดเย็บอยู่เหนือรูป รับเมาส์ผ่านไปที่รูป */
-.mz-spread::before,
-.mz-spread::after {
+.mz-spread::before {
   content: "";
   position: absolute;
   z-index: 3;
+  inset: 0;
+  background: linear-gradient(90deg, #0000 34%, rgb(60 45 25 / 0.05) 42%, rgb(40 28 12 / 0.2) 48.6%, rgb(20 12 4 / 0.55) 49.95%, #fff4 50.1%, #fff2 53%, rgb(40 28 12 / 0.1) 57%, #0000 66%, #0000 94%, rgb(40 28 12 / 0.12));
   pointer-events: none;
 }
-.mz-spread::before {
-  inset: 0;
-  background: var(--fold);
-}
-.mz-spread::after {
-  top: 20%;
-  bottom: 20%;
-  left: calc(50% - 2px);
-  width: 4px;
-  background: linear-gradient(90deg, #433f37, #fff, #948f85, #393631);
-  clip-path: polygon(0 0, 100% 0, 100% 10%, 0 10%, 0 90%, 100% 90%, 100% 100%, 0 100%);
-}
 .mz-copy {
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
   min-width: 0;
-  padding: 0 5% 0 14%;
+  padding: 7.5% 9% 8% 12%;
+}
+.mz-folio {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #1d1b18;
+  font-size: clamp(11.5px, 0.85vw, 15px);
 }
 .mz-copy h1 {
-  color: #234739;
-  font-size: clamp(27px, 2.6vw, 46px);
-  line-height: 1.6;
-  white-space: nowrap;
+  margin-top: 10px;
+  color: #1d1b18;
+  font-size: clamp(34px, min(4.3vw, 6.8vh), 92px);
+  line-height: 1.24;
 }
-.mz-copy p {
-  overflow-wrap: anywhere;
-  line-height: 1.8;
+.mz-deck {
+  margin-top: 8px;
+  font-size: clamp(14.5px, 1.05vw, 20px);
+  line-height: 1.55;
 }
-.mz-copy .th-button {
-  margin-top: 6px;
+.mz-deck b {
+  display: block;
   font-weight: 600;
 }
-.mz-plate {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+.mz-credits {
+  display: flex;
+  gap: 22px;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid #1d1b1833;
+  font-size: clamp(12px, 0.88vw, 16px);
+  line-height: 1.45;
+}
+.mz-credits > * {
+  display: flex;
+  gap: 7px;
   min-width: 0;
 }
+.mz-credits i {
+  flex: none;
+  color: var(--color-accent);
+  font-style: normal;
+  font-weight: 600;
+}
+.mz-credits > * > span {
+  min-width: 0;
+}
+.mz-credits b {
+  display: block;
+  font-size: 1.12em;
+  font-weight: 600;
+}
+.mz-copy .th-button {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-bottom: -8px;
+  font-weight: 600;
+}
+.mz-plate,
 .mz-plate .time-pair-stage {
   height: 100%;
+  min-width: 0;
+}
+.mz-under {
+  position: absolute;
+  top: 9%;
+  right: 0.5%;
+  width: 23%;
+  height: 88%;
+  overflow: hidden;
+  background: #ddd;
+  box-shadow: 0 1px 1px #0004, 2px 3px #f6f3ea, 3px 4px #bdb6a8, 0 12px 18px rgb(51 40 21 / 0.25);
+  rotate: 6deg;
+}
+.mz-years {
+  --h: clamp(190px, 25.6vh, 330px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 10px;
+}
+.mz-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, var(--h) * 0.78);
+  height: var(--h);
+  margin: 0 auto;
+  padding: 8px 10px 9px 17px;
+  overflow: visible;
+  color: #fff;
+  background: color-mix(in srgb, var(--c, #777) 72%, #fff); /* ปีที่ยังไม่มีรูป ปกเป็นสีพื้น */
+  box-shadow: 1px 1px #b8b3a9, 3px 2px #fff, 4px 3px #c9c3b7, 6px 4px #fffdf6, 7px 5px #b3ac9f, 3px 13px 18px rgb(51 40 21 / 0.28), 1px 4px 6px rgb(51 40 21 / 0.2);
+  rotate: -1.4deg;
+  transition: translate 0.25s;
+}
+.mz-year:nth-child(even) .mz-cover {
+  rotate: 1.1deg;
+}
+.mz-year:nth-child(3) .mz-cover {
+  rotate: -0.4deg;
+}
+.mz-cover:hover {
+  translate: 0 -6px;
+}
+.mz-cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mz-cover::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(90deg, #0004, #fff5 45%, #0003) 0 0 / 7px 100% no-repeat, linear-gradient(var(--c, #777), var(--c, #777)) 0 0 / 7px 100% no-repeat, linear-gradient(90deg, #0000 7px, #0004 8px, #0000 17px), linear-gradient(rgb(10 14 22 / 0.5), #0000 42%, #0000 52%, rgb(10 14 22 / 0.72));
+}
+.mz-cover > span,
+.mz-cover > b {
+  position: relative;
+  z-index: 2;
+}
+.mz-strap {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.mz-cover > b {
+  margin-top: -3px;
+  font: 400 calc(var(--h) * 0.225)/1.12 var(--font-display);
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+}
+.mz-lines {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+}
+.mz-lines > span {
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.mz-lines > span > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mz-lines > span > span:first-child {
+  font: 400 18px/1.45 var(--font-display);
+}
+.mz-barcode {
+  flex: none;
+  width: 42px;
+}
+.mz-home {
+  margin: 0 5.5%;
+}
+.mz-picture:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -8px; /* ขอบกระดาษตัดเส้นข้างนอก */
 }
 .mz-picture {
   display: block;
-  min-height: 0;
+  height: 100%;
   overflow: hidden;
 }
-/* ชื่อกับเวลาอยู่ในหน้าขวา พ้นสัน */
-.mz-sides {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 60px;
-  margin-left: 16.67%;
-  padding: 0 14px 0 18px;
-  font-size: 15px;
-  line-height: 1.4;
-}
-.mz-sides > * {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.mz-sides > * + * {
-  justify-content: flex-end;
-  text-align: right;
-}
-.mz-sides small {
-  display: block;
-  color: var(--color-on-print-muted);
-}
-
 .mz-shelf {
   padding: 26px 0 20px;
 }
@@ -143,57 +249,6 @@
 .mz-shelf .th-empty {
   margin-bottom: 20px;
 }
-.mz-years {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 30px;
-  margin-top: 12px;
-}
-/* ปก: กระดาษขาว เลขปีเป็นหัวหนังสือ รูปอยู่ในกรอบขาว สันสีปก หน้ากระดาษข้างในโผล่ขวาล่าง */
-.mz-cover {
-  position: relative;
-  display: block;
-  padding: 2px 11px 11px 15px;
-  border-left: 5px solid var(--c, var(--color-field));
-  background: var(--color-print);
-  color: var(--color-on-print);
-  box-shadow:
-    0 0 0 0.5px rgb(73 56 35 / 0.18), 1px 1px #b8b3a9, 3px 2px #fff, 4px 3px #c9c3b7, 5px 4px #fffdf6, 6px 5px #beb8ac, 2px 12px 15px rgb(51 40 21 / 0.19),
-    1px 4px 6px rgb(51 40 21 / 0.13);
-  rotate: -1.2deg;
-  transition: translate 0.25s;
-}
-.mz-year:nth-child(even) .mz-cover {
-  rotate: 0.9deg;
-}
-.mz-year:nth-child(3) .mz-cover {
-  rotate: -0.5deg;
-}
-.mz-cover:hover {
-  translate: 0 -6px;
-}
-.mz-cover::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 10px;
-  background: linear-gradient(90deg, #0002, #fff6 28%, rgb(69 54 37 / 0.11) 45%, transparent);
-}
-.mz-cover b {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(30px, 2.9vw, 50px);
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  line-height: 1.35;
-  text-align: center;
-}
-.mz-cover-photo {
-  display: block;
-  height: clamp(92px, 13vh, 168px);
-  overflow: hidden;
-  background: var(--color-stage-edge);
-}
 .mz-year .th-year-color {
   display: flex;
   justify-content: center;
@@ -201,6 +256,24 @@
 }
 
 /* จอเตี้ย: ย่อให้ปีอยู่ในจอแรก */
+@media (max-height: 820px) {
+  .mz-years {
+    --h: clamp(160px, 22vh, 330px);
+  }
+  .mz-cover {
+    width: min(100%, var(--h) * 0.88);
+    padding-right: 8px;
+  }
+  .mz-lines {
+    gap: 4px;
+  }
+  .mz-lines > span > span:first-child {
+    font-size: 15px;
+  }
+  .mz-barcode {
+    width: 34px;
+  }
+}
 @media (max-height: 780px) {
   .mz-shelf {
     padding-top: 16px;
