@@ -83,7 +83,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
     show(wantedId).catch(() => {
       if (isCancelled) return
       setError({ id: wantedId, message: `โหลดหน้าตา "${themeName(wantedId)}" ไม่สำเร็จ ตรวจการเชื่อมต่อแล้วรีเฟรชอีกครั้ง` })
-      // โหลดธีมที่ต้องการไม่ได้ ใช้ธีมของจอเล็กไปก่อนโดยไม่ลบที่เลือกไว้ ธีมนี้ใช้ได้ทุกความกว้าง
+      // โหลดธีมที่ต้องการไม่ได้ ใช้ธีมสำรองไปก่อนโดยไม่ลบที่เลือกไว้
       if (wantedId !== COMPACT_THEME_ID) show(COMPACT_THEME_ID).catch(() => {})
     })
     return () => {
@@ -110,7 +110,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
       (theme) => {
         if (lastRequested.current !== id) return
         setPendingId(undefined)
-        const canShow = window.matchMedia(WIDE_QUERY).matches
+        const canShow = activeThemeId(id, window.matchMedia(WIDE_QUERY).matches) === id
         writeChoice(id)
         // เลือกตัวเดิมซ้ำหลังเคยโหลดไม่สำเร็จ ค่าที่จำไว้ไม่เปลี่ยน จึงต้องสลับตรงนี้ด้วย
         if (canShow) setShown({ id, theme })

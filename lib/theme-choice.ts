@@ -8,9 +8,13 @@ export type ThemeId = (typeof ALL_THEME_IDS)[number]
 const HIDDEN_THEME_IDS: readonly ThemeId[] = ['classic', 'minimal']
 export const THEME_IDS: readonly ThemeId[] = ALL_THEME_IDS.filter((id) => !HIDDEN_THEME_IDS.includes(id))
 
-export const DEFAULT_THEME_ID: ThemeId = 'polaroid' // ธีมตั้งต้นบนจอกว้าง
-export const COMPACT_THEME_ID: ThemeId = 'classic' // จอเล็กใช้ธีมนี้เสมอ
+// ธีมที่จัดหน้าสำหรับจอแคบแล้ว ที่เหลือใช้ classic บนจอแคบไปก่อน
+export const NARROW_THEME_IDS: readonly ThemeId[] = ['polaroid']
+
+export const DEFAULT_THEME_ID: ThemeId = 'polaroid'
+export const COMPACT_THEME_ID: ThemeId = 'classic' // ใช้แทนธีมที่ยังไม่พร้อมบนจอแคบ และเมื่อโหลดธีมที่เลือกไม่ได้
 export const WIDE_QUERY = '(min-width: 1024px)'
+export const PHONE_QUERY = '(max-width: 767px)'
 export const THEME_STORAGE_KEY = 'year-book:theme'
 
 export function toThemeId(value: string | null): ThemeId {
@@ -18,7 +22,7 @@ export function toThemeId(value: string | null): ThemeId {
 }
 
 export function activeThemeId(chosen: ThemeId, isWide: boolean): ThemeId {
-  return isWide ? chosen : COMPACT_THEME_ID
+  return isWide || NARROW_THEME_IDS.includes(chosen) ? chosen : COMPACT_THEME_ID
 }
 
 export function readStoredTheme(): ThemeId {
@@ -39,8 +43,8 @@ export function storeTheme(id: ThemeId): void {
 
 // รันใน <head> ก่อนวาดหน้าแรก จอว่างระหว่างรอจึงเป็นสีพื้นของธีมที่จะใช้ ไม่ใช่ของธีมอื่น
 export function themeScript(): string {
-  const [key, query, ids, wide, compact] = [THEME_STORAGE_KEY, WIDE_QUERY, THEME_IDS, DEFAULT_THEME_ID, COMPACT_THEME_ID].map((value) =>
+  const [key, query, ids, narrow, initial, compact] = [THEME_STORAGE_KEY, WIDE_QUERY, THEME_IDS, NARROW_THEME_IDS, DEFAULT_THEME_ID, COMPACT_THEME_ID].map((value) =>
     JSON.stringify(value),
   )
-  return `(function(){var t=${wide};try{var s=localStorage.getItem(${key});if(${ids}.indexOf(s)>=0)t=s}catch(e){}if(!window.matchMedia(${query}).matches)t=${compact};document.documentElement.setAttribute('data-theme',t)})()`
+  return `(function(){var t=${initial};try{var s=localStorage.getItem(${key});if(${ids}.indexOf(s)>=0)t=s}catch(e){}if(${narrow}.indexOf(t)<0&&!window.matchMedia(${query}).matches)t=${compact};document.documentElement.setAttribute('data-theme',t)})()`
 }

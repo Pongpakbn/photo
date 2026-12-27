@@ -38,7 +38,7 @@ export default function DayJump({ groups, classes = BASE, icon, scroll, pages }:
   }
 
   return (
-    <nav aria-label="กระโดดไปวัน" className={classes.nav}>
+    <nav aria-label="กระโดดไปวัน" className={`app-jump ${classes.nav}`}>
       {icon ?? <Icon name="arrow" className={classes.icon} />}
       {groups.length <= BUTTON_LIMIT ? (
         groups.map((group, to) => (

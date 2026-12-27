@@ -9,15 +9,16 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
+  type MouseEvent,
   type PointerEvent,
   type Ref,
 } from 'react'
+import Icon from '@/components/Icon'
 import { slideDate, startsChapter, type Slide } from '@/lib/slideshow'
 import { nextSpeed, readSpeed, saveSpeed, type Speed } from '@/lib/slideshow-speed'
 import { advance, imageWindow, MAX_STEP, sameMoment, segmentAt, slideAt, stepTime, timeOfSlide, type SlideState, type Timeline } from '@/lib/slideshow-timeline'
-import { WIDE_QUERY } from '@/lib/theme-choice'
 import type { SlideshowStage, StageHandle } from '@/lib/themes'
+import { useMediaQuery } from '@/lib/use-media'
 import { usePhotoUrlCache, type PhotoUrls } from '@/lib/use-photo-urls'
 
 const SLIDE_MS = 4000 // การจางกับซูมอยู่ใน globals.css
@@ -25,7 +26,8 @@ const IDLE_MS = 2000
 const SLIP_DECAY = 4.5 // ฉากที่เลื่อนต่อเนื่อง กดข้ามแล้วระยะที่เหลือลดแบบ exp(-4.5·dt)
 const HISTORY_KEY = '__yearBookSlideshow'
 const BUTTON =
-  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-button border border-on-viewer/30 px-4 font-medium text-on-viewer transition-colors hover:bg-on-viewer/15 focus-visible:outline-on-viewer aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent'
+  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-button border border-on-viewer/30 px-4 max-md:px-2 font-medium text-on-viewer transition-colors hover:bg-on-viewer/15 focus-visible:outline-on-viewer aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent'
+const PHONE_ICON = 'h-5 w-5 flex-none md:hidden' // มือถือปุ่มเหลือไอคอน ข้อความมีให้โปรแกรมอ่านจอ
 
 // เปิดฉายซ้อนประวัติหนึ่งชั้น ปุ่ม Back ของเบราว์เซอร์จึงปิดได้ ปุ่มปิดก็ย้อนประวัติชั้นนั้น
 export function useSlideshow() {
@@ -293,20 +295,8 @@ function ScenePlayer({ stage, slides, isPlaying, speed, cursor, onCursor, ref }:
   )
 }
 
-function useMediaQuery(query: string): boolean {
-  const subscribe = useCallback(
-    (onChange: () => void) => {
-      const list = window.matchMedia(query)
-      list.addEventListener('change', onChange)
-      return () => list.removeEventListener('change', onChange)
-    },
-    [query],
-  )
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false)
-}
-
 // โครงฉายรูปเต็มจอ: ปุ่ม แป้นพิมพ์ เต็มจอ กันจอดับ จอจบ และการคืนโฟกัสอยู่ที่นี่ที่เดียว การเล่นอยู่ที่ตัวเล่น
-// ใช้ฉากของธีม (stage) บนจอกว้างที่ไม่ได้ลดการเคลื่อนไหว นอกนั้นใช้แบบจางสลับ
+// ใช้ฉากของธีม (stage) ถ้าไม่ได้ลดการเคลื่อนไหว นอกนั้นใช้แบบจางสลับ
 export default function Slideshow({ slides, stage, onClose }: { slides: Slide[]; stage?: SlideshowStage; onClose: () => void }) {
   // จำตอน render ครั้งแรก ก่อนที่หน้าข้างหลังจะกลายเป็น inert
   const [opener] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null))
@@ -325,9 +315,8 @@ export default function Slideshow({ slides, stage, onClose }: { slides: Slide[];
   const isEnded = cursor.index >= slides.length
   const isRunning = isPlaying && !isEnded
 
-  const isWide = useMediaQuery(WIDE_QUERY)
   const isStill = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const scene = stage && isWide && !isStill ? stage : undefined
+  const scene = stage && !isStill ? stage : undefined
   const hasNotes = scene?.hasNotes === true && slides.some((slide) => slide.note)
   // ปิดโน้ตอยู่ ฉากไม่ได้ข้อความโน้ตเลย
   const sceneSlides = useMemo(() => (showNotes ? slides : slides.map((slide) => ({ ...slide, note: undefined }))), [slides, showNotes])
@@ -460,6 +449,20 @@ export default function Slideshow({ slides, stage, onClose }: { slides: Slide[];
   // คลิกด้วยเมาส์ไม่ย้ายโฟกัส Space จึงยังหยุดหรือเล่นหลังคลิกปุ่มอื่น
   const keepFocus = { onMouseDown: (event: { preventDefault: () => void }) => event.preventDefault() }
 
+  // แตะครั้งแรกตอนปุ่มซ่อนอยู่แค่เรียกปุ่มกลับมา ต้องไม่ไปกดปุ่มที่บังเอิญอยู่ใต้นิ้ว
+  const wokeByPress = useRef(false)
+  function onPointerDown() {
+    wokeByPress.current = isHidden
+    wake()
+  }
+  function onClickCapture(event: MouseEvent) {
+    if (wokeByPress.current && event.detail !== 0) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    wokeByPress.current = false
+  }
+
   return (
     <div
       ref={root}
@@ -470,7 +473,8 @@ export default function Slideshow({ slides, stage, onClose }: { slides: Slide[];
       data-paused={!isPlaying || undefined}
       className={`slideshow fixed inset-0 z-50 flex flex-col bg-viewer text-on-viewer outline-none ${isHidden ? 'cursor-none' : ''}`}
       onPointerMove={onPointerMove}
-      onPointerDown={wake}
+      onPointerDown={onPointerDown}
+      onClickCapture={onClickCapture}
     >
       {/* ฉากของธีมเต็มจอ แถบปุ่มจึงลอยทับด้านล่างและหายไปทั้งแถบ */}
       <div
@@ -489,27 +493,30 @@ export default function Slideshow({ slides, stage, onClose }: { slides: Slide[];
             </span>
           )}
         </p>
-        <div className={`ml-auto flex flex-wrap items-center justify-end gap-2 transition-opacity duration-300 ${fadeAway}`}>
-          <span className="mr-2 text-[15px] tabular-nums text-on-viewer/80">
+        <div className={`ml-auto flex flex-wrap items-center justify-end gap-2 max-md:w-full max-md:justify-between max-md:gap-1 transition-opacity duration-300 ${fadeAway}`}>
+          <span className="mr-2 text-[15px] max-md:mr-0 max-md:w-full max-md:text-center tabular-nums text-on-viewer/80">
             {shownIndex + 1} / {slides.length}
           </span>
           <button type="button" {...keepFocus} onClick={() => !isAtStart && step(-1)} aria-disabled={isAtStart} className={BUTTON}>
-            <span aria-hidden>‹</span> ก่อนหน้า
+            <Icon name="left" className={PHONE_ICON} />
+            <span className="max-md:sr-only"><span aria-hidden>‹</span> ก่อนหน้า</span>
           </button>
           <button
             ref={playButton}
             type="button"
             {...keepFocus}
             onClick={() => setIsPlaying((current) => !current)}
-            className={`${BUTTON} min-w-20 justify-center`}
+            className={`${BUTTON} md:min-w-20`}
           >
-            {isPlaying ? 'หยุด' : 'เล่น'}
+            <Icon name={isPlaying ? 'pause' : 'play'} className={PHONE_ICON} />
+            <span className="max-md:sr-only">{isPlaying ? 'หยุด' : 'เล่น'}</span>
           </button>
           <button type="button" {...keepFocus} onClick={() => step(1)} className={BUTTON}>
-            ถัดไป <span aria-hidden>›</span>
+            <Icon name="right" className={PHONE_ICON} />
+            <span className="max-md:sr-only">ถัดไป <span aria-hidden>›</span></span>
           </button>
-          <button type="button" {...keepFocus} onClick={changeSpeed} className={`${BUTTON} min-w-32 justify-center tabular-nums`}>
-            ความเร็ว {speed}x
+          <button type="button" {...keepFocus} onClick={changeSpeed} className={`${BUTTON} md:min-w-32 tabular-nums`}>
+            <span className="max-md:sr-only">ความเร็ว</span> {speed}x
           </button>
           {hasNotes && (
             <button
@@ -524,11 +531,13 @@ export default function Slideshow({ slides, stage, onClose }: { slides: Slide[];
           )}
           {document.fullscreenEnabled && (
             <button type="button" {...keepFocus} onClick={toggleFullscreen} className={BUTTON}>
-              {isFullscreen ? 'ออกจากเต็มจอ' : 'เต็มจอ'}
+              <Icon name="expand" className={PHONE_ICON} />
+              <span className="max-md:sr-only">{isFullscreen ? 'ออกจากเต็มจอ' : 'เต็มจอ'}</span>
             </button>
           )}
           <button type="button" {...keepFocus} onClick={onClose} className={BUTTON}>
-            ปิด
+            <Icon name="close" className={PHONE_ICON} />
+            <span className="max-md:sr-only">ปิด</span>
           </button>
         </div>
       </div>

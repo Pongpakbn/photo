@@ -10,8 +10,9 @@ const LETTERS: [x: number, path: string][] = [
   [736.44, 'M2 40H62V27A27 27 0 0 0 35 0H27A27 27 0 0 0 0 27V51A27 27 0 0 0 27 78H48Q55 78 60 76'],
 ]
 
-export default function Logo() {
-  return (
+// isShort: จอแคบกว่า 1024px เหลือเฉพาะรูปหน้ายิ้ม ใช้ในแถบหัวที่มีปุ่มกลับ
+export default function Logo({ isShort = false }: { isShort?: boolean }) {
+  const logo = (
     <svg role="img" aria-label="Snapsake" viewBox="-17 -59 832 190" fill="none" strokeLinecap="round" strokeLinejoin="round" className="logo">
       <g stroke="currentColor" strokeWidth="31">
         {LETTERS.map(([x, path]) => (
@@ -27,4 +28,5 @@ export default function Logo() {
       </g>
     </svg>
   )
+  return isShort ? <span className="logo-short">{logo}</span> : logo
 }

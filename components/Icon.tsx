@@ -8,6 +8,11 @@ const ICONS = {
   down: 'M5 9l7 7 7-7',
   plus: 'M12 4v16M4 12h16',
   arrow: 'M3 12h18m-7-7 7 7-7 7',
+  play: 'M7 4l13 8-13 8Z',
+  pause: 'M8 5v14M16 5v14',
+  expand: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  close: 'M6 6l12 12M18 6L6 18',
+  pencil: 'M4 20l1-5L16 4l4 4L9 19Z',
   note: 'M5 3h9l5 5v13H5ZM14 3v5h5M9 13h6m-6 4h6',
   pin: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.8 12 21 12 21ZM14.500 9.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 1 1 5 0',
 }

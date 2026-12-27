@@ -11,15 +11,15 @@ const BUTTON = 'inline-flex min-h-12 items-center gap-2 whitespace-nowrap rounde
 // แถบหัวของหน้าแรก ส่วนกลางวางไว้นอกธีม ธีมเว้นที่ให้ด้วย HomeSpace
 export default function HomeHeader() {
   return (
-    <header className="home-head z-40 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-[5%] py-3 text-[16px] leading-normal text-ink lg:absolute lg:inset-x-0 lg:top-0 lg:h-[92px] lg:flex-nowrap lg:py-0">
+    <header className="home-head relative z-40 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-[5%] py-3 text-[16px] leading-normal text-ink lg:absolute lg:inset-x-0 lg:top-0 lg:h-[92px] lg:flex-nowrap lg:py-0">
       <Link href="/" className="inline-flex min-h-11 flex-none items-center">
         <Logo />
       </Link>
       <div className="flex flex-none items-center gap-3">
-        <SearchButton className={`${BUTTON} border border-line bg-paper`} />
-        <Link href="/add" className={`${BUTTON} bg-primary text-on-primary`}>
+        <SearchButton className={`${BUTTON} border border-line bg-paper max-md:min-w-12 max-md:justify-center`} />
+        <Link href="/add" className={`${BUTTON} bg-primary text-on-primary max-md:min-w-12 max-md:justify-center`}>
           <Icon name="plus" className="h-5 w-5 flex-none" />
-          เพิ่มสถานที่
+          <span className="max-md:sr-only">เพิ่มสถานที่</span>
         </Link>
       </div>
       {/* เส้นคั่นอยู่ที่เดิมทุกธีม */}

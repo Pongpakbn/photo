@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { activeThemeId, ALL_THEME_IDS, COMPACT_THEME_ID, DEFAULT_THEME_ID, readStoredTheme, storeTheme, THEME_IDS, toThemeId } from './theme-choice'
+import { activeThemeId, ALL_THEME_IDS, COMPACT_THEME_ID, DEFAULT_THEME_ID, NARROW_THEME_IDS, readStoredTheme, storeTheme, THEME_IDS, themeScript, toThemeId } from './theme-choice'
 import { themeInfo, THEMES } from './themes'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -28,9 +28,26 @@ describe('การเลือกธีม', () => {
     expect(() => storeTheme('classic')).not.toThrow()
   })
 
-  it('จอเล็กใช้เล่มเดิมเสมอ', () => {
-    expect(activeThemeId(DEFAULT_THEME_ID, false)).toBe('classic')
-    expect(activeThemeId(DEFAULT_THEME_ID, true)).toBe('polaroid') // ธีมตั้งต้นบนคอม
+  it('จอแคบใช้ธีมที่เลือกถ้าพร้อมแล้ว ที่เหลือใช้เล่มเดิมไปก่อน', () => {
+    for (const id of THEME_IDS) {
+      expect(activeThemeId(id, true)).toBe(id)
+      expect(activeThemeId(id, false)).toBe(NARROW_THEME_IDS.includes(id) ? id : COMPACT_THEME_ID)
+    }
+  })
+
+  it.each([
+    ['polaroid', false, 'polaroid'],
+    ['film', false, 'classic'],
+    ['film', true, 'film'],
+    [null, false, 'polaroid'],
+  ])('สคริปต์ก่อนวาดหน้าเลือกธีมตรงกับ activeThemeId: เก็บไว้ %s จอกว้าง %s', (stored, isWide, expected) => {
+    const setAttribute = vi.fn()
+    vi.stubGlobal('localStorage', { getItem: () => stored })
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: isWide }) })
+    vi.stubGlobal('document', { documentElement: { setAttribute } })
+    new Function(themeScript())()
+    expect(setAttribute).toHaveBeenCalledWith('data-theme', expected)
+    expect(activeThemeId(toThemeId(stored), isWide)).toBe(expected)
   })
 
   it('ทุกรหัสธีมมีชื่อ ภาพตัวอย่าง และตัวโหลด', () => {

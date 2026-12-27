@@ -11,7 +11,7 @@ import { getViewCounts, getYearColor, listYears, setYearColor } from '@/lib/stor
 import { pickPair } from '@/lib/time-pair'
 import { usePhotoUrlCache } from '@/lib/use-photo-urls'
 
-// ชั้นโหลดข้อมูลของหน้าสมุด หน้าตาอยู่ที่ Home ของธีม ส่วน gallery คือหน้าแรกของแอป จอกว้างแสดงหน้ารวมเทมเพลต
+// ชั้นโหลดข้อมูลของหน้าสมุด หน้าตาอยู่ที่ Home ของธีม ส่วน gallery คือหน้าแรกของแอป แสดงหน้ารวมเทมเพลต
 export default function Shelf({ gallery = false }: { gallery?: boolean }) {
   const { theme, isWide, pendingId } = useThemeState()
   // จำวันไว้ตั้งแต่เปิดหน้า รูปจะได้ไม่เปลี่ยนกลางคันตอนข้ามเที่ยงคืน
@@ -40,8 +40,7 @@ export default function Shelf({ gallery = false }: { gallery?: boolean }) {
   const placeCount = years.reduce((sum, item) => sum + item.places.length, 0)
   const photoCount = years.reduce((sum, item) => sum + item.places.reduce((total, place) => total + place.photos.length, 0), 0)
   const backupPanel = <BackupPanel years={years.map((item) => item.year)} placeCount={placeCount} photoCount={photoCount} />
-  // จอเล็กมีหน้าตาเดียว จึงเข้าสมุดเลย
-  if (gallery && isWide) return <Gallery backupPanel={backupPanel} />
+  if (gallery) return <Gallery backupPanel={backupPanel} />
   // รอธีมที่เพิ่งกดเลือกให้เสร็จก่อน จะได้ไม่เห็นหน้าตาเก่าแวบหนึ่ง
   if (!theme || pendingId || !memoryUrls || !thumbUrls)
     return (

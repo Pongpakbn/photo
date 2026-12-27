@@ -88,6 +88,38 @@ html:has(.add-page) {
   }
 }
 
+/* จอแคบ: แถบหัวของทุกธีมอยู่แถวเดียว แถบวันเลื่อนข้างแทนการขึ้นบรรทัดใหม่ */
+@media (max-width: 1023px) {
+  header.app-head {
+    gap: 12px;
+  }
+  header.app-head > div {
+    gap: 12px;
+  }
+}
+@media (max-width: 767px) {
+  header.app-head {
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-height: 64px;
+  }
+  header.app-head > a:first-child {
+    min-width: 44px;
+  }
+  header.app-head > div {
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+  nav.app-jump {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav.app-jump > * {
+    flex: none;
+  }
+}
+
 /* หน้าดูรูป: กรอบรอบรูป ระยะรอบกรอบ และจุดสีประจำสถานที่ ค่าที่เห็นคือ "เล่มเดิม" (ไม่มีกรอบ) */
 :root {
   --shadow-viewer: 0 0 #0000;
@@ -809,6 +841,16 @@ body {
     width: auto;
     height: 42px;
     color: var(--color-logo);
+  }
+  @media (max-width: 1023px) {
+    .logo-short {
+      display: block;
+      width: 31px;
+      overflow: hidden;
+    }
+    .logo-short .logo {
+      margin-left: -46px; /* รูปหน้ายิ้มเป็นตัวอักษรที่สาม */
+    }
   }
   .photo-print {
     background-color: var(--color-print);

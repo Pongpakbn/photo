@@ -19,9 +19,9 @@ type ThemeHeaderProps = {
 
 export default function ThemeHeader({ classes = BASE, back, leading, actions, add }: ThemeHeaderProps) {
   return (
-    <header className={classes.header}>
+    <header className={`app-head ${classes.header}`}>
       <Link href="/" className={classes.brand}>
-        <Logo />
+        <Logo isShort={back !== undefined} />
       </Link>
       {back && (
         <Link href={back.href} className={classes.button}>
@@ -34,9 +34,9 @@ export default function ThemeHeader({ classes = BASE, back, leading, actions, ad
         <SearchButton className={classes.button} />
         {actions}
         {add && (
-          <Link href={add} className={classes.solid}>
+          <Link href={add} className={`max-md:min-w-11 max-md:justify-center max-md:px-3! ${classes.solid}`}>
             <Icon name="plus" className={classes.icon} />
-            เพิ่มสถานที่
+            <span className="max-md:sr-only">เพิ่มสถานที่</span>
           </Link>
         )}
       </div>
