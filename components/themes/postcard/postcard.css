@@ -134,68 +134,127 @@
   scale: 1.12;
 }
 
-/* หน้าปี: ตาราง 4x3 */
-.pc-months {
+/* หน้าปี: โปสการ์ดพับสามแถบ แถบละสี่เดือน ความสูงการ์ดพอดีจอที่ 1440x900 ขึ้นไป จอเตี้ยเลื่อนลงได้ */
+.pc-year-page {
+  padding-bottom: 8px;
+}
+.pc-year-page .th-year-title {
+  margin: 12px 5% 16px;
+}
+.pc-fold {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
-  gap: 20px 16px;
-  margin: 0 5.5% 4vh;
+  margin: 0 5.5% 12px;
 }
-.pc-month h2 {
-  border-top: 1px solid var(--color-line);
-  padding-top: 7px;
-  font-size: 19px;
+.pc-panel {
+  min-width: 0;
 }
-.pc-tiles {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-}
-.pc-tiles > a,
-.pc-tiles > span {
+.pc-sheet {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  height: max(180px, min((100dvh - 340px) / 3, 20vw));
+  background: var(--color-print);
+  color: var(--color-on-print);
+  transform: skewY(1.1deg);
+  filter: drop-shadow(0 7px 9px rgb(70 53 26 / 0.12));
+}
+.pc-panel:nth-child(even) .pc-sheet {
+  background: var(--color-stage);
+  transform: skewY(-1.1deg);
+}
+.pc-panel + .pc-panel .pc-sheet {
+  border-left: 1px solid var(--color-line);
+}
+.pc-shots {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-height: 0;
+  margin: 10px 10px 0;
+}
+.pc-shots > a {
   flex: 1;
   min-width: 0;
-  height: 17vh;
-  min-height: 110px;
+  min-height: 0;
   overflow: hidden;
 }
-.pc-tiles .th-cover,
-.pc-tiles .th-blank {
-  position: absolute;
-  inset: 0;
+.pc-shots .th-cover {
+  transition: scale 0.35s;
 }
-.pc-plate {
-  position: absolute;
-  bottom: 5px;
-  left: 5px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: calc(100% - 10px);
-  padding: 1px 8px;
-  background: rgb(19 32 25 / 0.88);
-  color: #fff;
+.pc-shots > a:hover .th-cover {
+  scale: 1.05;
+}
+.th-page .pc-month-name {
+  padding: 8px 12px 10px;
+  font-family: var(--font-sans);
   font-size: 15px;
-  overflow-wrap: anywhere;
+  line-height: 20px;
 }
-.pc-plate > span {
+/* หลังการ์ด: เส้นแบ่ง เส้นที่อยู่ และช่องติดแสตมป์ */
+.pc-back {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-height: 0;
+  color: var(--color-muted);
+}
+.pc-back::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 0;
+  left: 52%;
+  border-left: 1px solid var(--color-line);
+}
+.pc-back::after {
+  content: "";
+  position: absolute;
+  right: 8%;
+  bottom: 8px;
+  left: 58%;
+  height: 36%;
+  background: repeating-linear-gradient(0deg, var(--color-line) 0 1px, transparent 1px 33.3%);
+}
+.pc-back b {
+  position: absolute;
+  top: 14px;
+  right: 8%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 42px;
+  border: 1px solid var(--color-field);
+  font-size: 22px;
+  font-weight: 400;
+}
+.pc-back:hover b,
+.pc-back:focus-visible b {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+/* เดือนว่าง ชื่อเดือนจางกว่า */
+.pc-back + .pc-month-name {
+  color: var(--color-on-print-muted);
+}
+/* ชื่อใต้การ์ดเรียงแนวนอน บรรทัดเดียวต่อชื่อ ยาวเกินจบด้วยจุดสามจุด */
+.pc-panel .th-places {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  padding: 8px 12px 0;
+}
+.pc-panel .th-place,
+.pc-panel .th-more {
   min-width: 0;
+  min-height: 28px;
 }
-.pc-plate .th-dot {
-  flex: none;
-  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.7);
-}
-.pc-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 17vh;
-  min-height: 110px;
-  margin-top: 6px;
-  border: 1px dashed var(--color-line);
-  color: var(--color-primary);
+.pc-panel .th-place > span {
+  overflow: hidden;
+  line-height: 1.8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* หน้าสถานที่: รูปอัดขอบขาวเป็นแถว ตั้งตรง */
@@ -265,6 +324,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pc-shots .th-cover,
   .pc-card,
   .pc-mini {
     transition: none;

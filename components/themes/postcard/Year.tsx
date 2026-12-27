@@ -1,8 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
-import Icon from '@/components/Icon'
 import PlaceLinks from '@/components/PlaceLinks'
 import SlideshowButton from '@/components/SlideshowButton'
 import ThemeHeader from '@/components/ThemeHeader'
@@ -15,24 +13,27 @@ import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
 
-const NAMES_ON_PHOTOS = 2 // มากกว่านี้ช่องแคบเกินจะวางชื่อบนภาพ ชื่อย้ายลงเป็นรายการ
+const FOLDS = [MONTHS.slice(0, 4), MONTHS.slice(4, 8), MONTHS.slice(8)]
 
 export default function Year({ year, color, places, thumbUrls, onPlay }: YearProps) {
   useFocusMonth(year)
 
   return (
-    <main className="th-page">
+    <main className="th-page pc-year-page">
       <ThemeHeader
         back={{ href: '/', label: 'เลือกปี' }}
         actions={onPlay && <SlideshowButton className="th-button" onClick={onPlay} />}
         add={`/add?year=${year}`}
       />
       <YearTitle year={year} color={color} />
-      <div className="pc-months">
-        {MONTHS.map((month) => (
-          <Month key={month} year={year} month={month} places={places.filter((place) => place.month === month)} thumbUrls={thumbUrls} />
-        ))}
-      </div>
+      {/* โปสการ์ดพับแถบละสี่หน้า รอยพับสลับขึ้นลง */}
+      {FOLDS.map((months) => (
+        <div key={months[0]} className="pc-fold">
+          {months.map((month) => (
+            <Month key={month} year={year} month={month} places={places.filter((place) => place.month === month)} thumbUrls={thumbUrls} />
+          ))}
+        </div>
+      ))}
     </main>
   )
 }
@@ -44,40 +45,29 @@ function Picture({ place, thumbUrls }: { place: PlaceWithPhotos; thumbUrls: Phot
   return url ? <img src={url} alt="" className="th-cover" /> : <span className="th-blank" />
 }
 
+// เดือนที่ไปแล้วเป็นหน้ารูปของโปสการ์ด เดือนที่ยังว่างเป็นหลังการ์ด ชื่อสถานที่อยู่ใต้การ์ด ไม่ทับรูป
 function Month({ year, month, places, thumbUrls }: { year: number; month: number; places: PlaceWithPhotos[]; thumbUrls: PhotoUrls }) {
   const name = MONTH_NAMES[month - 1]
 
   return (
-    <section className="pc-month" data-month={month} aria-label={name}>
-      <h2>{name}</h2>
-      {places.length === 0 ? (
-        <Link href={`/add?year=${year}&month=${month}`} className="pc-empty" aria-label={`เพิ่มสถานที่ในเดือน${name}`}>
-          <Icon name="plus" />
-        </Link>
-      ) : places.length <= NAMES_ON_PHOTOS ? (
-        <div className="pc-tiles">
-          {places.map((place) => (
-            <Link key={place.id} href={`/${year}/${place.id}`}>
-              <Picture place={place} thumbUrls={thumbUrls} />
-              <span className="pc-plate">
-                <i aria-hidden className="th-dot" style={{ '--c': place.color } as CSSProperties} />
-                <span>{place.name}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <>
-          <div aria-hidden className="pc-tiles">
+    <section className="pc-panel" data-month={month} aria-label={name}>
+      <div className="pc-sheet">
+        {places.length === 0 ? (
+          <Link href={`/add?year=${year}&month=${month}`} className="pc-back" aria-label={`เพิ่มสถานที่ในเดือน${name}`}>
+            <b aria-hidden>+</b>
+          </Link>
+        ) : (
+          <div className="pc-shots">
             {places.slice(0, STACK_LIMIT).map((place) => (
-              <span key={place.id}>
+              <Link key={place.id} href={`/${year}/${place.id}`} aria-label={`เดือน${name} เปิด ${place.name}`}>
                 <Picture place={place} thumbUrls={thumbUrls} />
-              </span>
+              </Link>
             ))}
           </div>
-          <PlaceLinks year={year} places={places} />
-        </>
-      )}
+        )}
+        <h2 className="pc-month-name">{name}</h2>
+      </div>
+      {places.length > 0 && <PlaceLinks year={year} places={places} />}
     </section>
   )
 }
