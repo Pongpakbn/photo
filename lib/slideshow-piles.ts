@@ -4,7 +4,12 @@ import { pickEvenly, type Slide } from './slideshow'
 import { clamp, FILL, jitter, lerp, photoSize, WIDE_DRIFT, type Camera, type TableScene, type View } from './slideshow-table'
 
 const AREA = { x: 0.045, y: 0.035, w: 0.91, h: 0.83 } // ใต้นี้เป็นสรุปปีกับปุ่ม
+const TALL_AREA = { ...AREA, h: 0.78 } // จอตั้ง สรุปอยู่เหนือปุ่มจึงใช้ที่มากกว่า
+const TALL_SLACK = 0.88 // จอตั้ง ยอมให้การ์ดเล็กลงได้เท่านี้แลกกับไม่ต่อเป็นแถวเดียวยาว
 const STEP = { x: 60, y: 50 } // การ์ดในกองห่างกันเท่านี้ จึงทับกันบางส่วน
+const PHONE_WIDTH = 768
+const WIDE_WIDTH = 1024 // ตั้งแต่ตรงนี้ใช้การจัดแบบจอคอม
+const BUTTONS = 92 // ปุ่มตอนจบสูงจากขอบล่าง (px)
 const PHOTO_LIMIT = 48 // รูปทั้งฉาก กองที่เยอะจนเกินนี้ยังได้กองละใบ
 const PILE_LIMIT = 8
 const PULL = 3 // วินาทีที่กล้องลอยขึ้น
@@ -31,12 +36,12 @@ export function soft(x: number): number {
 
 type Shape = { size: number; columns: number; rows: number }
 // จัดกองให้การ์ดใหญ่สุดในช่องที่มี
-function shapeOf(count: number, width: number, height: number): Shape {
+function shapeOf(count: number, width: number, height: number, slack = 1): Shape {
   let best: Shape = { size: 0, columns: 1, rows: 1 }
   for (let columns = 1; columns <= count; columns += 1) {
     const rows = Math.ceil(count / columns)
     const size = Math.min(width / ((columns - 1) * STEP.x + 104), height / ((rows - 1) * STEP.y + 92))
-    if (size > best.size) best = { size, columns, rows }
+    if (size > best.size * (columns === 2 ? slack : 1)) best = { size, columns, rows }
   }
   return best
 }
@@ -50,6 +55,10 @@ function gridAt(index: number, count: number, { columns, rows }: Pick<Shape, 'co
 
 export function endPiles({ tables }: TableScene, slides: Slide[], view: View): EndPiles {
   const { width, height } = view
+  const isNarrow = width < WIDE_WIDTH
+  const isTall = isNarrow && height > width
+  // จอเตี้ยอย่างมือถือแนวนอน ปุ่มกินที่มากเมื่อเทียบกับจอ
+  const area = isTall ? TALL_AREA : isNarrow && height < 500 ? { ...AREA, h: Math.max(0.1, 1 - AREA.y - BUTTONS / height) } : AREA
   const photos = tables.map((table) => table.cards.flatMap((card) => (card.isTitle ? [] : card.slide)))
   const groups: number[][] = []
   const hasOnePlace = slides.every((slide) => slide.placeId === slides[0].placeId)
@@ -67,15 +76,21 @@ export function endPiles({ tables }: TableScene, slides: Slide[], view: View): E
 
   const font = Math.max(14, Math.min(20, height * 0.019))
   const tapeHeight = font * 1.5 + 6
-  const cellOf = (columns: number) => ({ w: (width * AREA.w) / columns, h: (height * AREA.h) / Math.ceil(count / columns) })
-  const inside = (columns: number, cards: number) => shapeOf(cards, cellOf(columns).w * 0.9, cellOf(columns).h * 0.94 - tapeHeight * 0.75)
+  const cellOf = (columns: number) => ({ w: (width * area.w) / columns, h: (height * area.h) / Math.ceil(count / columns) })
+  const inside = (columns: number, cards: number) => shapeOf(cards, cellOf(columns).w * 0.9, cellOf(columns).h * 0.94 - tapeHeight * 0.75, isTall ? TALL_SLACK : 1)
   let columns = 1
-  for (let each = 2; each <= count; each += 1) if (inside(each, most).size > inside(columns, most).size) columns = each
+  // มือถือไม่เกินสามคอลัมน์ ชื่อที่บนป้ายจะได้ไม่ถูกตัด ปีที่มีหลายที่มากยอมให้แคบลงเพื่อให้รูปใหญ่พอดู
+  const columnLimit = width < PHONE_WIDTH && count <= 18 ? Math.min(3, count) : count
+  for (let each = 2; each <= columnLimit; each += 1) if (inside(each, most).size > inside(columns, most).size) columns = each
   const cell = cellOf(columns)
   const grid = { columns, rows: Math.ceil(count / columns) }
-  // การ์ดต้องเล็กกว่าตอนเห็นทั้งโต๊ะเสมอ ไม่งั้นไม่มีระยะให้กล้องลอย
+  // การ์ดเล็กกว่าตอนเห็นทั้งโต๊ะ กล้องจะได้มีระยะลอยขึ้น
   // หน้าต่างที่ย่อจนแทบไม่มีความสูง ช่องของกองติดลบ ต้องไม่ได้ 0 ไปหาร
-  const unit = Math.max(1e-3, Math.min(inside(columns, most).size, wideUnit(tables, view) * (count === 1 ? 0.9 : 0.72)))
+  // จอตั้งที่มีกองเดียว ภาพรวมของโต๊ะเล็กอยู่แล้ว กล้องจึงเข้าใกล้แทน (ห้ามเท่ากันพอดี ระยะลอยเป็นตัวหาร)
+  const wide = wideUnit(tables, view)
+  const largest = inside(columns, most).size
+  const fitted = count === 1 && isTall ? Math.min(largest, wide * 1.6) : Math.min(largest, wide * (count === 1 ? 0.9 : 0.72))
+  const unit = Math.max(1e-3, Math.abs(fitted / wide - 1) < 0.02 ? wide * 0.98 : fitted)
 
   return {
     unit,
@@ -83,8 +98,8 @@ export function endPiles({ tables }: TableScene, slides: Slide[], view: View): E
     piles: shown.map((cards, at) => {
       const place = gridAt(at, count, grid)
       const loose = count > 1 ? 1 : 0
-      const x = width * AREA.x + (place.column + 0.5) * cell.w + jitter(at + 40) * cell.w * 0.02 * loose
-      const y = height * AREA.y + (place.row + 0.5) * cell.h - tapeHeight * 0.35 + jitter(at + 50) * cell.h * 0.015 * loose
+      const x = width * area.x + (place.column + 0.5) * cell.w + jitter(at + 40) * cell.w * 0.02 * loose
+      const y = height * area.y + (place.row + 0.5) * cell.h - tapeHeight * 0.35 + jitter(at + 50) * cell.h * 0.015 * loose
       const shape = inside(columns, spots[at])
       const placed = cards.map((slide, index): PileCard => {
         const spot = index - Math.max(0, cards.length - spots[at]) // ใบท้ายๆ อยู่บนกอง

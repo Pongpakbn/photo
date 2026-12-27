@@ -5,6 +5,7 @@ import PhotoTile from '@/components/PhotoTile'
 import PlaceActions from '@/components/PlaceActions'
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { PlaceProps, ViewPhoto } from '@/lib/themes'
+import { useIsPhone } from '@/lib/use-media'
 import { useBoxSize, useNearPhotos, useRevealPhoto } from '@/lib/use-near-photos'
 import { frameRatio, groupByDay, packDayRows } from '@/lib/wall'
 import Wall from './Wall'
@@ -16,10 +17,13 @@ const JUMP = { nav: 'pl-jump', button: 'pl-button pl-chip', select: 'pl-chip', i
 
 export default function Place({ place, photos, thumbUrls, onNeedThumbs, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
   const { element, setElement, size } = useBoxSize()
-  // ทุกใบสูงเท่ากัน ตามความสูงจอ
-  const height = Math.round(Math.min(210, Math.max(140, (size?.viewportHeight ?? 0) * 0.19)))
-
-  const widthOf = (photo: ViewPhoto) => Math.round(height * frameRatio(photo.width, photo.height)) + PRINT_EDGE
+  const isPhone = useIsPhone()
+  const width = size?.width ?? 0
+  // ทุกใบสูงเท่ากัน ตามความสูงจอ แท็บเล็ตไม่สูงจนแถวละใบเดียว มือถือตามความกว้าง รูปแนวนอน 3:2 จึงเกือบเต็มราวและแนวตั้งได้แถวละสองใบ
+  const height = Math.round(isPhone ? (width * 0.96 - PRINT_EDGE) / 1.5 : Math.min(210, width / 4, Math.max(140, (size?.viewportHeight ?? 0) * 0.19)))
+  // จอแคบ รูปกว้างมากเตี้ยลงแทนการล้นราว
+  const heightOf = (photo: ViewPhoto) => Math.max(1, Math.min(height, Math.floor((width - PRINT_EDGE) / frameRatio(photo.width, photo.height))))
+  const widthOf = (photo: ViewPhoto) => Math.round(heightOf(photo) * frameRatio(photo.width, photo.height)) + PRINT_EDGE
   const groups = groupByDay(photos)
   // ราวหนึ่งมีได้หลายวัน แต่ละช่วงคือรูปของวันเดียว key คือ id ของรูปแรกบนราว
   const rows = (size ? packDayRows(groups, widthOf, size.width, MIN_GAP) : []).map((segments) => {
@@ -73,7 +77,7 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, onOpenPh
                         onOpen={onOpenPhoto}
                         className="pl-print"
                         frameClassName="pl-frame"
-                        frameStyle={{ height }}
+                        frameStyle={{ height: heightOf(photo) }}
                       >
                         <span className="pl-caption">{photo.caption || `รูปที่ ${numberOf.get(photo.id)}`}</span>
                       </PhotoTile>

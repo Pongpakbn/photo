@@ -626,6 +626,138 @@ button.pl-print:focus-visible {
   white-space: nowrap;
 }
 
+/* จอสัมผัส ชื่อที่ต้องกดง่าย */
+@media (max-width: 1023px) {
+  .pl-places .pl-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+/* แท็บเล็ตกับมือถือแนวนอน */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pl-hero {
+    gap: 5vw;
+    padding: 1vh 4% 0;
+  }
+  .pl-pair {
+    width: 54vw;
+    min-width: 0;
+  }
+}
+/* จอเตี้ย ราวขยับตามความสูงจอจนไม้หนีบทับหัวข้อ */
+@media (max-width: 1023px) and (max-height: 500px) {
+  .pl-years {
+    margin-top: 30px;
+  }
+}
+/* มือถือ: รูปวันนี้อยู่บนชื่อ ราวละสามใบ */
+@media (max-width: 767px) {
+  .pl-hero {
+    flex-direction: column;
+    gap: 22px;
+    height: auto;
+    min-height: 0;
+    margin: 0 6%;
+    padding-top: 20px;
+  }
+  .pl-hero a.pl-print,
+  .pl-pair,
+  .pl-empty-hero {
+    width: 100%;
+    min-width: 0;
+  }
+  .pl-hero .pl-print img {
+    height: 62vw;
+  }
+  .pl-pair .time-pair-stage {
+    height: 58vw;
+  }
+  .pl-pair-caps p {
+    font-size: 15px;
+  }
+  .pl-hero article {
+    align-self: stretch;
+    max-width: none;
+  }
+  .pl-hero h1 {
+    font-size: 34px;
+  }
+  .pl-hero p {
+    margin-bottom: 14px;
+    font-size: 18px;
+  }
+  .pl-curve {
+    display: none;
+  }
+
+  .pl-section {
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .pl-hanger::before {
+    top: -26px;
+    left: calc(50% - 20px);
+    width: 40px;
+    height: 58px;
+  }
+  .pl-years,
+  .pl-months {
+    padding: 0 3%;
+  }
+  .pl-years + .pl-years {
+    margin-top: 5vh;
+  }
+  .pl-years .pl-hanger {
+    width: 31%;
+  }
+  .pl-years .pl-print img,
+  .pl-years .pl-blank {
+    height: 28vw;
+  }
+  .pl-years b {
+    font-size: 24px;
+    line-height: 44px;
+  }
+  /* ช่องเลือกสีของใบริมราวเปิดเข้าหากลางจอ */
+  .pl-years div.pl-hanger:first-of-type .pl-picker {
+    left: 0;
+    translate: 0;
+  }
+  .pl-years div.pl-hanger:nth-of-type(n + 2):last-of-type .pl-picker {
+    right: 0;
+    left: auto;
+    translate: 0;
+  }
+
+  .pl-months {
+    --im: 29vw;
+  }
+  .pl-months .pl-hanger {
+    width: 33.3%;
+    padding: 0 6px;
+  }
+  .pl-months .pl-hanger::before {
+    left: calc(50% - 20px);
+  }
+  .pl-months .pl-places {
+    padding-top: 2px;
+  }
+
+  .pl-intro:not(.pl-year-title) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 20px 6%;
+  }
+  .pl-intro h1 {
+    font-size: 34px;
+    overflow-wrap: anywhere;
+  }
+  .pl-intro p {
+    max-width: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pl-print {
     transition: none;
@@ -866,4 +998,41 @@ button.pl-print:focus-visible {
   font-size: 1.6em;
   font-weight: 400;
   line-height: 1.4;
+}
+@media (max-width: 767px) {
+  /* การ์ดในฉากฉายรูปเล็กลงตามจอ ตัวหนังสือจึงต้องใหญ่ขึ้นเมื่อเทียบกับการ์ด */
+  .pl-show-cap,
+  .pl-show-day {
+    font-size: calc(var(--u) * 4.4);
+  }
+  .pl-show-caption {
+    -webkit-line-clamp: 2;
+  }
+  .pl-show-time,
+  .pl-show-back small {
+    font-size: calc(var(--u) * 3.8);
+  }
+  .pl-show-name i,
+  .pl-show-name em {
+    font-size: calc(var(--u) * 4.8);
+  }
+  .pl-show-year b {
+    font-size: 33vw;
+  }
+  /* ช่องของกองแคบ ป้ายเหลือชื่อที่ */
+  .pl-show-tape {
+    padding: 3px 8px;
+  }
+  .pl-show-tape small {
+    display: none;
+  }
+}
+/* จอตั้ง ข้างปุ่มตอนจบไม่พอ สรุปจึงอยู่เหนือปุ่ม */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .pl-show-summary {
+    right: 5%;
+    bottom: 96px;
+    max-width: none;
+    text-align: center;
+  }
 }

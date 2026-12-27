@@ -41,6 +41,10 @@ const SCREENS = [
   [1366, 650],
   [2560, 1440],
   [1080, 1920],
+  [768, 1024],
+  [390, 844],
+  [360, 640],
+  [844, 390],
 ]
 const cases = YEARS.flatMap(([name, slides, count]) => SCREENS.map(([width, height]) => ({ name, slides, count, width, height })))
 
@@ -69,7 +73,7 @@ describe('ฉากจบของโพลารอยด์', () => {
       const { x, anchor, width: longest } = pile.tape
       expect(x - anchor * longest).toBeGreaterThanOrEqual(0)
       expect(x + (1 - anchor) * longest).toBeLessThanOrEqual(width)
-      expect(pile.tape.y + font * 1.5 + 6).toBeLessThanOrEqual(height * 0.885)
+      expect(pile.tape.y + font * 1.5 + 6).toBeLessThanOrEqual(width < 1024 && height < 500 ? height - 84 : height * 0.885)
     }
   })
 
@@ -95,7 +99,9 @@ describe('ฉากจบของโพลารอยด์', () => {
     const end = endPiles(scene, slides, view)
     const before = cameraAt(scene, scene.timeline.segments.at(-1)!.at - 0.0001, view)
     const start = endPose(scene, end, view, 0)
-    expect(start.zoom).toBeGreaterThan(1)
+    // จอตั้งที่มีกองเดียว กล้องเข้าใกล้แทน ห้ามเป็น 1 เพราะใช้เป็นตัวหาร
+    if (width < 1024 && height > width && end.piles.length === 1) expect(start.zoom).not.toBeCloseTo(1, 3)
+    else expect(start.zoom).toBeGreaterThan(1)
     expect(start.gather).toBe(0)
     expect(start.camera.x).toBeCloseTo(before.x, 1)
     expect(start.camera.y).toBeCloseTo(before.y, 1)

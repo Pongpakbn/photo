@@ -8,23 +8,26 @@ import type { PlaceWithPhotos } from '@/lib/store'
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
+import { useIsPhone } from '@/lib/use-media'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
 import Wall from './Wall'
 import { Hanger, Wire } from './Wire'
 import { BOOK_HREF } from '@/lib/routes'
 
 const ROPES = [MONTHS.slice(0, 4), MONTHS.slice(4, 8), MONTHS.slice(8)]
+const PHONE_ROPES = [MONTHS.slice(0, 3), MONTHS.slice(3, 6), MONTHS.slice(6, 9), MONTHS.slice(9)]
 const PRINT = 0.55 // ส่วนของช่องที่เป็นรูป ที่เหลือเป็นชื่อ ตรงกับคอลัมน์ของ .pl-months .pl-hanger
 const TITLE = { wrap: 'pl-intro pl-year-title', button: 'pl-button pl-square', heading: 'pl-year', dot: 'pl-dot', icon: 'pl-ic' }
 const PLACES = { list: 'pl-places', link: 'pl-button', dot: 'pl-dot', more: 'pl-button pl-more' }
 
 export default function Year({ year, color, places, thumbUrls, onPlay }: YearProps) {
   useFocusMonth(year)
+  const ropes = useIsPhone() ? PHONE_ROPES : ROPES
 
   return (
     <Wall back={{ href: BOOK_HREF, label: 'เลือกปี' }} actions={onPlay && <SlideshowButton className="pl-button" onClick={onPlay} />} add={`/add?year=${year}`}>
       <YearTitle year={year} color={color} classes={TITLE} />
-      {ROPES.map((months) => (
+      {ropes.map((months) => (
         <Wire key={months[0]} className="pl-months">
           {months.map((month, index) => (
             <Hanger key={month} index={index} at={(index + PRINT / 2) / months.length} narrowAt={(index + 0.5) / months.length} data-month={month}>

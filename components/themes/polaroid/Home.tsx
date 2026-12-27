@@ -7,12 +7,14 @@ import { yearCoverPhoto } from '@/lib/covers'
 import { memoryName, pairGapText, pairSides, photoDate, photoHref } from '@/lib/memory-text'
 import type { YearSummary } from '@/lib/store'
 import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
+import { useIsPhone } from '@/lib/use-media'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
 import { useYearWindow } from '@/lib/use-year-window'
 import Wall from './Wall'
 import { Hanger, Wire } from './Wire'
 
 const YEARS_PER_ROPE = 5
+const PHONE_ROPE = 3 // มือถือราวละ 3 ปี เห็นพร้อมกันสองราว
 const YEAR_COLOR = { wrap: 'pl-cover-color', button: 'pl-button', dot: 'pl-dot', picker: 'pl-picker' }
 
 export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel }: HomeProps) {
@@ -117,9 +119,12 @@ type YearRopeProps = {
   hasPlaces: boolean
 }
 
-// ราวปี ใหม่ไปเก่า เกิน 5 ปีเลื่อนทีละปีด้วยปุ่มหรือลูกศรซ้ายขวา
+// ราวปี ใหม่ไปเก่า เกินที่แขวนได้เลื่อนทีละปีด้วยปุ่มหรือลูกศรซ้ายขวา
 function YearRope({ years, thumbUrls, colors, onPickColor, hasPlaces }: YearRopeProps) {
-  const { shown, hasMore, isNewest, isOldest, newer, older, containerRef, onKeyDown } = useYearWindow(years, YEARS_PER_ROPE)
+  const isPhone = useIsPhone()
+  const perRope = isPhone ? PHONE_ROPE : YEARS_PER_ROPE
+  const { shown, hasMore, isNewest, isOldest, newer, older, containerRef, onKeyDown } = useYearWindow(years, isPhone ? PHONE_ROPE * 2 : YEARS_PER_ROPE)
+  const ropes = shown.length > perRope ? [shown.slice(0, perRope), shown.slice(perRope)] : [shown]
 
   return (
     <section aria-labelledby="pl-years">
@@ -140,18 +145,20 @@ function YearRope({ years, thumbUrls, colors, onPickColor, hasPlaces }: YearRope
         )}
       </div>
       <div ref={containerRef} onKeyDown={onKeyDown}>
-        <Wire className="pl-years">
-          {shown.map((summary, index) => (
-            <Hanger key={summary.year} index={index} at={(index + 0.5) / shown.length} data-year={summary.year}>
-              <YearPrint
-                summary={summary}
-                thumbUrls={thumbUrls}
-                color={colors[summary.year]}
-                onPickColor={(color) => onPickColor(summary.year, color)}
-              />
-            </Hanger>
-          ))}
-        </Wire>
+        {ropes.map((rope, at) => (
+          <Wire key={at} className="pl-years">
+            {rope.map((summary, index) => (
+              <Hanger key={summary.year} index={at * perRope + index} at={(index + 0.5) / rope.length} data-year={summary.year}>
+                <YearPrint
+                  summary={summary}
+                  thumbUrls={thumbUrls}
+                  color={colors[summary.year]}
+                  onPickColor={(color) => onPickColor(summary.year, color)}
+                />
+              </Hanger>
+            ))}
+          </Wire>
+        ))}
       </div>
     </section>
   )
