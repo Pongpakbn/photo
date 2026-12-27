@@ -35,6 +35,14 @@ function popGuardState() {
   window.history.back()
 }
 
+// เอา ?photo= ออกจาก URL ถ้ามีชั้นที่ซ้อนไว้ต้องคงเครื่องหมายไว้ให้ถอดได้ แล้วเอาออกจากชั้นข้างใต้หลังถอดด้วย
+export function clearPhotoParam() {
+  if (!new URLSearchParams(window.location.search).has('photo')) return
+  const isGuarded = hasGuardState()
+  window.history.replaceState(isGuarded ? { [GUARD_KEY]: true } : null, '', window.location.pathname)
+  if (isGuarded) window.addEventListener('popstate', () => setTimeout(clearPhotoParam), { once: true })
+}
+
 // เมื่อมีของยังไม่บันทึก ถามก่อนปิดแท็บ รีเฟรช หรือกด Back
 export function useLeaveGuard(isDirty: boolean) {
   const router = useRouter()

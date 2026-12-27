@@ -10,6 +10,7 @@ import { useThemeState } from '@/components/ThemeProvider'
 import { placeSlides } from '@/lib/slideshow'
 import { getPlace } from '@/lib/store'
 import type { ViewPhoto } from '@/lib/themes'
+import { clearPhotoParam } from '@/lib/use-leave-guard'
 import { usePhotoUrlCache } from '@/lib/use-photo-urls'
 
 // ชั้นโหลดข้อมูลของหน้าสถานที่กับหน้าดูรูป หน้าตาของเล่มอยู่ที่ Place ของธีม
@@ -59,7 +60,7 @@ export default function Reader({ year, placeId }: { year: number; placeId: strin
   function closeViewer() {
     setViewingId(undefined)
     // เอา ?photo= ออก รีเฟรชหรือย้อนกลับมาหน้านี้รูปจะได้ไม่เปิดเองอีก
-    if (new URLSearchParams(window.location.search).has('photo')) window.history.replaceState(null, '', window.location.pathname)
+    clearPhotoParam()
   }
 
   return (
