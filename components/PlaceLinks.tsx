@@ -23,7 +23,7 @@ export default function PlaceLinks({ year, places, classes = BASE, detail, lead 
   return (
     <div className={classes.list}>
       {shown.map((place) => (
-        <Link key={place.id} href={`/${year}/${place.id}`} className={classes.link}>
+        <Link key={place.id} href={`/${year}/${place.id}`} className={classes.link} title={place.name}>
           {lead?.(place)}
           <i aria-hidden className={classes.dot} style={{ '--c': place.color } as CSSProperties} />
           <span>{place.name}</span>

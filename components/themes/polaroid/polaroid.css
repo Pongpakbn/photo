@@ -405,25 +405,79 @@ button.pl-print:focus-visible {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* หัวปีชิดราว ให้ 12 เดือนพอดีจอ */
+.pl-year-title {
+  margin: 10px 6% 0;
+}
+.pl-wall:has(> .pl-months) {
+  padding-bottom: 8px;
+}
 .pl-year-title h1 {
   font-family: Georgia, var(--font-display);
   font-weight: bold;
 }
+/* สามราว ราวละสี่เดือน --im คือความสูงรูป คิดจากที่ว่างของจอ จอเตี้ยไม่บีบต่ำกว่า 130px ยอมให้เลื่อนลง
+   จอกว้างชื่ออยู่ข้างรูปเพราะใต้รูปคือไม้หนีบของราวถัดไป */
 .pl-months {
-  justify-content: space-between;
-  margin-bottom: 4vh;
+  --im: max(130px, min((100dvh - 494px) / 3, 10vw)); /* 10vw กันรูปกลายเป็นแนวตั้งบนจอสูงแคบ */
+  margin-top: 34px;
 }
 .pl-months .pl-hanger {
-  width: 14.8%;
+  display: grid;
+  grid-template-columns: 55% minmax(0, 1fr);
+  align-items: start;
+  column-gap: 10px;
+  width: 25%;
+}
+.pl-months .pl-hanger::before {
+  left: calc(27.5% - 24px);
 }
 .pl-months .pl-print img,
 .pl-months .pl-blank {
-  height: 16vh;
+  height: var(--im);
 }
 .pl-months .pl-cap {
   justify-content: center;
-  height: 44px;
+  height: 38px;
+  min-height: 0;
   font-size: 15px;
+}
+.pl-months .pl-places {
+  padding-right: 8px; /* ไม่ให้ชื่อชิดกรอบของเดือนถัดไป */
+  font-size: 13.5px;
+}
+/* ชื่อบรรทัดเดียว ยาวเกินจบด้วยจุดสามจุด ชี้แล้วเห็นชื่อเต็ม ความสูงบรรทัดเผื่อวรรณยุกต์ซ้อนไม่ให้ถูกตัด */
+.pl-months .pl-places .pl-button span {
+  overflow: hidden;
+  line-height: 1.8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-months .pl-dot {
+  margin-right: 6px;
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .pl-months .pl-places {
+    font-size: 13px;
+  }
+}
+/* จอแคบ ข้างรูปไม่พอสำหรับชื่อ ชื่อลงไปอยู่ใต้รูป แถวสูงขึ้นจนพ้นไม้หนีบของราวถัดไปเอง */
+@media (max-width: 1279px) {
+  .pl-months .pl-hanger {
+    display: block;
+    padding: 0 10px;
+    translate: 0 var(--nudge);
+  }
+  .pl-months .pl-hanger::before {
+    left: calc(50% - 24px);
+  }
+  .pl-months .pl-places {
+    flex-flow: row wrap;
+    justify-content: center;
+    column-gap: 12px;
+    padding: 6px 0 0;
+    text-align: center;
+  }
 }
 .pl-stack {
   position: relative;
@@ -454,7 +508,7 @@ button.pl-print:focus-visible {
   justify-content: center;
   gap: 9px;
   width: 100%;
-  height: calc(16vh + 53px);
+  height: calc(var(--im) + 47px); /* เท่ากับรูปพร้อมขอบ */
   border: 1px dashed var(--color-field);
 }
 .pl-empty:hover {
@@ -471,16 +525,17 @@ button.pl-print:focus-visible {
 }
 .pl-places {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: 6px;
-  margin-top: 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 14px;
   font-size: 14px;
+  text-align: left;
 }
 .pl-places .pl-button {
   gap: 0;
   max-width: 100%;
-  padding: 0 5px;
+  min-height: 28px;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 .pl-places .pl-button span {

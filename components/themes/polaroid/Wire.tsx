@@ -40,16 +40,23 @@ export function Wire({ children, className = '' }: { children: ReactNode; classN
 type HangerProps = {
   index: number
   at: number // ตำแหน่งบนราว 0 ถึง 1 ไม่นับขอบสองข้าง ใช้คำนวณว่าต้องหย่อนลงเท่าไร
+  narrowAt?: number // ตำแหน่งบนราวเมื่อจอแคบจัดช่องใหม่ CSS ใช้ --nudge เลื่อนตามเชือก
   width?: number
   children: ReactNode
 } & Record<`data-${string}`, string | number>
 
-export function Hanger({ index, at, width, children, ...data }: HangerProps) {
+// ระยะจากขอบบนของราวถึงจุดหนีบ (vh)
+function sag(at: number) {
   const t = SIDE + at * (1 - 2 * SIDE)
+  return 15.2 * t * (1 - t) - 2
+}
+
+export function Hanger({ index, at, narrowAt, width, children, ...data }: HangerProps) {
   const style = {
     '--r': `${TILTS[index % TILTS.length]}deg`,
     '--clip': `${index % 2 ? -4 : 3}deg`,
-    marginTop: `${(15.2 * t * (1 - t) - 2).toFixed(2)}vh`,
+    marginTop: `${sag(at).toFixed(2)}vh`,
+    '--nudge': narrowAt === undefined ? undefined : `${(sag(narrowAt) - sag(at)).toFixed(2)}vh`,
     width,
   } as CSSProperties
   return (
