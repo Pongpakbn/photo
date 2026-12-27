@@ -83,7 +83,7 @@ export function filmPosition(film: Film, time: number): number {
   return at(end) + speed * COAST * (1 - Math.exp((end - time) / COAST))
 }
 
-// isTall คือมือถือแนวตั้ง ฟิล์มไหลจากล่างขึ้นบน รูปจึงกว้างเกือบเต็มจอ
+// isTall คือจอตั้งที่แคบกว่า 1024px ฟิล์มไหลจากล่างขึ้นบน รูปจึงกว้างเกือบเต็มจอ
 export function buildFilm(slides: Slide[], isTall = false): Film {
   const knots: FilmKnot[] = []
   let left = 0 // ขอบซ้ายของเฟรมถัดไปบนฟิล์ม

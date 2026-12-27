@@ -22,7 +22,8 @@ export type MagazinePage = {
 export type MagazineScene = { pages: MagazinePage[]; timeline: Timeline; spread: Spread } // หนึ่งหน้าคู่มีหลายช่วงได้ ช่วงละรูป
 export type LeafPose = { angle: number; isSeen: boolean; shade: number } // angle คือองศารอบสัน
 
-export function buildMagazine(slides: Slide[]): MagazineScene {
+// isTall คือจอตั้ง เปิดทีละหน้า ปกได้หน้าของตัวเอง ทุกบทขึ้นด้วยหน้าชื่อที่กับรูปแรก
+export function buildMagazine(slides: Slide[], isTall = false): MagazineScene {
   const places = placeNumbers(slides)
   const pages: MagazinePage[] = []
   const parts: (Pick<Segment, 'kind' | 'slide' | 'duration'> & { isTurn: boolean })[] = []
@@ -50,10 +51,10 @@ export function buildMagazine(slides: Slide[]): MagazineScene {
     const place = places[start]
     const end = places.lastIndexOf(place) + 1
     let next = start
-    if (place === 0) add({ kind: 'cover', place, first: 0, slides: [] }, [{ kind: 'intro', duration: 3 + readTime(slides[0].placeStory, 2) }])
-    else addPhotos('chapter', place, start, [next++])
+    if (place === 0) add({ kind: 'cover', place, first: 0, slides: [] }, [{ kind: 'intro', duration: 3 + (isTall ? 0 : readTime(slides[0].placeStory, 2)) }])
+    if (place > 0 || isTall) addPhotos('chapter', place, start, [next++])
     while (next < end) {
-      const size = groupSize(slides.slice(next, end))
+      const size = groupSize(slides.slice(next, end), isTall)
       addPhotos('photo', place, start, Array.from({ length: size }, (_, index) => next + index))
       next += size
     }
@@ -70,7 +71,8 @@ export function buildMagazine(slides: Slide[]): MagazineScene {
 }
 
 // จำนวนรูปที่ลงหน้าคู่ถัดไป รูปที่เปิดโน้ตอยู่คนเดียวเพราะหน้าซ้ายเป็นโน้ต เหลือสามใบลงด้วยกัน จะได้ไม่เหลือใบเดียว
-function groupSize(rest: Slide[]): number {
+function groupSize(rest: Slide[], isTall: boolean): number {
+  if (isTall) return rest.length > 1 && rest.slice(0, 2).every((slide) => !slide.note && ratioOf(slide) >= 1) ? 2 : 1 // รูปแนวตั้งได้หน้าของตัวเอง
   const noted = rest.findIndex(({ note }) => note)
   const free = noted < 0 ? rest.length : noted
   if (free === 3 && ratioOf(rest[1]) > LANDSCAPE && ratioOf(rest[2]) > LANDSCAPE) return 3
@@ -78,7 +80,12 @@ function groupSize(rest: Slide[]): number {
 }
 
 // หน้าคู่สัดส่วน 1.6 เว้นล่างให้แถบปุ่ม กว้างเป็นเลขคู่ให้สองหน้าต่อกันพอดี
-export function bookBox({ width, height }: View) {
+export function bookBox({ width, height }: View, isTall = false) {
+  if (isTall) {
+    const w = Math.round(width * 0.92)
+    const h = Math.round(Math.min(height * 0.81, w * 1.8))
+    return { x: Math.round((width - w) / 2), y: Math.round(height * 0.03 + (height * 0.81 - h) / 2), w, h }
+  }
   const w = Math.round(Math.min(width * 0.88, height * 0.84 * 1.6) / 2) * 2
   const h = Math.round(w / 1.6)
   return { x: Math.round((width - w) / 2), y: Math.round(height * 0.04 + (height * 0.84 - h) / 2), w, h }
@@ -111,6 +118,20 @@ export function photoBoxes(group: Pick<Slide, 'width' | 'height'>[], { w, h }: {
   return sizes.map((size, index) => ({ x: w * (group.length === 1 || index === 1 ? 0.75 : 0.25), y: top + size.h / 2, ...size }))
 }
 
+// เปิดทีละหน้า: รูปเรียงลงมากว้างเท่ากัน อยู่กลางช่วง from ถึง to (สัดส่วนความสูงของหน้า) ไม่ตัดรูป
+export function stackBoxes(group: Pick<Slide, 'width' | 'height'>[], { w, h }: { w: number; h: number }, from: number, to: number): Box[] {
+  const foot = h * 0.088
+  const room = h * (to - from) - foot * group.length
+  const width = Math.min(w * 0.88, room / group.reduce((sum, slide) => sum + 1 / ratioOf(slide), 0))
+  const heights = group.map((slide) => width / ratioOf(slide))
+  let top = h * from + (room - heights.reduce((sum, height) => sum + height, 0)) / 2
+  return heights.map((height) => {
+    const box = { x: w / 2, y: top + height / 2, w: width, h: height }
+    top += height + foot
+    return box
+  })
+}
+
 // ความทึบของรูปที่ order ในหน้าคู่ ใบแรกมาพร้อมหน้ากระดาษ
 export function photoSeen({ timeline }: MagazineScene, slide: number, order: number, time: number): number {
   if (order === 0) return 1
@@ -119,9 +140,10 @@ export function photoSeen({ timeline }: MagazineScene, slide: number, order: num
 
 // ภาพท้ายเล่ม: ช่องขนาดเดียวกันทั้งสองหน้า แถวตรงกัน ไม่มีรูปคร่อมสัน หลายที่ใช้รูปเดียวต่อที่
 // หัวเรื่องกินที่แถวบนของหน้าซ้าย หรือเว้นแถบบนทั้งสองหน้า เลือกแบบที่รูปใหญ่กว่า
-export function endBoxes({ spread }: MagazineScene, slides: Slide[], { w, h }: { w: number; h: number }): Box[] {
+export function endBoxes({ spread }: MagazineScene, slides: Slide[], { w, h }: { w: number; h: number }, isTall = false): Box[] {
   // ชื่อที่อยู่ใต้รูป ช่องจึงไม่แคบกว่าจัตุรัส
   const ratios = spread.groups.map(([index]) => (spread.isPiles ? Math.max(1.1, ratioOf(slides[index])) : ratioOf(slides[index])))
+  if (isTall) return onePage(ratios, w, h)
   const room = w * (0.5 - SIDE * 2)
   const gap = w * 0.014
   const bottom = h * 0.96
@@ -156,7 +178,31 @@ export function endBoxes({ spread }: MagazineScene, slides: Slide[], { w, h }: {
   return best.boxes
 }
 
-// ท่าของครึ่งหน้า หน้าขวาของคู่นี้กับหน้าซ้ายของคู่ถัดไปคือกระดาษแผ่นเดียวกัน จึงเห็นทีละด้าน ไม่มีด้านกลับ
+// ภาพท้ายเล่มแบบหน้าเดียว ใต้หัวเรื่อง เลือกจำนวนคอลัมน์ที่รูปใหญ่ที่สุด
+function onePage(ratios: number[], w: number, h: number): Box[] {
+  const [room, gap, from, bottom] = [w * 0.88, w * 0.03, h * 0.15, h * 0.97]
+  let best: { area: number; boxes: Box[] } = { area: 0, boxes: [] }
+  for (let columns = 1; columns <= ratios.length; columns += 1) {
+    const rows = Math.ceil(ratios.length / columns)
+    const cell = { w: (room - gap * (columns - 1)) / columns, h: (bottom - from - gap * (rows - 1)) / rows - FOOT }
+    if (cell.w <= 0 || cell.h <= 0) continue
+    const sizes = ratios.map((ratio) => ({ w: Math.min(cell.w, cell.h * ratio), h: Math.min(cell.w / ratio, cell.h) }))
+    const area = sizes.reduce((sum, size) => sum + size.w * size.h, 0)
+    if (area <= best.area * 1.001) continue
+    const wide = Math.max(...sizes.map((size) => size.w)) + gap
+    const tall = Math.max(...sizes.map((size) => size.h)) + FOOT + gap
+    const top = from + (bottom - from - tall * rows + gap) / 2
+    const boxes = sizes.map((size, at) => ({
+      x: w / 2 + ((at % columns) - columns / 2) * wide + gap / 2 + size.w / 2,
+      y: top + Math.floor(at / columns) * tall + (tall - FOOT - gap) / 2,
+      ...size,
+    }))
+    best = { area, boxes }
+  }
+  return best.boxes
+}
+
+// ท่าของครึ่งหน้า เปิดทีละหน้าใช้เฉพาะข้างขวา หน้าขวาของคู่นี้กับหน้าซ้ายของคู่ถัดไปคือกระดาษแผ่นเดียวกัน จึงเห็นทีละด้าน ไม่มีด้านกลับ
 export function leafPose({ pages }: MagazineScene, page: number, side: 'left' | 'right', time: number): LeafPose {
   const turned = (at: number) => (pages[at] && at > 0 ? 180 * ease((time - pages[at].at) / TURN) : at > 0 ? 0 : 180)
   const before = turned(page) // แผ่นที่พลิกมาหาคู่นี้

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Slide } from './slideshow'
-import { bookBox, buildMagazine, endBoxes, leafPose, photoBoxes, photoSeen, shownPages, TURN } from './slideshow-magazine'
+import { bookBox, buildMagazine, endBoxes, leafPose, photoBoxes, photoSeen, shownPages, stackBoxes, TURN } from './slideshow-magazine'
 
 const view = { width: 1440, height: 900 }
 const book = bookBox(view)
@@ -138,5 +138,42 @@ describe('พลิกหน้า', () => {
     expect(shownPages(scene, start + TURN / 2)).toEqual([0, 1, 2])
     expect(shownPages(scene, start + TURN + 0.01)).toEqual([1, 2])
     expect(shownPages(scene, scene.timeline.total)).toEqual([scene.pages.length - 1])
+  })
+})
+
+describe('จอตั้งเปิดทีละหน้า', () => {
+  it.each([[[1]], [[4, 1, 2]], [[40]]])('ที่ละ %j รูป เห็นทุกรูปหนึ่งครั้งตามลำดับ ทุกบทขึ้นด้วยหน้าชื่อที่', (counts) => {
+    const slides = placesOf(counts)
+    const { pages, timeline } = buildMagazine(slides, true)
+    expect(pages.flatMap((page) => page.slides)).toEqual([...slides.keys()])
+    expect(pages.filter((page) => page.kind === 'chapter')).toHaveLength(counts.length)
+    expect(pages[0].kind).toBe('cover')
+    expect(timeline.segments.filter((segment) => segment.slide !== undefined).map((segment) => segment.slide)).toEqual([...slides.keys()])
+  })
+
+  it.each([[390, 844], [360, 740], [768, 1024]])('จอ %ix%i รูปและภาพท้ายเล่มอยู่ในหน้า ไม่ตัดรูป ไม่ทับปุ่ม', (width, height) => {
+    const page = bookBox({ width, height }, true)
+    expect(page.x).toBeGreaterThan(0)
+    expect(page.y + page.h).toBeLessThan(height * 0.86)
+    const inside = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }, from: number) => {
+      expect(x - w / 2).toBeGreaterThan(0)
+      expect(x + w / 2).toBeLessThan(page.w)
+      expect(y - h / 2).toBeGreaterThanOrEqual(page.h * from - 1)
+      expect(y + h / 2).toBeLessThan(page.h)
+    }
+    for (const group of [[slide(0)], [slide(1)], [slide(2)], [slide(0), slide(0)]]) {
+      const boxes = stackBoxes(group, page, 0.39, 0.96)
+      boxes.forEach((box, index) => {
+        inside(box, 0.39)
+        expect(box.w / box.h).toBeCloseTo(group[index].width / group[index].height)
+      })
+    }
+    for (const counts of [[1], [7], [40], Array(12).fill(3), Array(40).fill(1)]) {
+      const slides = placesOf(counts)
+      const scene = buildMagazine(slides, true)
+      const boxes = endBoxes(scene, slides, page, true)
+      expect(boxes).toHaveLength(scene.spread.groups.length)
+      for (const box of boxes) inside(box, 0.14)
+    }
   })
 })

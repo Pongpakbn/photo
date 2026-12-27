@@ -10,13 +10,15 @@ import { yearCoverPhoto } from '@/lib/covers'
 import { memoryName, pairGapText, pairSides, photoDate, photoHref } from '@/lib/memory-text'
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
+import { useIsPhone } from '@/lib/use-media'
 import { useYearWindow } from '@/lib/use-year-window'
 import { Barcode, Folio, PageShape } from './Paper'
 
 const YEARS_PER_PAGE = 5
+const PHONE_YEARS = 6 // มือถือแถวละสามเล่ม
 
 export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel }: HomeProps) {
-  const { containerRef, onKeyDown, ...list } = useYearWindow(years, YEARS_PER_PAGE)
+  const { containerRef, onKeyDown, ...list } = useYearWindow(years, useIsPhone() ? PHONE_YEARS : YEARS_PER_PAGE)
   const newest = list.shown[0] && yearCoverPhoto(list.shown[0].places)
 
   return (

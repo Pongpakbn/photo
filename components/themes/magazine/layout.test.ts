@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAPTION, coverFirst, GAP, insideSpreads, mosaicRows, openBook, pageLayout, ROW_GAP, type LayoutPhoto, type PageLayout } from './layout'
+import { CAPTION, coverFirst, GAP, insideSpreads, mosaicRows, openBook, openPage, pageLayout, ROW_GAP, singlePages, type LayoutPhoto, type PageLayout } from './layout'
 
 const SHAPES = { แนวตั้ง: [[900, 1600]], แนวนอน: [[1600, 1067]], ปนกัน: [[900, 1600], [1600, 1067], [1200, 1200]], พาโนรามา: [[1600, 1067], [4000, 1000], [900, 1600]] }
 
@@ -42,6 +42,25 @@ describe.each(ROOMS)('จอที่มีที่ว่าง $width x $heigh
       }
     }
   })
+})
+
+// ที่ว่างของหน้าเดียวบนจอ 390x844, 360x740 และ 768x1024
+it.each([{ width: 351, height: 600 }, { width: 324, height: 500 }, { width: 684, height: 790 }])('เปิดทีละหน้า $width x $height รูปครบตามลำดับ ไม่ล้นหน้า รูปแนวตั้งอยู่คนเดียว', (room) => {
+  const { inner, width, height } = openPage(room)
+  expect(width).toBeLessThanOrEqual(room.width)
+  expect(height).toBeLessThanOrEqual(room.height)
+  for (const shape of Object.values(SHAPES)) {
+    const photos = photosOf(shape, 11)
+    const pages = singlePages(photos, inner.width, inner.height)
+    expect(pages.flatMap(({ rows }) => rows.flatMap((row) => row.ids))).toEqual(photos.map(({ id }) => id))
+    for (const page of pages) {
+      expect(page.width).toBeLessThanOrEqual(inner.width)
+      expect(heightOf(page)).toBeLessThanOrEqual(inner.height)
+      const ids = page.rows.flatMap((row) => row.ids)
+      if (ids.length > 1) expect(photos.filter(({ id }) => ids.includes(id)).every((photo) => photo.width >= photo.height)).toBe(true)
+    }
+  }
+  expect(singlePages([], inner.width, inner.height)).toEqual([])
 })
 
 it('รูปแนวนอนสัดส่วนต่างกันเล็กน้อย ขอบซ้ายขวาตรงกันทุกแถว', () => {

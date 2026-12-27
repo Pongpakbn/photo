@@ -1,18 +1,22 @@
-import { useCallback, useEffect, useEffectEvent, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type TouchEvent } from 'react'
 import DayJump from '@/components/DayJump'
 import Icon from '@/components/Icon'
 import PhotoTile from '@/components/PhotoTile'
 import PlaceActions from '@/components/PlaceActions'
 import ThemeHeader from '@/components/ThemeHeader'
 import { clockTime, countLetters, MONTH_NAMES, shortDate } from '@/lib/thai-date'
+import { TALL_QUERY } from '@/lib/theme-choice'
 import type { PlaceProps, ViewPhoto } from '@/lib/themes'
+import { useIsPhone, useMediaQuery } from '@/lib/use-media'
 import { groupByDay, THUMB_WIDTH } from '@/lib/wall'
-import { coverFirst, GAP, insideSpreads, openBook, pageLayout, ROW_GAP, type PageLayout } from './layout'
+import { coverFirst, GAP, insideSpreads, openBook, openPage, pageLayout, ROW_GAP, singlePages, type PageLayout } from './layout'
 import { Folio } from './Paper'
 
 const SIDES = ['left', 'right'] as const
+const SINGLE = ['right'] as const // เปิดทีละหน้า สันอยู่ซ้าย
+const SWIPE = 48 // ปัดนิ้วไกลกว่านี้ (px) คือพลิกหน้า
 
-// หนังสือเล่มเดียว เปิดทีละหน้าคู่ คู่แรกคือหน้าเปิดเรื่อง: ตัวหนังสือซ้าย รูปปกขวา
+// หนังสือเล่มเดียว เปิดทีละหน้าคู่ คู่แรกคือหน้าเปิดเรื่อง: ตัวหนังสือซ้าย รูปปกขวา จอตั้งกับมือถือเปิดทีละหน้า
 export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls, onNeedFull, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
   const [room, setRoom] = useState<{ width: number; height: number }>()
   const measure = useCallback((element: HTMLDivElement) => {
@@ -26,16 +30,22 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls
   const ordered = coverFirst(photos, place.coverPhotoId)
   const numberOf = new Map(ordered.map((photo, index) => [photo.id, index + 1]))
   const byId = new Map(photos.map((photo) => [photo.id, photo]))
+  const isPortrait = useMediaQuery(TALL_QUERY)
+  const isSingle = useIsPhone() || isPortrait
   // มีสองรูปลงหน้าเปิดเรื่องทั้งคู่ ไม่เปิดหน้าคู่ใหม่ให้รูปใบเดียว
-  const openers = ordered.slice(0, ordered.length === 2 ? 2 : 1)
+  const openers = ordered.slice(0, ordered.length === 2 && !isSingle ? 2 : 1)
   const rest = groupByDay(ordered.slice(openers.length))
   const days = rest.filter(({ label }) => label)
   const dayAt = new Map(days.flatMap((day, index) => day.photos.map((photo) => [photo.id, index] as const)))
 
-  const book = room && openBook(room)
-  const spreads: (PageLayout | undefined)[][] = book
-    ? [[undefined, pageLayout(openers, book.inner.width, book.inner.height)], ...insideSpreads(rest.flatMap((group) => group.photos), book.inner.width, book.inner.height)]
-    : []
+  const book = room && (isSingle ? openPage(room) : openBook(room))
+  const inside = rest.flatMap((group) => group.photos)
+  function spreadsIn({ width, height }: { width: number; height: number }): (PageLayout | undefined)[][] {
+    // หน้าเดียว: หน้าแรกมีชื่อที่กับเรื่องเล่าอยู่เหนือรูปปก
+    if (isSingle) return [pageLayout(openers, width, height * 0.56), ...singlePages(inside, width, height)].map((page) => [page])
+    return [[undefined, pageLayout(openers, width, height)], ...insideSpreads(inside, width, height)]
+  }
+  const spreads = book ? spreadsIn(book.inner) : []
   const idsOf = (page?: PageLayout) => page?.rows.flatMap((row) => row.ids) ?? []
   const spreadIds = spreads.map((pages) => pages.flatMap(idsOf))
   const spreadOf = (id?: string) => spreadIds.findIndex((ids) => id !== undefined && ids.includes(id))
@@ -73,8 +83,21 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls
     return () => window.removeEventListener('keydown', listen)
   }, [])
 
+  const swipe = useRef<{ x: number; y: number }>(undefined)
+  const startSwipe = ({ touches }: TouchEvent) => {
+    swipe.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : undefined
+  }
+  const endSwipe = ({ changedTouches }: TouchEvent) => {
+    if (!swipe.current) return
+    const touch = changedTouches[0]
+    const [x, y] = [touch.clientX - swipe.current.x, touch.clientY - swipe.current.y]
+    swipe.current = undefined
+    if (Math.abs(x) > SWIPE && Math.abs(x) > Math.abs(y) * 1.5) turn(view + (x < 0 ? 1 : -1))
+  }
+
   const shownDays = spreadIds[view]?.flatMap((id) => dayAt.get(id) ?? []) ?? []
 
+  const monthOfTrip = `${MONTH_NAMES[place.month - 1]} ${place.year}`
   const page = (layout: PageLayout) => (
     <div className="mz-column" style={{ width: layout.width, gap: ROW_GAP }}>
       {layout.rows.map((row) => (
@@ -112,13 +135,17 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls
         {book && (
           <div
             className="mz-book"
+            data-single={isSingle || undefined}
             style={{ width: book.width, height: book.height, '--edge': `${book.edge}px`, '--far': `${book.width * 2}px` } as CSSProperties}
-            onAnimationEnd={(event) => event.animationName === 'mz-arrive' && setOpen(({ at }) => ({ at }))}
+            onAnimationEnd={(event) => event.animationName === (isSingle && isForward ? 'mz-leave' : 'mz-arrive') && setOpen(({ at }) => ({ at }))}
+            onTouchStart={startSwipe}
+            onTouchEnd={endSwipe}
           >
             {mounted.flatMap((at) =>
-              SIDES.map((side, index) => {
+              (isSingle ? SINGLE : SIDES).map((side, index) => {
                 const isWaiting = at !== view && !(isTurning && at === from)
                 const layout = spreads[at][index]
+                const isOpening = at === 0 && index === 0
                 const isMoving = isTurning && (side === 'left') !== (isForward === (at === from))
                 const move = !isMoving ? undefined : at === from ? 'leave' : at === view ? 'arrive' : undefined
                 return (
@@ -131,28 +158,26 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls
                     // หน้าซ้ายใหม่ทับเก่า หน้าขวาเก่าทับใหม่ เหมือนกระดาษที่เย็บเล่ม
                     style={{ zIndex: isWaiting ? 0 : side === 'left' ? at + 1 : spreads.length - at }}
                   >
-                    {layout ? (
+                    {isOpening ? (
                       <>
-                        <div className="mz-folio mz-days-here">
-                          {[...new Set(idsOf(layout).flatMap((id) => dayAt.get(id) ?? []))].map((day) => (
-                            <Day key={day} label={days[day].label!} />
-                          ))}
-                          <span>{at === 0 ? `${MONTH_NAMES[place.month - 1]} ${place.year}` : side === 'left' ? 'Snapsake' : place.name}</span>
-                        </div>
-                        {page(layout)}
-                      </>
-                    ) : (
-                      <>
-                        <Folio left="Snapsake" right={`${photos.length} รูป`} />
+                        <Folio left={isSingle ? monthOfTrip : 'Snapsake'} right={`${photos.length} รูป`} />
                         <div className="mz-opening" style={{ '--letters': countLetters(place.name) } as CSSProperties}>
                           <h1>{place.name}</h1>
                           {place.story && <p className="mz-lead">{place.story}</p>}
                         </div>
                       </>
+                    ) : (
+                      <div className="mz-folio mz-days-here">
+                        {[...new Set(idsOf(layout).flatMap((id) => dayAt.get(id) ?? []))].map((day) => (
+                          <Day key={day} label={days[day].label!} />
+                        ))}
+                        <span>{at === 0 ? monthOfTrip : side === 'left' ? 'Snapsake' : place.name}</span>
+                      </div>
                     )}
+                    {layout && page(layout)}
                     <span className="mz-page-number">
-                      {at === 0 && side === 'left' && <i aria-hidden className="th-dot" style={{ '--c': place.color } as CSSProperties} />}
-                      {at * 2 + index + 2}
+                      {isOpening && <i aria-hidden className="th-dot" style={{ '--c': place.color } as CSSProperties} />}
+                      {isSingle ? at + 1 : at * 2 + index + 2}
                     </span>
                     <span aria-hidden className="mz-page-shade" />
                   </div>
@@ -181,7 +206,7 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls
               ก่อนหน้า
             </button>
             <span aria-live="polite">
-              <span className="sr-only">หน้าคู่ที่ </span>
+              <span className="sr-only">{isSingle ? 'หน้าที่ ' : 'หน้าคู่ที่ '}</span>
               {view + 1} / {spreads.length}
             </span>
             <button type="button" className="th-button" aria-disabled={view === spreads.length - 1} onClick={() => turn(view + 1)}>

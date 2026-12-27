@@ -24,4 +24,4 @@ export function yearThumbIds(places: PlaceWithPhotos[]): string[] {
   return MONTHS.flatMap((month) => coversOfMonth(places, month).map((photo) => photo.id))
 }
 
-export const slideshow: SlideshowStage = { buildTimeline: (slides) => buildMagazine(slides).timeline, Stage, hasNotes: true }
+export const slideshow: SlideshowStage = { buildTimeline: (slides, isTall) => buildMagazine(slides, isTall).timeline, Stage, hasNotes: true }

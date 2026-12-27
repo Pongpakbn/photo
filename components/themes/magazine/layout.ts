@@ -29,6 +29,14 @@ export function openBook(room: { width: number; height: number }) {
   return { width, height, edge, inner: { width: width / 2 - edge * 2, height: height - HEAD - FOOT } } // inner คือที่ลงรูปของหนึ่งหน้า
 }
 
+// จอตั้งกับมือถือ เปิดทีละหน้า หน้าเดียวเต็มที่ว่าง
+export function openPage(room: { width: number; height: number }) {
+  const { width } = room
+  const height = Math.round(Math.min(room.height, width * 1.75))
+  const edge = Math.round(width * 0.055)
+  return { width, height, edge, inner: { width: width - edge * 2, height: height - HEAD - FOOT } }
+}
+
 export type PageRow = { ids: string[]; height: number; widths: number[] }
 export type PageLayout = { width: number; rows: PageRow[] } // width คือความกว้างของแถวที่กว้างสุด
 
@@ -78,6 +86,18 @@ export function insideSpreads(photos: LayoutPhoto[], width: number, height: numb
   const pageCount = Math.ceil(photos.length / (height < TALL_PAGE ? PER_PAGE - 1 : PER_PAGE) / 2) * 2
   const page = (at: number) => pageLayout(photos.slice(Math.floor((at * photos.length) / pageCount), Math.floor(((at + 1) * photos.length) / pageCount)), width, height)
   return Array.from({ length: pageCount / 2 }, (_, at) => [page(at * 2), page(at * 2 + 1)])
+}
+
+// เปิดทีละหน้า: รูปไม่ผอมสองใบติดกันลงหน้าเดียวกัน รูปแนวตั้งได้หน้าของตัวเอง
+export function singlePages(photos: LayoutPhoto[], width: number, height: number): PageLayout[] {
+  const pages: PageLayout[] = []
+  for (let at = 0; at < photos.length; ) {
+    const pair = photos.slice(at, at + 2)
+    const group = pair.every((photo) => ratioOf(photo) >= 1) ? pair : pair.slice(0, 1)
+    pages.push(pageLayout(group, width, height))
+    at += group.length
+  }
+  return pages
 }
 
 // ทุกวิธีแบ่งเป็นแถวโดยคงลำดับ
