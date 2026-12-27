@@ -66,17 +66,16 @@ export function buildPostcards(slides: Slide[]): PostcardScene {
   const endSegment = parts.length
   parts.push({ kind: 'end', duration: 4.6 })
 
-  const timeline = toTimeline(parts)
-  // กดข้ามไปลงตอนการ์ดเข้าที่แล้ว หยุดอยู่ก็เห็นใบนั้นเลย
-  for (const segment of timeline.segments) segment.go = segment.at + (segment.kind === 'end' ? SPREAD_MOVE + STAGGER * SPREAD_LIMIT : MOVE)
-
-  timeline.segments[0].go += LEAD
-
   const photos = cards.flatMap((card, index) => (card.kind === 'photo' ? [index] : []))
   const isPiles = slides.length > SPREAD_LIMIT && place > 0
   const groups = isPiles
     ? Array.from({ length: place + 1 }, (_, at) => sample(photos.filter((index) => cards[index].place === at), PILE_TOP))
     : sample(photos, SPREAD_LIMIT).map((index) => [index])
+
+  const timeline = toTimeline(parts)
+  // กดข้ามไปลงตอนการ์ดเข้าที่แล้ว หยุดอยู่ก็เห็นใบนั้นเลย ภาพรวมรอช่องสุดท้ายบินถึง
+  for (const segment of timeline.segments) segment.go = segment.at + (segment.kind === 'end' ? SPREAD_MOVE + STAGGER * groups.length : MOVE)
+  timeline.segments[0].go += LEAD
 
   return { cards, timeline, endSegment, spread: { isPiles, groups } }
 }
@@ -174,7 +173,8 @@ export function poseAt(scene: PostcardScene, slides: Slide[], index: number, tim
     pose.turn = 180 * (ease((time - at - FLIP_AT) / FLIP_TIME) - ease((time - at - (duration - FLIP_TIME - 0.3)) / FLIP_TIME))
   }
 
-  if (time < end) return pose
+  // ใบที่จมลึกในกองไม่ได้วาดแล้ว ตอนเรียกกลับมาเตรียมภาพรวมต้องยังมองไม่เห็น ไม่อย่างนั้นโผล่พรวดเข้ากอง
+  if (time < end) return card.segment < segmentAt(timeline, time) - PILE_DEPTH ? { ...pose, opacity: 0 } : pose
   const group = spread.groups.findIndex((each) => each.includes(index))
   if (group < 0) return { ...pose, opacity: pose.opacity * (1 - clamp((time - end) / 0.5)) }
   const depth = spread.groups[group].indexOf(index)

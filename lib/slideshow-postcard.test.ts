@@ -92,6 +92,15 @@ describe('เส้นเวลาโปสการ์ด', () => {
     }
   })
 
+  it('ใบที่จมในกองไม่โผล่กลับมาตอนเตรียมภาพรวม', () => {
+    const slides = many(12)
+    const scene = buildPostcards(slides)
+    const last = scene.timeline.segments[scene.endSegment - 1]
+    expect(shownCards(scene, last.go)).toContain(1)
+    expect(poseAt(scene, slides, 1, last.go, view).opacity).toBe(0)
+    expect(poseAt(scene, slides, 1, scene.timeline.total, view).opacity).toBe(1)
+  })
+
   it('การ์ดใน DOM ไม่โตตามจำนวนรูป', () => {
     const scene = buildPostcards(many(100))
     for (const segment of scene.timeline.segments.slice(0, -2)) expect(shownCards(scene, segment.go).length).toBeLessThanOrEqual(8)
