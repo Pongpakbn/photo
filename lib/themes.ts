@@ -61,14 +61,14 @@ export type StageHandle = {
 export type StageProps = {
   slides: Slide[] // note มีเฉพาะตอนเปิดปุ่ม "โน้ต"
   timeline: Timeline
-  isTall: boolean // มือถือแนวตั้ง
+  isTall: boolean // จอตั้งที่แคบกว่า 1024px (TALL_QUERY)
   urls: PhotoUrls // รูปที่ถอดรหัสแล้ว เป็นรูปเต็มถ้ามาแล้ว ไม่งั้นรูปย่อ ใบที่ไม่มีคือยังไม่มาหรือถูกลบ
   onNeedThumbs: (photoIds: string[]) => void // รูปย่อที่ต้องใช้เพิ่มจากใบรอบรูปปัจจุบัน ส่งชุดที่ต้องใช้ตอนนี้ทั้งหมด
   ref: Ref<StageHandle>
 }
 
 export type SlideshowStage = {
-  buildTimeline: (slides: Slide[], isTall: boolean) => Timeline // isTall คือมือถือแนวตั้ง หมุนจอระหว่างฉายแล้วสร้างใหม่
+  buildTimeline: (slides: Slide[], isTall: boolean) => Timeline // หมุนจอระหว่างฉายแล้วสร้างใหม่
   Stage: ComponentType<StageProps>
   hasNotes?: boolean // ฉากแสดงโน้ตหลังรูปได้ ปุ่ม "โน้ต" จึงขึ้นเมื่อชุดรูปมีโน้ต
 }
@@ -132,7 +132,7 @@ const INFO: Record<ThemeId, Omit<ThemeInfo, 'id'>> = {
   },
 }
 
-// ใช้โหลดได้ทุกธีมรวมที่ซ่อนไว้ จอเล็กใช้ classic ซึ่งไม่อยู่ในรายการเลือก
+// ใช้โหลดได้ทุกธีมรวมที่ซ่อนไว้
 export const themeInfo = (id: ThemeId): ThemeInfo => ({ id, ...INFO[id] })
 
 // รายการให้เลือก

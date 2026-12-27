@@ -104,7 +104,7 @@ export function fillDayRows<T extends { id: string; width: number; height: numbe
 // มือถือ: แถวละใบ กว้างเต็ม สูงไม่เกิน maxHeight
 export function singleRows<T extends { id: string; width: number; height: number }>(groups: DayGroup<T>[], width: number, edge: number, maxHeight: number) {
   const widths = new Map<string, number>()
-  if (width <= 0) return { rows: [], widths }
+  if (width <= edge) return { rows: [], widths }
   const rows = groups.flatMap(({ key, label, photos }) =>
     photos.map((photo, index): FilledRow<T> => {
       const ratio = frameRatio(photo.width, photo.height)

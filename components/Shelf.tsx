@@ -13,7 +13,7 @@ import { usePhotoUrlCache } from '@/lib/use-photo-urls'
 
 // ชั้นโหลดข้อมูลของหน้าสมุด หน้าตาอยู่ที่ Home ของธีม ส่วน gallery คือหน้าแรกของแอป แสดงหน้ารวมเทมเพลต
 export default function Shelf({ gallery = false }: { gallery?: boolean }) {
-  const { theme, isWide, pendingId } = useThemeState()
+  const { theme, pendingId } = useThemeState()
   // จำวันไว้ตั้งแต่เปิดหน้า รูปจะได้ไม่เปลี่ยนกลางคันตอนข้ามเที่ยงคืน
   const [today] = useState(() => localDate(new Date()))
   const years = useLiveQuery(listYears)
@@ -36,7 +36,7 @@ export default function Shelf({ gallery = false }: { gallery?: boolean }) {
   const { urls: memoryUrls } = usePhotoUrlCache(wanted, 'full')
   const { urls: thumbUrls } = usePhotoUrlCache(theme && years ? theme.homeThumbIds(years) : undefined, 'thumb')
   // แถบหัวอยู่นอกธีม ระหว่างโหลดหน้าตาใหม่จึงไม่หายและไม่ขยับ
-  if (!years || (gallery && isWide === undefined)) return <main className="min-h-dvh" />
+  if (!years) return <main className="min-h-dvh" />
   const placeCount = years.reduce((sum, item) => sum + item.places.length, 0)
   const photoCount = years.reduce((sum, item) => sum + item.places.reduce((total, place) => total + place.photos.length, 0), 0)
   const backupPanel = <BackupPanel years={years.map((item) => item.year)} placeCount={placeCount} photoCount={photoCount} />

@@ -118,7 +118,7 @@ export function endBoxes({ spread }: ScrapbookScene, slides: Slide[], view: View
   const { w, h } = sheetBox(view)
   const ratios = spread.groups.map(([index]) => (spread.isPiles ? 1.3 : ratioOf(slides[index])))
   // มือถือแนวนอน สรุปเหลือบรรทัดเดียวและปุ่มทับล่างแผ่น
-  const area = view.height < 500 ? { y: 0.51, h: 0.7 } : { y: 0.565, h: 0.79 }
+  const area = view.width < 1024 && view.height < 500 ? { y: 0.51, h: 0.7 } : { y: 0.565, h: 0.79 }
   return spreadBoxes(ratios, { x: w / 2, y: h * area.y, w: w * 0.93, h: h * area.h }, w * (isTall(view) ? 0.035 : 0.014), spread.isPiles ? PILE_LABEL : 0)
 }
 

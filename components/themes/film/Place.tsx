@@ -18,7 +18,7 @@ export default function Place({ place, photos, thumbUrls, fullUrls, onNeedThumbs
   const { element: strip, setElement, size } = useBoxSize()
   const [current, setCurrent] = useState(0)
   const isPhone = useIsPhone() // มือถือฟิล์มตั้งตรง เลื่อนลงไปกับหน้า
-  const boxWidth = size?.width ?? 0
+  const boxWidth = size?.width || Infinity // ยังไม่ได้วัดจอ ใช้ความสูงขั้นต่ำไปก่อน รูปจะได้ไม่กว้างศูนย์
   const viewportHeight = size?.viewportHeight ?? 0
   function sizeOf(photo: ViewPhoto) {
     const ratio = frameRatio(photo.width, photo.height)

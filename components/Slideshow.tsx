@@ -480,7 +480,7 @@ export default function Slideshow({ slides, stage, onClose }: { slides: Slide[];
     >
       {/* ฉากของธีมเต็มจอ แถบปุ่มจึงลอยทับด้านล่างและหายไปทั้งแถบ */}
       <div
-        className={`flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 ${
+        className={`flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 max-md:px-2 ${
           scene ? `absolute inset-x-0 bottom-0 z-10 bg-linear-to-t from-viewer/90 to-transparent pt-10 transition-opacity duration-300 ${fadeAway}` : ''
         }`}
       >

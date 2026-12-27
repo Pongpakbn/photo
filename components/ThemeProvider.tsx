@@ -1,14 +1,13 @@
 'use client'
 
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { activeThemeId, COMPACT_THEME_ID, DEFAULT_THEME_ID, readStoredTheme, storeTheme, WIDE_QUERY, type ThemeId } from '@/lib/theme-choice'
+import { DEFAULT_THEME_ID, readStoredTheme, storeTheme, type ThemeId } from '@/lib/theme-choice'
 import { themeInfo, type ThemeComponents } from '@/lib/themes'
 
 type ThemeState = {
   theme?: ThemeComponents // ยังไม่มีคือยังไม่รู้ธีมหรือกำลังโหลด หน้าต้องว่างไว้ก่อน
   chosenId: ThemeId
   shownId?: ThemeId // ตัวที่เห็นอยู่จริง ต่างจาก chosenId เมื่อใช้ธีมสำรอง
-  isWide?: boolean // ยังไม่มีคือยังไม่รู้ความกว้างจอ
   pendingId?: ThemeId
   select: (id: ThemeId) => void
 }
@@ -53,16 +52,8 @@ function writeChoice(id: ThemeId) {
   listeners.forEach((listener) => listener())
 }
 
-function subscribeWidth(onChange: () => void) {
-  const query = window.matchMedia(WIDE_QUERY)
-  query.addEventListener('change', onChange)
-  return () => query.removeEventListener('change', onChange)
-}
-
 export default function ThemeProvider({ children }: { children: ReactNode }) {
   const chosenId = useSyncExternalStore(subscribeChoice, readChoice, () => null)
-  const isWide = useSyncExternalStore(subscribeWidth, () => window.matchMedia(WIDE_QUERY).matches, () => null)
-  const wantedId = chosenId && isWide !== null ? activeThemeId(chosenId, isWide) : undefined
 
   const [shown, setShown] = useState<{ id: ThemeId; theme: ThemeComponents }>()
   const [pendingId, setPendingId] = useState<ThemeId>()
@@ -70,7 +61,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   const lastRequested = useRef<ThemeId>(undefined)
 
   useEffect(() => {
-    if (!wantedId) return
+    if (!chosenId) return
     let isCancelled = false
     const show = (id: ThemeId) =>
       loadTheme(id).then((theme) => {
@@ -80,16 +71,16 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
         setError((current) => (current?.id === id ? undefined : current))
       })
 
-    show(wantedId).catch(() => {
+    show(chosenId).catch(() => {
       if (isCancelled) return
-      setError({ id: wantedId, message: `โหลดหน้าตา "${themeName(wantedId)}" ไม่สำเร็จ ตรวจการเชื่อมต่อแล้วรีเฟรชอีกครั้ง` })
+      setError({ id: chosenId, message: `โหลดหน้าตา "${themeName(chosenId)}" ไม่สำเร็จ ตรวจการเชื่อมต่อแล้วรีเฟรชอีกครั้ง` })
       // โหลดธีมที่ต้องการไม่ได้ ใช้ธีมสำรองไปก่อนโดยไม่ลบที่เลือกไว้
-      if (wantedId !== COMPACT_THEME_ID) show(COMPACT_THEME_ID).catch(() => {})
+      if (chosenId !== DEFAULT_THEME_ID) show(DEFAULT_THEME_ID).catch(() => {})
     })
     return () => {
       isCancelled = true
     }
-  }, [wantedId])
+  }, [chosenId])
 
   // ฟอนต์โหลดเมื่อมีตัวหนังสือใช้ สั่งโหลดให้ครบทั้งไทยและละตินตั้งแต่เปิดหน้า
   useEffect(() => {
@@ -110,10 +101,9 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
       (theme) => {
         if (lastRequested.current !== id) return
         setPendingId(undefined)
-        const canShow = activeThemeId(id, window.matchMedia(WIDE_QUERY).matches) === id
         writeChoice(id)
         // เลือกตัวเดิมซ้ำหลังเคยโหลดไม่สำเร็จ ค่าที่จำไว้ไม่เปลี่ยน จึงต้องสลับตรงนี้ด้วย
-        if (canShow) setShown({ id, theme })
+        setShown({ id, theme })
       },
       () => {
         if (lastRequested.current !== id) return
@@ -129,7 +119,6 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
         theme: shown?.theme,
         chosenId: chosenId ?? DEFAULT_THEME_ID,
         shownId: shown?.id,
-        isWide: isWide ?? undefined,
         pendingId,
         select,
       }}

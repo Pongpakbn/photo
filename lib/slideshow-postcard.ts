@@ -65,7 +65,7 @@ export function cardSize(card: PostCard, slide: Slide, view: View): PrintSize {
 
 // ช่องของภาพรวม: เลือกจำนวนคอลัมน์ที่การ์ดใหญ่ที่สุด แถวสุดท้ายอยู่กลาง
 function spreadCell(count: number, at: number, largest: { w: number; h: number }, { width, height }: View) {
-  const isShort = height < 500 // มือถือแนวนอน เว้นล่างจอให้ปุ่ม
+  const isShort = width < 1024 && height < 500 // มือถือแนวนอน เว้นล่างจอให้ปุ่ม
   const area = { w: width * 0.92, h: height * (isShort ? 0.62 : 0.7) }
   let best = { columns: 1, scale: 0 }
   for (let columns = 1; columns <= count; columns += 1) {
