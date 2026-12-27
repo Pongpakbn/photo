@@ -7,7 +7,6 @@ import { MONTH_NAMES } from '@/lib/thai-date'
 import type { PlaceProps, ViewPhoto } from '@/lib/themes'
 import { useBoxSize, useNearPhotos, useRevealPhoto } from '@/lib/use-near-photos'
 import { frameRatio, groupByDay, packDayRows } from '@/lib/wall'
-import { BRAND } from './brand'
 
 const PRINT_EDGE = 16 // ขอบกระดาษซ้ายรวมขวา ต้องตรงกับ .pc-print
 const GAP = 20
@@ -29,7 +28,6 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, onOpenPh
   return (
     <main className="th-page">
       <ThemeHeader
-        brand={BRAND}
         back={{ href: `/${place.year}?m=${place.month}`, label: String(place.year) }}
         actions={<PlaceActions placeId={place.id} onPlay={onPlay} />}
         add={`/add?year=${place.year}&month=${place.month}`}

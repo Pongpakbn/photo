@@ -1,4 +1,4 @@
-// ฉากฉายรูปของธีมม้วนฟิล์ม: ฟิล์ม 35 มม. เส้นเดียวไหลผ่านโต๊ะไฟ ต้นแบบคือ docs/design/slideshow.html#film
+// ฉากฉายรูปของธีมม้วนฟิล์ม: ฟิล์ม 35 มม. เส้นเดียวไหลบนพื้นครีม ต้นแบบคือ docs/design/slideshow.html#film
 // การไหลและเส้นเวลาคิดใน lib/slideshow-film.ts ที่นี่วาดตามเวลาอย่างเดียว
 // มีในหน้าเฉพาะเฟรมที่อยู่ในจอกับข้างละ 2 เฟรม แต่ละเฟรมเป็นเลเยอร์ของตัวเอง เฟรมเข้าออกจึงไม่ต้องวาดใบอื่นใหม่
 import { Fragment, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from 'react'
@@ -49,7 +49,7 @@ function grainImage(): string {
   return `url(${canvas.toDataURL()})`
 }
 
-// รูหนามเตยแบบ KS หมุนให้เลื่อนแนวนอน ช่องเจาะโปร่งจึงเห็นแสงจากโต๊ะไฟ
+// รูหนามเตยแบบ KS หมุนให้เลื่อนแนวนอน ช่องเจาะโปร่งจึงเห็นพื้นข้างหลัง
 function railImage(count: number): string {
   const cuts = Array.from({ length: count }, (_, i) => `<rect x="${i * 100 + 29}" y="19" width="42" height="59" rx="10" fill="black"/>`).join('')
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${100 * count} 100" preserveAspectRatio="none"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#88644a"/><stop offset=".04" stop-color="#332014"/><stop offset=".14" stop-color="#1d110c"/><stop offset=".8" stop-color="#21140e"/><stop offset="1" stop-color="#19110d"/></linearGradient><mask id="m"><rect width="100%" height="100%" fill="white"/>${cuts}</mask></defs><rect width="100%" height="100%" fill="url(#g)" mask="url(#m)" opacity=".98"/><g stroke="#8b5b38" stroke-width="2" fill-opacity="0" stroke-opacity=".57">${cuts}</g></svg>`
@@ -277,7 +277,6 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
 
   return (
     <div className="fm-show" style={{ '--grain': grain, '--rail': rail, '--h': `${sizes.unit}px` } as CSSProperties}>
-      <div className="fm-show-lamp" />
       {sheet && (
         <div ref={table} aria-hidden className="fm-show-sheet" style={{ opacity: 0.004 }}>
           {sheet.rows.map((row) => {

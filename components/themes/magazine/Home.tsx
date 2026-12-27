@@ -10,7 +10,6 @@ import { yearCoverPhoto } from '@/lib/covers'
 import { memoryName, pairGapText, pairSides, photoDate, photoHref } from '@/lib/memory-text'
 import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
 import { useYearWindow } from '@/lib/use-year-window'
-import { BRAND } from './brand'
 
 const YEARS_PER_PAGE = 4
 
@@ -19,7 +18,7 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
 
   return (
     <main className="th-page mz-home">
-      <ThemeHeader brand={BRAND} actions={themePicker} add="/add" />
+      <ThemeHeader actions={themePicker} add="/add" />
       <div className={memory || isEmpty ? 'mz-cover' : 'mz-cover mz-solo'}>
         {memory && <Lead {...memory} pair={pair} />}
         {isEmpty && <EmptyBook />}

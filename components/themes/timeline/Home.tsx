@@ -11,7 +11,6 @@ import { memoryName, pairGapText, pairSides, photoDate, photoHref } from '@/lib/
 import { MONTH_ABBRS } from '@/lib/thai-date'
 import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
 import { useYearWindow } from '@/lib/use-year-window'
-import { BRAND } from './brand'
 
 const YEARS_PER_PAGE = 4
 const RULER_DAYS = 4 // จำนวนวันก่อนและหลังบนไม้บรรทัด
@@ -22,7 +21,7 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
 
   return (
     <main className="th-page">
-      <ThemeHeader brand={BRAND} actions={themePicker} add="/add" />
+      <ThemeHeader actions={themePicker} add="/add" />
       <div className={hasHero ? 'tl-home' : 'tl-home tl-only-years'}>
         {memory && <Hero {...memory} pair={pair} />}
         {isEmpty && <EmptyBook />}

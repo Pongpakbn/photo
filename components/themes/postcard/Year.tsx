@@ -14,7 +14,6 @@ import { MONTH_NAMES } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
-import { BRAND } from './brand'
 
 const NAMES_ON_PHOTOS = 2 // มากกว่านี้ช่องแคบเกินจะวางชื่อบนภาพ ชื่อย้ายลงเป็นรายการ
 
@@ -24,7 +23,6 @@ export default function Year({ year, color, places, thumbUrls, onPlay }: YearPro
   return (
     <main className="th-page">
       <ThemeHeader
-        brand={BRAND}
         back={{ href: '/', label: 'เลือกปี' }}
         actions={onPlay && <SlideshowButton className="th-button" onClick={onPlay} />}
         add={`/add?year=${year}`}

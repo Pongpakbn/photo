@@ -1,7 +1,8 @@
 // ฉากโพลารอยด์: แบ่งรูปลงโต๊ะ จัดการ์ด เส้นเวลา กล้อง และท่าของการ์ด เป็น pure function
-// จังหวะและสัดส่วนถอดจาก docs/design/slideshow.html ส่วน #pol ระยะมีหน่วยเป็น u ฉากแปลงเป็น px เอง
+// สัดส่วนถอดจาก docs/design/slideshow.html ส่วน #pol จังหวะเร็วกว่าต้นแบบ ระยะมีหน่วยเป็น u ฉากแปลงเป็น px เอง
 import { startsChapter, type Slide } from './slideshow'
 import { segmentAt, toTimeline, type Segment, type Timeline } from './slideshow-timeline'
+import { countLetters } from './thai-date'
 
 export const TABLE_LIMIT = 8 // รูปต่อโต๊ะ
 
@@ -12,6 +13,7 @@ const TABLE_STEP = { x: 360, y: 46 }
 const TITLE_CARD = { w: 100, h: 79 }
 const NARROWEST_PIC = 50 // การ์ดของรูปแนวตั้งแคบกว่านี้ไม่ได้ คำบรรยายจะล้น
 export const FILL = 0.93 // สัดส่วนของจอที่การ์ดหรือโต๊ะกินได้
+const FALL = 0.42 // วินาทีที่การ์ดใช้ตกถึงโต๊ะ
 export const WIDE_DRIFT = 0.96 // ภาพรวมถอยต่อช้าๆ จนเหลือเท่านี้
 
 export type TableCard = {
@@ -84,6 +86,9 @@ export function photoSize({ width, height }: Slide) {
   return { w: Math.max(pic.w, NARROWEST_PIC) + 8, h: pic.h + 18, pic }
 }
 
+// ข้อความยาวได้เวลาอ่านเพิ่ม ไม่เกิน most วินาที
+const readTime = (text: string | undefined, most: number) => (text ? Math.min(most, countLetters(text) * 0.025) : 0)
+
 export function buildTableScene(slides: Slide[]): TableScene {
   const tables: Table[] = []
   const shots: TableScene['shots'] = []
@@ -93,7 +98,7 @@ export function buildTableScene(slides: Slide[]): TableScene {
     return parts.push({ kind, slide, duration }) - 1
   }
 
-  add('intro', 2.6, { table: 0 })
+  add('intro', 1.8, { table: 0 })
   splitTables(slides).forEach((split, table, all) => {
     const items: (number | 'title')[] = split.isFirstOfPlace ? ['title', ...split.slides] : split.slides
     const rows = Math.ceil(items.length / COLUMNS)
@@ -109,10 +114,10 @@ export function buildTableScene(slides: Slide[]): TableScene {
       const seed = table * 20 + at
       const size = isTitle ? { ...TITLE_CARD, pic: { w: 0, h: 0 } } : photoSize(slides[slide])
       const extra = !isTitle && slides[slide].note ? 3.6 : 0
-      const duration = isTitle ? 4 : (slides[slide].caption ? 3.6 : 2.8) + extra
+      const duration = isTitle ? 2.4 + readTime(slides[slide].placeStory, 1.6) : (slides[slide].caption ? 2.2 + readTime(slides[slide].caption, 1.4) : 1.9) + extra
       const segment = add(isTitle ? 'title' : 'photo', duration, { table, card: at }, isTitle ? undefined : slide)
       // การ์ดแรกของโต๊ะใหม่รอให้กล้องเดินทางมาถึงก่อนจึงตก
-      const wait = isTitle ? (table === 0 ? 0.1 : 1.25) : at === 0 ? 0.8 : 0.3
+      const wait = isTitle ? (table === 0 ? 0.1 : 0.75) : at === 0 ? 0.45 : 0.12
       return {
         ...size,
         slide,
@@ -126,7 +131,7 @@ export function buildTableScene(slides: Slide[]): TableScene {
         isNewDay: !isTitle && slides[slide].takenAt !== undefined && startsChapter(slides, slide),
       }
     })
-    add('wide', table === all.length - 1 ? 2.6 : 3.8, { table }) // โต๊ะสุดท้ายฉากจบถอยต่อเลย ไม่ต้องหยุดดูนาน
+    add('wide', table === all.length - 1 ? 1.7 : 2.4, { table }) // โต๊ะสุดท้ายฉากจบถอยต่อเลย ไม่ต้องหยุดดูนาน
     tables.push({
       cards,
       box: [
@@ -147,6 +152,12 @@ export const lerp = (a: number, b: number, k: number) => a + (b - a) * k
 function ease(x: number): number {
   const t = clamp(x)
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+}
+
+// กล้อง: ความเร็วสูงสุดต่ำกว่า ease จึงใช้เวลาน้อยลงได้โดยภาพไม่กระโดดเป็นช่วงๆ
+function glide(x: number): number {
+  const t = clamp(x)
+  return t * t * t * (t * (t * 6 - 15) + 10)
 }
 
 export type View = { width: number; height: number; unit: number } // ขนาดจอ และ px ต่อ 1 u
@@ -191,7 +202,7 @@ function poses({ tables, shots, timeline }: TableScene, index: number, view: Vie
 
 // เวลาที่กล้องใช้เดินทางจากท่าของช่วงก่อนมาช่วงนี้
 function travelTime(kind: Segment['kind']): number {
-  return kind === 'title' || kind === 'end' ? 1.9 : kind === 'wide' ? 1.7 : 1.15
+  return kind === 'title' || kind === 'end' ? 1.2 : kind === 'wide' ? 1.1 : 0.72
 }
 
 export function cameraAt(scene: TableScene, time: number, view: View): Camera {
@@ -200,7 +211,7 @@ export function cameraAt(scene: TableScene, time: number, view: View): Camera {
   const [from, to] = poses(scene, index, view)
   const now = mix(from, to, clamp((time - at) / duration))
   if (index === 0) return now
-  return mix(poses(scene, index - 1, view)[1], now, ease((time - at) / travelTime(kind)))
+  return mix(poses(scene, index - 1, view)[1], now, glide((time - at) / travelTime(kind)))
 }
 
 // โต๊ะที่ต้องวาด ไม่เกิน 2: ปัจจุบันกับถัดไป ระหว่างที่กล้องยังเดินทางข้ามโต๊ะคือโต๊ะที่เพิ่งจากมากับปัจจุบัน
@@ -225,11 +236,11 @@ export function cardPose(card: TableCard, { at, duration }: Segment, time: numbe
   const side = jitter(card.seed + 0.9) > 0 ? 1 : -1
   const q = time - at - card.wait
   if (q <= 0) return { opacity: 0, up: 1, side, rotate: card.rot + 17 * side, turn: 0 }
-  const fallen = clamp(q / 0.62)
+  const fallen = clamp(q / FALL)
   const up = 1 - fallen * fallen
-  const after = Math.max(0, q - 0.62)
-  const wobble = after > 0 && after < 1 ? Math.exp(-7 * after) * Math.sin(26 * after) * 1.6 * side : 0
+  const after = Math.max(0, q - FALL)
+  const wobble = after > 0 && after < 1 ? Math.exp(-9 * after) * Math.sin(26 * after) * 1.6 * side : 0
   const since = time - at
-  const turn = hasNote ? 180 * (ease((since - 2.7) / 0.9) - ease((since - duration + 1) / 0.9)) : 0
-  return { opacity: clamp(q / 0.18), up, side, rotate: card.rot + up * 17 * side + wobble, turn }
+  const turn = hasNote ? 180 * (ease((since - 1.5) / 0.9) - ease((since - duration + 1) / 0.9)) : 0
+  return { opacity: clamp(q / 0.12), up, side, rotate: card.rot + up * 17 * side + wobble, turn }
 }

@@ -7,7 +7,6 @@ import { clockTime, MONTH_NAMES } from '@/lib/thai-date'
 import type { PlaceProps } from '@/lib/themes'
 import { useBoxSize, useNearPhotos, useRevealPhoto } from '@/lib/use-near-photos'
 import { groupByDay, justifyRows, THUMB_WIDTH } from '@/lib/wall'
-import { BRAND } from './brand'
 
 const GAP = 12
 
@@ -40,7 +39,6 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls
   return (
     <main className="th-page">
       <ThemeHeader
-        brand={BRAND}
         back={{ href: `/${place.year}?m=${place.month}`, label: String(place.year) }}
         actions={<PlaceActions placeId={place.id} onPlay={onPlay} />}
         add={`/add?year=${place.year}&month=${place.month}`}

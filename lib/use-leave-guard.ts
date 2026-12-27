@@ -1,7 +1,14 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
+import { ask, type Question } from '@/lib/ask'
 
-export const LEAVE_MESSAGE = 'ยังไม่ได้บันทึก ออกจากหน้านี้เลยไหม'
+// ปิดแท็บหรือรีเฟรช เบราว์เซอร์บังคับใช้กล่องของตัวเอง กล่องนี้ใช้ได้เฉพาะตอนไปหน้าอื่นในแอป
+export const LEAVE_QUESTION: Question = {
+  title: 'ออกโดยไม่บันทึกไหม',
+  body: 'สิ่งที่แก้ในหน้านี้จะหายไป',
+  confirm: 'ออกเลย',
+  cancel: 'แก้ต่อ',
+}
 
 const GUARD_KEY = '__yearBookLeaveGuard'
 
@@ -26,13 +33,16 @@ export function useLeaveGuard(isDirty: boolean) {
     // ซ้อนประวัติหนึ่งชั้นโดยรักษา state ของ Next.js ไว้ และไม่ซ้อนซ้ำใน Strict Mode
     pushGuardState()
 
-    function onPopState() {
-      if (window.confirm(LEAVE_MESSAGE)) {
-        remove()
-        window.history.back()
-      } else {
-        pushGuardState()
-      }
+    // ซ้อนประวัติกลับทันทีระหว่างรอคำตอบ กด Back ซ้ำจะได้ยังไม่หลุดออกไป ยืนยันแล้วจึงถอยสองชั้น
+    async function onPopState() {
+      pushGuardState()
+      // ระหว่างรอคำตอบ หน้านี้อาจบันทึกเสร็จหรือถูกปิดไปแล้ว
+      if (!(await ask(LEAVE_QUESTION)) || removeGuard.current !== remove) return
+      remove()
+      // เปิดหน้านี้เป็นหน้าแรกของแท็บ ไม่มีที่ให้ถอย ไปหน้าแรกแทน
+      const timer = window.setTimeout(() => router.replace('/'), 300)
+      for (const type of ['popstate', 'pagehide']) window.addEventListener(type, () => clearTimeout(timer), { once: true })
+      window.history.go(-2)
     }
     function onBeforeUnload(event: BeforeUnloadEvent) {
       event.preventDefault()
@@ -47,7 +57,7 @@ export function useLeaveGuard(isDirty: boolean) {
     window.addEventListener('beforeunload', onBeforeUnload)
     removeGuard.current = remove
     return remove
-  }, [isDirty])
+  }, [isDirty, router])
 
   // ออกไปหน้าอื่นโดยไม่ถาม ต้องถอดประวัติที่ซ้อนไว้ก่อน
   return function leaveTo(href: string) {

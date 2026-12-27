@@ -92,9 +92,9 @@ describe('จัดการ์ดบนโต๊ะ', () => {
     expect(scene.shots.at(-1)).toEqual({ table: scene.tables.length - 1 })
   })
 
-  it('เวลาตามต้นแบบ', () => {
-    const { segments } = buildTableScene([slide(0), slide(1, { caption: 'ก' }), slide(2, { caption: 'ข', note: 'ค' })]).timeline
-    expect(segments.map((segment) => Number(segment.duration.toFixed(1)))).toEqual([2.6, 4, 2.8, 3.6, 7.2, 2.6, 4.2])
+  it('จังหวะของแต่ละช่วง ข้อความยาวได้เวลาอ่านเพิ่มแต่มีเพดาน', () => {
+    const { segments } = buildTableScene([slide(0), slide(1, { caption: 'ก' }), slide(2, { caption: 'ข'.repeat(200), note: 'ค' })]).timeline
+    expect(segments.map((segment) => Number(segment.duration.toFixed(1)))).toEqual([1.8, 2.4, 1.9, 2.2, 7.2, 1.7, 4.2])
   })
 
   it('จอใดก็ตาม การ์ดที่กำลังดูอยู่กลางจอและไม่สูงล้น', () => {
@@ -151,7 +151,7 @@ describe('การ์ดตกลงโต๊ะ', () => {
 
   it('ยังไม่ถึงคิวมองไม่เห็น แล้วตกลงมานิ่ง', () => {
     expect(cardPose(card, segment, segment.at, true).opacity).toBe(0)
-    expect(cardPose(card, segment, segment.at + card.wait + 0.3, true).up).toBeGreaterThan(0.5)
+    expect(cardPose(card, segment, segment.at + card.wait + 0.2, true).up).toBeGreaterThan(0.5)
     const landed = cardPose(card, segment, segment.at + card.wait + 2, false)
     expect(landed).toMatchObject({ opacity: 1, up: 0, turn: 0 })
     expect(landed.rotate).toBeCloseTo(card.rot)

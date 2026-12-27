@@ -1,4 +1,4 @@
-// ธีม "โพลารอยด์": รูปแขวนบนราวหน้าผนัง ต้นแบบคือ docs/design/polaroid.html
+// ธีม "โพลารอยด์": รูปหนีบบนเชือก ต้นแบบคือ docs/design/polaroid.html
 // ฟอนต์กับสไตล์ import ที่นี่ จึงโหลดเฉพาะเมื่อใช้ธีมนี้ (ตัวแปรสีอยู่ใน app/globals.css)
 import '@fontsource/anuphan/400.css'
 import '@fontsource/anuphan/600.css'
@@ -26,7 +26,7 @@ export function yearThumbIds(places: PlaceWithPhotos[]): string[] {
   return MONTHS.flatMap((month) => coversOfMonth(places, month).map((photo) => photo.id))
 }
 
-// บนผนังเรียงตามลำดับในสมุดอยู่แล้ว
+// บนราวเรียงตามลำดับในสมุดอยู่แล้ว
 export function viewOrder(photos: ViewPhoto[]): ViewPhoto[] {
   return photos
 }

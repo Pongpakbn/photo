@@ -16,42 +16,6 @@
   font-size: 16px;
   line-height: 1.55;
 }
-.pl-wall::before,
-.pl-wall::after,
-.pl-light {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-}
-.pl-wall::before {
-  background:
-    radial-gradient(ellipse at 36% 28%, #fffbedbf, transparent 70%),
-    linear-gradient(115deg, #98745133, transparent 42%, #89644122);
-}
-.pl-wall::after {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='155' height='155'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.25' d='M0 0H155V155H0z'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-}
-.pl-light {
-  filter: blur(12px);
-  background:
-    linear-gradient(124deg, transparent 59%, #8d6a4033 59% 62%, transparent 62% 74%, #99794b33 74% 77%, transparent 77%),
-    linear-gradient(18deg, transparent 65%, #79634524 65% 69%, transparent 69%);
-  clip-path: polygon(53% 0, 100% 0, 100% 100%, 32% 100%);
-}
-[data-light="eve"] .pl-wall::before {
-  background: radial-gradient(ellipse at 38% 14%, #fff6d8, #fff1d777 42%, #88604835);
-}
-/* หน้าสถานที่: ลดลายและแสงเงาให้รูปเด่น */
-.pl-wall.pl-plain::before {
-  background: radial-gradient(ellipse at 36% 20%, #fffbed80, transparent 70%);
-}
-.pl-wall.pl-plain::after {
-  opacity: 0.4;
-}
-
 /* แถบหัว */
 .pl-header {
   position: relative;
@@ -74,14 +38,7 @@
 .pl-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
   min-height: 44px;
-  font: 25px/1.5 var(--font-display);
-  color: var(--color-accent);
-}
-.pl-brand svg {
-  width: 38px;
-  height: 38px;
 }
 .pl-ic {
   width: 21px;
@@ -335,7 +292,7 @@ button.pl-print:focus-visible {
   font-size: 17px;
 }
 
-/* ราวกับไม้หนีบ */
+/* เชือกปอกับไม้หนีบ */
 .pl-wire {
   position: relative;
   display: flex;
@@ -350,29 +307,40 @@ button.pl-print:focus-visible {
   left: 0;
   width: 100%;
   height: 4vh;
-  filter: drop-shadow(1px 5px 2px #43291455);
+  overflow: visible; /* เส้นหนากับขุยเลยขอบกล่องได้ */
+  filter: drop-shadow(2px 4px 2px rgb(52 31 14 / 0.2));
 }
 .pl-hanger {
   position: relative;
   flex: none;
   text-align: center;
 }
+/* ปากไม้หนีบทับขอบบนของรูป แกนสปริงอยู่ตรงเชือก */
 .pl-hanger::before,
 .pl-clip {
   content: "";
   position: absolute;
   z-index: 5;
   pointer-events: none;
-  top: -21px;
-  left: calc(50% - 6px);
-  width: 12px;
-  height: 39px;
-  border-radius: 2px;
+  top: -32px;
+  left: calc(50% - 24px);
+  width: 48px;
+  height: 70px;
   transform: rotate(var(--clip));
-  background:
-    linear-gradient(#0000 39%, #63503a 40% 44%, #d3bb94 45% 48%, #71583c 49% 52%, transparent 53%),
-    linear-gradient(90deg, #935f34, #e2b57b 17%, #f1cb95 66%, #b27a44 85%, #84502d);
-  box-shadow: 2px 3px 4px #26150760;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 70'%3E%3Cdefs%3E%3ClinearGradient id='s'%3E%3Cstop stop-color='%23504c46'/%3E%3Cstop offset='.17' stop-color='%23faf9ec'/%3E%3Cstop offset='.33' stop-color='%23969997'/%3E%3Cstop offset='.5' stop-color='%23555854'/%3E%3Cstop offset='.67' stop-color='%23d6d7cd'/%3E%3Cstop offset='.83' stop-color='%23fffffa'/%3E%3Cstop offset='1' stop-color='%23777973'/%3E%3C/linearGradient%3E%3ClinearGradient id='w'%3E%3Cstop stop-color='%23ae7139'/%3E%3Cstop offset='.25' stop-color='%23e7b777'/%3E%3Cstop offset='.5' stop-color='%23f6d399'/%3E%3Cstop offset='.75' stop-color='%23eac18a'/%3E%3Cstop offset='1' stop-color='%23ca8e4e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(9 24 32)' stroke-linejoin='round'%3E%3Cpath d='M13 5l6-1 5 19-2 8q-5 3 0 6l1 11-6 2-1-12q-4-4 0-8z' fill='url(%23w)' stroke='%23865733' stroke-width='.65'/%3E%3Cpath d='M19 4l4 2 2 15-3 10zM17 50l5-4 2-9 1 10z' fill='%2379502e'/%3E%3Cpath d='M27 4l7 2-1 23q-3 4-1 7l-2 14-7-1 1-12q5-4 0-7l-1-8z' fill='%2386532d'/%3E%3Cpath d='M26 4h6l-2 25q-3 4-1 8l-1 13-8-1 1-12q5-4 0-7l1-9z' fill='url(%23w)' stroke='%2391603a' stroke-width='.6'/%3E%3Cpath d='M26 5l-3 16m-1 17-1 10M14 6l3 20' stroke='%23ffe9b1' fill='none'/%3E%3Cpath d='M29 7l-2 13m-1-9-1 8m1 20-1 8m-7-36 1 10' stroke='%23ad7034' opacity='.55' stroke-width='.65'/%3E%3Cpath d='M22 28l9 1m-10 11 8 1' stroke='%23a36d40' stroke-width='.9'/%3E%3Ccircle cx='21' cy='24' r='4' fill='%234b3828' stroke='url(%23s)' stroke-width='1.8'/%3E%3Cpath d='M17 14l1 7 3 3 10 1 1-5' fill='none' stroke='%23493b30' stroke-width='2.4'/%3E%3Cpath d='M17 14l1 7 3 2.5 10 1 1-5' fill='none' stroke='url(%23s)' stroke-width='1.55'/%3E%3Cpath d='M22 23l8 .8' stroke='%23fff9db' stroke-width='.7'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(1px 2px 1.4px rgb(39 22 9 / 0.35));
+}
+/* รูปบนเชือกแกว่งรอบจุดที่หนีบ */
+.pl-hanger .pl-print {
+  transform-origin: 50% 0;
+}
+.pl-hanger a.pl-print:hover,
+.pl-hanger a.pl-print:focus-visible,
+.pl-hanger button.pl-print:hover,
+.pl-hanger button.pl-print:focus-visible {
+  transform: rotate(calc(var(--r) * -0.5));
+  transition-duration: 0.45s;
+  transition-timing-function: cubic-bezier(0.24, 0.82, 0.36, 1.32);
 }
 
 .pl-year {
@@ -555,16 +523,16 @@ button.pl-print:focus-visible {
 }
 /* ราวที่มีวันเริ่ม เว้นที่เหนือไม้หนีบไว้ติดป้าย */
 .pl-row.pl-tagged {
-  padding-top: calc(2vh + 56px); /* ไม้หนีบริมราวอยู่สูงกว่ากลางราว 2vh */
+  padding-top: calc(2vh + 64px); /* ไม้หนีบริมราวอยู่สูงกว่ากลางราว 2vh */
 }
 .pl-segment {
   display: contents;
 }
 /* ป้ายวันที่เหนือรูปแรกของวัน อยู่พ้นไม้หนีบกับเชือก แคบกว่ารูปที่แคบสุดจึงไม่ชนป้ายข้างๆ
-   พื้นป้ายเป็นกระดาษเหมือนรูป อ่านได้ทั้งแสงเช้าและค่ำ */
+   พื้นป้ายเป็นกระดาษเหมือนรูป อ่านง่ายเหมือนกันทุกที่ */
 .pl-day-tag {
   position: absolute;
-  bottom: calc(100% + 26px);
+  bottom: calc(100% + 34px);
   left: 50%;
   translate: -50% 0;
   padding: 0 10px;
@@ -609,28 +577,15 @@ button.pl-print:focus-visible {
   }
 }
 
-/* ฉากฉายรูป (SlideshowStage) ถอดจาก docs/design/slideshow.html#pol สีเป็นของโต๊ะ ไม่เปลี่ยนตามแสงเช้าค่ำ
+/* ฉากฉายรูป (SlideshowStage) ถอดจาก docs/design/slideshow.html#pol พื้นสีเดียวกับหน้าอื่นของธีม
    ระยะในการ์ดเป็นเท่าของ --u ที่ฉากตั้งตามขนาดจอ */
 .pl-show {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #d9cbb2;
+  background: var(--color-page);
   color: #2c2620;
   user-select: none;
-}
-.pl-show-grain {
-  position: absolute;
-  inset: -300px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0H300V300H0z'/%3E%3C/svg%3E");
-  will-change: transform;
-}
-.pl-show-sun {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(118deg, transparent 30%, #fff6dc8c 38% 52%, transparent 54% 57%, #fff6dc73 59% 70%, transparent 78%),
-    radial-gradient(ellipse at 45% 40%, transparent 45%, #5c402640 100%);
 }
 .pl-show-world {
   position: absolute;

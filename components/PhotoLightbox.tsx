@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import PhotoBack from '@/components/PhotoBack'
+import { ask } from '@/lib/ask'
 import { countView } from '@/lib/store'
 import { shortDate } from '@/lib/thai-date'
 import type { ViewPhoto } from '@/lib/themes'
@@ -10,7 +11,12 @@ import { noteSaver, useNoteDraft } from '@/lib/use-note-draft'
 import { usePhotoUrlCache } from '@/lib/use-photo-urls'
 
 const SWIPE_MIN_PX = 50
-const DISCARD_MESSAGE = 'บันทึกโน้ตหลังรูปไม่สำเร็จ ทิ้งข้อความที่พิมพ์ไว้แล้วไปต่อไหม'
+const DISCARD_QUESTION = {
+  title: 'ทิ้งโน้ตหลังรูปไหม',
+  body: 'บันทึกโน้ตไม่สำเร็จ ถ้าไปต่อ ข้อความที่พิมพ์ไว้จะหายไป',
+  confirm: 'ทิ้งข้อความ',
+  cancel: 'กลับไปที่โน้ต',
+}
 const BUTTON =
   'inline-flex min-h-11 items-center gap-2 rounded-button border border-on-viewer/30 px-4 font-medium text-on-viewer transition-colors hover:bg-on-viewer/15 focus-visible:outline-on-viewer aria-disabled:opacity-35 aria-disabled:hover:bg-transparent'
 
@@ -18,13 +24,14 @@ type PhotoLightboxProps = {
   photos: ViewPhoto[]
   index: number
   color: string // สีประจำสถานที่
+  placeName: string // ตราประทับหลังรูป
   onChangeIndex: (next: number) => void
   onClose: () => void
 }
 
 // ดูรูปขนาดเต็มจากหน้าอ่านเล่ม ใบที่ธีมยังไม่ได้โหลดรูปเต็มโหลดเองพร้อมใบข้างๆ รองรับคีย์บอร์ดและปัดนิ้ว
 // พลิกดูหลังรูปและเขียนโน้ตได้ กรอบรูป ระยะรอบรูป และจุดสีเปลี่ยนตามธีมผ่านตัวแปรใน globals.css
-export default function PhotoLightbox({ photos, index, color, onChangeIndex, onClose }: PhotoLightboxProps) {
+export default function PhotoLightbox({ photos, index, color, placeName, onChangeIndex, onClose }: PhotoLightboxProps) {
   // จำตอน render ครั้งแรก ก่อนที่หน้าข้างหลังจะกลายเป็น inert แล้วโฟกัสหลุด
   const [opener] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null))
   const closeButton = useRef<HTMLButtonElement>(null)
@@ -110,11 +117,10 @@ export default function PhotoLightbox({ photos, index, color, onChangeIndex, onC
     if (noteSaver.isUnsaved(photoId)) {
       isLeaving.current = true
       const isSaved = await noteSaver.flush(photoId)
+      const isDiscarded = !isSaved && (await ask(DISCARD_QUESTION))
       isLeaving.current = false
-      if (!isSaved) {
-        if (!window.confirm(DISCARD_MESSAGE)) return setFlippedId(photoId)
-        noteSaver.discard(photoId)
-      }
+      if (isDiscarded) noteSaver.discard(photoId)
+      else if (!isSaved) return setFlippedId(photoId)
     }
     go()
   }
@@ -209,6 +215,7 @@ export default function PhotoLightbox({ photos, index, color, onChangeIndex, onC
             </div>
             <div className="viewer-face viewer-face-back viewer-photo select-text bg-print text-on-print" inert={!isFlipped}>
               <PhotoBack
+                placeName={placeName}
                 takenAt={photo.takenAt}
                 text={note}
                 draft={draft}

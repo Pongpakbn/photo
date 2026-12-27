@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { frameRatio, groupByDay, isEveningHour, justifyRows, MAX_RATIO, MIN_RATIO, packDayRows, packRows } from './wall'
+import { frameRatio, groupByDay, justifyRows, MAX_RATIO, MIN_RATIO, packDayRows, packRows } from './wall'
 
 describe('กรอบรูปบนผนัง', () => {
   it('อยู่ในช่วง 3:4 ถึง 16:9 รูปนอกช่วงใช้ขอบของช่วง', () => {
@@ -89,10 +89,6 @@ describe('จัดวันลงราว', () => {
     expect(packDayRows(groupByDay(day(1, 1)), () => 900, 450, 10)).toHaveLength(1)
     expect(ropes([])).toEqual([])
   })
-})
-
-it('เช้า 06:00 ถึง 17:59 นอกนั้นเป็นค่ำ', () => {
-  expect([0, 5, 6, 17, 18, 23].map(isEveningHour)).toEqual([true, true, false, false, true, true])
 })
 
 describe('justifyRows', () => {

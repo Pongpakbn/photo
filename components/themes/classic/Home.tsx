@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Logo from '@/components/Logo'
 import SearchButton from '@/components/SearchButton'
 import MemoryCard from '@/components/themes/classic/MemoryCard'
 import YearBook from '@/components/themes/classic/YearBook'
@@ -11,7 +12,7 @@ export default function Home({ years, isEmpty, memory, yearColors, onPickYearCol
       <header className={`flex flex-wrap items-end justify-between gap-4 border-b border-line/80 ${memory ? 'pb-4' : 'pb-6'}`}>
         <div className="flex flex-col gap-1">
           <p className="text-[13px] font-medium tracking-[0.2em] text-muted">คอลเลกชันภาพถ่าย</p>
-          <h1 className="font-display text-[40px] leading-[1.25]">สมุดของเรา</h1>
+          <h1 className="[&>.logo]:h-14"><Logo /></h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <SearchButton className="turn-button min-h-12" />

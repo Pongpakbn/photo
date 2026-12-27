@@ -9,7 +9,6 @@ import YearColorButton from '@/components/YearColorButton'
 import { memoryName, pairGapText, pairSides, photoHref } from '@/lib/memory-text'
 import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
 import { useYearWindow } from '@/lib/use-year-window'
-import { BRAND } from './brand'
 import { slitPhotos } from './slits'
 
 const YEARS_PER_PAGE = 4
@@ -19,7 +18,7 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
 
   return (
     <main className="th-page">
-      <ThemeHeader brand={BRAND} actions={themePicker} add="/add" />
+      <ThemeHeader actions={themePicker} add="/add" />
       <div className={memory || isEmpty ? 'mn-home' : 'mn-home mn-solo'}>
         {memory && <Today {...memory} pair={pair} />}
         {isEmpty && <EmptyBook />}

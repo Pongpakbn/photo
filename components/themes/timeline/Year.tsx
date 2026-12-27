@@ -13,7 +13,6 @@ import { MONTH_NAMES, shortDate } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
-import { BRAND } from './brand'
 
 const firstDay = (place: PlaceWithPhotos) => {
   const takenAt = earliestTakenAt(place.photos)
@@ -28,7 +27,6 @@ export default function Year({ year, color, places, thumbUrls, onPlay, allYears 
   return (
     <main className="th-page">
       <ThemeHeader
-        brand={BRAND}
         back={isComparing ? { href: `/${year}?m=${compare}`, label: String(year) } : { href: '/', label: 'เลือกปี' }}
         actions={onPlay && <SlideshowButton className="th-button" onClick={onPlay} />}
         add={`/add?year=${year}`}

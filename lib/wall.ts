@@ -118,8 +118,3 @@ export function justifyRows<T>(
   if (start < items.length) push(start, items.length, Math.min(targetHeight, fitHeight(start, items.length)))
   return rows
 }
-
-// แสงห้อง: เช้า 06:00 ถึง 17:59 นอกนั้นเป็นค่ำ ตามเวลาเครื่อง
-export function isEveningHour(hour: number): boolean {
-  return hour < 6 || hour >= 18
-}

@@ -14,6 +14,7 @@ import {
   type Ref,
 } from 'react'
 import { slideDate, startsChapter, type Slide } from '@/lib/slideshow'
+import { nextSpeed, readSpeed, saveSpeed, type Speed } from '@/lib/slideshow-speed'
 import { advance, imageWindow, MAX_STEP, sameMoment, segmentAt, slideAt, stepTime, timeOfSlide, type SlideState, type Timeline } from '@/lib/slideshow-timeline'
 import { WIDE_QUERY } from '@/lib/theme-choice'
 import type { SlideshowStage, StageHandle } from '@/lib/themes'
@@ -66,6 +67,7 @@ type Shown = { index: number; key: number } // รูปที่ขึ้นจ
 type PlayerProps = {
   slides: Slide[]
   isPlaying: boolean
+  speed: Speed
   cursor: Cursor
   onCursor: (cursor: Cursor) => void
   ref: Ref<PlayerHandle>
@@ -75,7 +77,7 @@ type Frame = { key: number; index: number; url?: string; isFade: boolean }
 
 // แบบจางสลับ โหลดเฉพาะรูปที่เห็นกับรูปถัดไป รูปถัดไปยังไม่พร้อมค้างรูปเดิมไว้
 // ไหลเองใช้จางสลับ กดข้ามเองเปลี่ยนทันที จะได้ไม่กะพริบเมื่อกดรัวๆ
-function FadePlayer({ slides, isPlaying, cursor: wanted, onCursor, onShown, ref }: PlayerProps & { onShown: (shown?: Shown) => void }) {
+function FadePlayer({ slides, isPlaying, speed, cursor: wanted, onCursor, onShown, ref }: PlayerProps & { onShown: (shown?: Shown) => void }) {
   const [{ shown, leaving }, setFrames] = useState<{ shown?: Frame; leaving?: Frame }>({})
   const frameKey = useRef(0)
   const moveTo = useCallback((index: number, isFade: boolean) => onCursor({ index, isFade, isAtStart: index === 0 }), [onCursor])
@@ -112,7 +114,7 @@ function FadePlayer({ slides, isPlaying, cursor: wanted, onCursor, onShown, ref 
     }
   }, [wanted, photoId, url, isLoaded, isSettled, onShown])
 
-  // หยุดกลางรูปแล้วเล่นต่อ นับเฉพาะเวลาที่เหลือ
+  // หยุดหรือเปลี่ยนความเร็วกลางรูป นับเฉพาะเวลาที่เหลือ เก็บเป็นเวลาที่ความเร็วปกติ
   const remaining = useRef(SLIDE_MS)
   useEffect(() => {
     remaining.current = SLIDE_MS
@@ -120,12 +122,12 @@ function FadePlayer({ slides, isPlaying, cursor: wanted, onCursor, onShown, ref 
   useEffect(() => {
     if (!isPlaying || !isSettled) return
     const startedAt = performance.now()
-    const timer = setTimeout(() => moveTo(wanted.index + 1, true), remaining.current)
+    const timer = setTimeout(() => moveTo(wanted.index + 1, true), remaining.current / speed)
     return () => {
       clearTimeout(timer)
-      remaining.current -= performance.now() - startedAt
+      remaining.current -= (performance.now() - startedAt) * speed
     }
-  }, [isPlaying, isSettled, wanted, moveTo])
+  }, [isPlaying, isSettled, speed, wanted, moveTo])
 
   useImperativeHandle(ref, () => ({
     step(direction) {
@@ -199,7 +201,7 @@ function viewAt(timeline: Timeline, time: number) {
 }
 
 // แบบมีฉากของธีม นาฬิกาอยู่ใน ref แล้วสั่งฉากวาดทุกเฟรม React render ใหม่เฉพาะตอนรูปหรือสถานะเปลี่ยน
-function ScenePlayer({ stage, slides, isPlaying, cursor, onCursor, ref }: PlayerProps & { stage: SlideshowStage }) {
+function ScenePlayer({ stage, slides, isPlaying, speed, cursor, onCursor, ref }: PlayerProps & { stage: SlideshowStage }) {
   const { buildTimeline, Stage } = stage
   const timeline = useMemo(() => buildTimeline(slides), [buildTimeline, slides])
   const scene = useRef<StageHandle>(null)
@@ -252,7 +254,7 @@ function ScenePlayer({ stage, slides, isPlaying, cursor, onCursor, ref }: Player
   const tick = useEffectEvent((seconds: number) => {
     const now = clock.current
     // หยุดอยู่ก็ยังข้ามรูปที่ถูกลบ
-    now.time = advance(now.timeline, now.time, isPlaying ? seconds : 0, stateOf)
+    now.time = advance(now.timeline, now.time, isPlaying ? seconds : 0, stateOf, speed)
     if (now.slip) now.slip = Math.abs(now.slip) < 0.3 ? 0 : now.slip * Math.exp(-SLIP_DECAY * Math.min(seconds, MAX_STEP))
     scene.current?.draw(now.time, now.slip)
     sync()
@@ -316,6 +318,7 @@ export default function Slideshow({ slides, stage, onClose }: { slides: Slide[];
   const [cursor, setCursor] = useState<Cursor>({ index: 0, isAtStart: true, isFade: true })
   const [shown, setShown] = useState<Shown>()
   const [isPlaying, setIsPlaying] = useState(true)
+  const [speed, setSpeed] = useState(readSpeed)
   const [isIdle, setIsIdle] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [showNotes, setShowNotes] = useState(false) // โน้ตอาจเป็นเรื่องส่วนตัว ปิดไว้ทุกครั้งที่เริ่มฉาย
@@ -411,6 +414,12 @@ export default function Slideshow({ slides, stage, onClose }: { slides: Slide[];
     player.current?.replay()
   }
 
+  function changeSpeed() {
+    const next = nextSpeed(speed)
+    setSpeed(next)
+    saveSpeed(next)
+  }
+
   function toggleFullscreen() {
     const change = document.fullscreenElement ? document.exitFullscreen() : root.current?.requestFullscreen()
     change?.catch(() => {})
@@ -447,7 +456,7 @@ export default function Slideshow({ slides, stage, onClose }: { slides: Slide[];
   // แบบจางสลับไม่มีฉากเปิด รูปแรกคือต้นชุดเสมอ แม้เพิ่งสลับมาจากฉาก
   const isAtStart = scene ? cursor.isAtStart : cursor.index === 0
   const fadeAway = isEnded ? 'invisible' : isHidden ? 'pointer-events-none opacity-0' : ''
-  const playerProps = { ref: player, isPlaying, cursor, onCursor: setCursor }
+  const playerProps = { ref: player, isPlaying, speed, cursor, onCursor: setCursor }
   // คลิกด้วยเมาส์ไม่ย้ายโฟกัส Space จึงยังหยุดหรือเล่นหลังคลิกปุ่มอื่น
   const keepFocus = { onMouseDown: (event: { preventDefault: () => void }) => event.preventDefault() }
 
@@ -498,6 +507,9 @@ export default function Slideshow({ slides, stage, onClose }: { slides: Slide[];
           </button>
           <button type="button" {...keepFocus} onClick={() => step(1)} className={BUTTON}>
             ถัดไป <span aria-hidden>›</span>
+          </button>
+          <button type="button" {...keepFocus} onClick={changeSpeed} className={`${BUTTON} min-w-32 justify-center tabular-nums`}>
+            ความเร็ว {speed}x
           </button>
           {hasNotes && (
             <button

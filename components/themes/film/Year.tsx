@@ -13,65 +13,89 @@ import { MONTH_NAMES } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
-import { BRAND } from './brand'
+
+const HALVES = [MONTHS.slice(0, 6), MONTHS.slice(6)]
 
 export default function Year({ year, color, places, thumbUrls, onPlay }: YearProps) {
   useFocusMonth(year)
 
   return (
-    <main className="th-page">
+    <main className="th-page fm-page">
       <ThemeHeader
-        brand={BRAND}
         back={{ href: '/', label: 'เลือกปี' }}
         actions={onPlay && <SlideshowButton className="th-button" onClick={onPlay} />}
         add={`/add?year=${year}`}
       />
-      <YearTitle year={year} color={color} />
-      <div className="fm-months">
-        {MONTHS.map((month) => (
-          <Month key={month} year={year} month={month} places={places.filter((place) => place.month === month)} thumbUrls={thumbUrls} />
-        ))}
+      <div className="fm-table">
+        <div className="fm-year">
+          <YearTitle year={year} color={color} />
+          {/* ร้านล้างตัดฟิล์มเส้นละ 6 เฟรม 12 เดือนจึงพอดีสองเส้น */}
+          {HALVES.map((months) => (
+            <div key={months[0]} className="fm-cut">
+              <div aria-hidden className="fm-reel" />
+              {months.map((month) => (
+                <Month key={month} year={year} month={month} places={places.filter((place) => place.month === month)} thumbUrls={thumbUrls} />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </main>
   )
 }
 
-// เดือนหนึ่งซ้อนภาพสถานที่แนวตั้ง แต่ละภาพเป็นลิงก์ของที่นั้น
+// เดือนหนึ่งคือหนึ่งเฟรม หลายที่แบ่งเฟรมกัน ชื่อที่เขียนบนพื้นใต้ฟิล์ม
 function Month({ year, month, places, thumbUrls }: { year: number; month: number; places: PlaceWithPhotos[]; thumbUrls: PhotoUrls }) {
   const [showAll, setShowAll] = useState(false)
   const name = MONTH_NAMES[month - 1]
-  const shown = showAll ? places : places.slice(0, STACK_LIMIT)
+  const named = showAll ? places : places.slice(0, STACK_LIMIT)
 
   return (
     <section className="fm-month" data-month={month} aria-label={name}>
-      <h2>{name}</h2>
-      {places.length === 0 ? (
-        <Link href={`/add?year=${year}&month=${month}`} className="fm-empty" aria-label={`เพิ่มสถานที่ในเดือน${name}`}>
-          <Icon name="plus" />
-        </Link>
-      ) : (
-        <div className="fm-tiles">
-          {shown.map((place) => {
-            const cover = coverPhotoOf(place)
-            const url = cover && thumbUrls[cover.id]
-            return (
-              <Link key={place.id} href={`/${year}/${place.id}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
-                {url ? <img src={url} alt="" className="th-cover" /> : <span className="th-blank" />}
-                <span className="fm-plate">
-                  <i aria-hidden className="th-dot fm-dot" style={{ '--c': place.color } as CSSProperties} />
-                  <span>{place.name}</span>
-                </span>
-              </Link>
-            )
-          })}
-          {places.length > STACK_LIMIT && (
-            <button type="button" className="th-button th-more" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
-              {showAll ? 'ย่อรายการ' : `ดูทั้งหมด (${places.length})`}
-            </button>
-          )}
-        </div>
-      )}
+      <div className="fm-frame">
+        <h2 className="fm-print">
+          {name}
+          <code aria-hidden>{month}A</code>
+        </h2>
+        {places.length === 0 && (
+          <Link href={`/add?year=${year}&month=${month}`} className="fm-empty" aria-label={`เพิ่มสถานที่ในเดือน${name}`}>
+            <Icon name="plus" />
+          </Link>
+        )}
+        {places.slice(0, STACK_LIMIT).map((place) => {
+          const cover = coverPhotoOf(place)
+          const url = cover && thumbUrls[cover.id]
+          return (
+            <Link key={place.id} href={`/${year}/${place.id}`} aria-label={`เดือน${name} เปิด ${place.name}`} className="fm-shot">
+              {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
+              {url ? <img src={url} alt="" className="th-cover" /> : <span className="th-blank" />}
+            </Link>
+          )
+        })}
+        <span aria-hidden className="fm-print">
+          <code>▶ {month}</code>
+          {month % 2 ? <s /> : <code>VELA 400</code>}
+        </span>
+        {/* ดินสอไขแดง คนเลือกรูปบนโต๊ะไฟวงเฟรมที่สนใจด้วยดินสอนี้ */}
+        {places.length > 0 && (
+          <svg aria-hidden viewBox="0 0 150 100" preserveAspectRatio="none" className="fm-ring">
+            <path pathLength="1" d="M141 15C104 1 36 1 13 21-5 41-1 78 32 92c37 12 94 8 111-13C157 57 148 22 116 8" />
+          </svg>
+        )}
+      </div>
+      <div className="fm-names">
+        {named.map((place) => (
+          <Link key={place.id} href={`/${year}/${place.id}`}>
+            <i aria-hidden className="th-dot" style={{ '--c': place.color } as CSSProperties} />
+            <span>{place.name}</span>
+          </Link>
+        ))}
+        {places.length > STACK_LIMIT && (
+          <button type="button" className="th-button th-more" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+            {showAll ? 'ย่อรายการ' : `ดูทั้งหมด (${places.length})`}
+          </button>
+        )}
+      </div>
     </section>
   )
 }

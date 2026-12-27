@@ -9,8 +9,6 @@ import { buildTableScene, cameraAt, cardPose, drawnTables, lerp, viewOf, type Ta
 import type { StageProps } from '@/lib/themes'
 import { clockTime, countLetters, longDate, MONTH_ABBRS, shortDate } from '@/lib/thai-date'
 
-const GRAIN = 300 // ขนาดลายพื้นโต๊ะหนึ่งแผ่น (px)
-
 const units = (value: number) => `calc(var(--u) * ${value})`
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 
@@ -123,7 +121,6 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
   const stage = useRef<HTMLDivElement>(null)
   const world = useRef<HTMLDivElement>(null)
   const rehearsal = useRef<HTMLDivElement>(null)
-  const grain = useRef<HTMLDivElement>(null)
   const intro = useRef<HTMLDivElement>(null)
   const heap = useRef<HTMLDivElement>(null)
   const tapes = useRef<HTMLDivElement>(null)
@@ -154,17 +151,11 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
       const { unit } = view
       const { segments } = scene.timeline
       const index = segmentAt(scene.timeline, time)
-      const start = cameraAt(scene, time, view)
       const pose = end && segments[index].kind === 'end' ? endPose(scene, end, view, time - segments[index].at) : undefined
-      const { x, y, zoom, rotate } = pose?.camera ?? start
+      const { x, y, zoom, rotate } = pose?.camera ?? cameraAt(scene, time, view)
       stage.current!.style.setProperty('--u', `${unit}px`)
       const board = world.current!
       board.style.transform = `translate(${width / 2}px,${height / 2}px) scale(${zoom}) rotate(${rotate}deg) translate(${-x * unit}px,${-y * unit}px)`
-      // ฉากจบซูมออกไกล ลายโต๊ะเลื่อนตามจุดที่กล้องเริ่มลอย ไม่งั้นลายวิ่งเร็วจนลายตา
-      const drift = pose?.centres[pose.centres.length - 1] ?? { x: width / 2, y: height / 2 }
-      const grainX = drift.x - width / 2 - start.x * unit * start.zoom
-      const grainY = drift.y - height / 2 - start.y * unit * start.zoom
-      grain.current!.style.transform = `translate(${grainX % GRAIN}px,${grainY % GRAIN}px)`
 
       const opening = index === 0
       intro.current!.style.opacity = String(opening ? clamp(time / 0.5) * clamp((segments[0].duration - time) / 0.4) : 0)
@@ -223,8 +214,6 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
 
   return (
     <div ref={stage} className="pl-show">
-      <div ref={grain} className="pl-show-grain" />
-      <div className="pl-show-sun" />
       {end && (
         // กองสุดท้ายคือการ์ดจริงบนโต๊ะสุดท้าย จึงไม่อยู่ในนี้
         <div ref={heap} aria-hidden style={{ '--u': `${end.unit}px` } as CSSProperties}>

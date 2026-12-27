@@ -3,7 +3,9 @@ import "@fontsource/chonburi/400.css";
 import "@fontsource/ibm-plex-sans-thai/400.css";
 import "@fontsource/ibm-plex-sans-thai/500.css";
 import "@fontsource/ibm-plex-sans-thai/600.css";
+import "@fontsource/playpen-sans-thai/500.css";
 import MotionProvider from "@/components/MotionProvider";
+import AskDialog from "@/components/AskDialog";
 import NoteAlert from "@/components/NoteAlert";
 import SearchProvider from "@/components/SearchProvider";
 import ServiceWorker from "@/components/ServiceWorker";
@@ -12,11 +14,11 @@ import { themeScript } from "@/lib/theme-choice";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "สมุดของเรา",
+  title: "Snapsake",
   description: "สมุดภาพท่องเที่ยวส่วนตัว แยกตามปีและเดือน เก็บในเครื่อง",
   appleWebApp: {
     capable: true,
-    title: "สมุดของเรา",
+    title: "Snapsake",
     statusBarStyle: "default",
   },
 };
@@ -39,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </ThemeProvider>
         </MotionProvider>
         <NoteAlert />
+        <AskDialog />
         <ServiceWorker />
       </body>
     </html>

@@ -89,6 +89,7 @@ export default function Reader({ year, placeId }: { year: number; placeId: strin
           photos={orderedPhotos}
           index={viewingIndex}
           color={place.color}
+          placeName={place.name}
           onChangeIndex={(next) => setViewingId(orderedPhotos[next]?.id)}
           onClose={closeViewer}
         />

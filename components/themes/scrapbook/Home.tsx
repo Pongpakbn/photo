@@ -10,7 +10,6 @@ import { yearCoverPhoto } from '@/lib/covers'
 import { memoryName, pairGapText, pairSides, photoDate, photoHref } from '@/lib/memory-text'
 import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
 import { useYearWindow } from '@/lib/use-year-window'
-import { BRAND } from './brand'
 
 const YEARS_PER_PAGE = 4
 const TILTS = [-1.4, 0.8, -0.7, 1.2]
@@ -23,7 +22,7 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
 
   return (
     <main className="th-page">
-      <ThemeHeader brand={BRAND} actions={themePicker} add="/add" />
+      <ThemeHeader actions={themePicker} add="/add" />
       <div className={memory || isEmpty ? 'sb-book sb-spread' : 'sb-book sb-single'}>
         {(memory || isEmpty) && <div className="sb-page sb-grid">{memory ? <Today {...memory} pair={pair} /> : <EmptyBook />}</div>}
         {(memory || isEmpty) && <span aria-hidden className="sb-rings" />}

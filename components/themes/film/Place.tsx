@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type KeyboardEvent, type UIEvent } from 'react'
 import DayJump, { dayId } from '@/components/DayJump'
+import Icon from '@/components/Icon'
 import PhotoTile from '@/components/PhotoTile'
 import PlaceActions from '@/components/PlaceActions'
 import ThemeHeader from '@/components/ThemeHeader'
@@ -7,7 +8,7 @@ import { MONTH_NAMES } from '@/lib/thai-date'
 import type { PlaceProps } from '@/lib/themes'
 import { useBoxSize, useNearPhotos, useRevealPhoto } from '@/lib/use-near-photos'
 import { frameRatio, groupByDay } from '@/lib/wall'
-import { BRAND } from './brand'
+import { useWheelSideways } from '@/lib/wheel-sideways'
 
 const SLIDER_FROM = 9 // เกิน 8 รูปจึงมีแถบเลื่อน
 
@@ -23,6 +24,7 @@ export default function Place({ place, photos, thumbUrls, fullUrls, onNeedThumbs
   useNearPhotos({ element: strip, rows, onNeed: onNeedThumbs, margin: '0px 900px', isScroller: true })
   useNearPhotos({ element: strip, rows, onNeed: onNeedFull, margin: '0px', isScroller: true, extraRows: 2 })
   useRevealPhoto(strip, rows.length > 0, viewingPhotoId)
+  useWheelSideways(strip)
 
   const frameAt = (index: number) => strip?.querySelectorAll<HTMLElement>('[data-photo-id]')[index]
 
@@ -53,7 +55,6 @@ export default function Place({ place, photos, thumbUrls, fullUrls, onNeedThumbs
   return (
     <main className="th-page">
       <ThemeHeader
-        brand={BRAND}
         back={{ href: `/${place.year}?m=${place.month}`, label: String(place.year) }}
         actions={<PlaceActions placeId={place.id} onPlay={onPlay} />}
         add={`/add?year=${place.year}&month=${place.month}`}
@@ -97,6 +98,12 @@ export default function Place({ place, photos, thumbUrls, fullUrls, onNeedThumbs
                     <span className="fm-no">{numberOf.get(photo.id)}</span>
                     {photo.caption}
                   </span>
+                  {/* ข้อความสำหรับโปรแกรมอ่านจออยู่ใน PhotoTile แล้ว */}
+                  {photo.note && (
+                    <span aria-hidden className="fm-note" title="มีโน้ตหลังรูป">
+                      <Icon name="note" />
+                    </span>
+                  )}
                 </PhotoTile>
               </div>
             )),

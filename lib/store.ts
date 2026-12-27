@@ -113,14 +113,19 @@ async function writePlace(place: Place, photos: PhotoToSave[]): Promise<void> {
 }
 
 // ทำใน transaction เดียว ถ้าพื้นที่เต็มกลางทาง ของเดิมยังอยู่ครบ
-export async function savePlace(place: Place, photos: PhotoToSave[]): Promise<void> {
+// editedNoteIds คือรูปที่แก้โน้ตหลังรูปในฟอร์ม
+export async function savePlace(place: Place, photos: PhotoToSave[], editedNoteIds: ReadonlySet<string> = new Set()): Promise<void> {
   await db.transaction('rw', db.places, db.photos, db.blobs, db.views, async () => {
-    // ฟอร์มไม่ได้แก้โน้ตหลังรูป ใช้ค่าล่าสุดในเครื่อง ไม่ใช่ค่าตอนเปิดฟอร์ม
+    // รูปที่ไม่ได้แก้โน้ตในฟอร์ม ใช้ค่าล่าสุดในเครื่อง ไม่ใช่ค่าตอนเปิดฟอร์ม
     const current = await db.photos.bulkGet(photos.map((photo) => photo.id))
     const saved = await db.places.get(place.id)
     await writePlace(
       { ...place, updatedAt: nextUpdatedAt(saved?.updatedAt, place.updatedAt) },
-      photos.map((photo, index) => (current[index] ? { ...photo, note: current[index].note } : photo)),
+      photos.map((photo, index) => {
+        const saved = current[index]
+        if (saved && !editedNoteIds.has(photo.id)) return { ...photo, note: saved.note }
+        return { ...photo, note: photo.note?.trim() ? photo.note : undefined }
+      }),
     )
   })
   recordChange()

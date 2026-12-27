@@ -55,7 +55,7 @@ describe('ฉากจบของม้วนฟิล์ม', () => {
     expect(Math.max(...frames.map((frame) => frame.x + frame.w))).toBeLessThanOrEqual(width)
     expect(sheet.rows[0].y - half).toBeGreaterThanOrEqual(0)
     const under = frames.some((frame) => frame.name !== undefined) ? sheet.gap : 0
-    expect(sheet.rows[sheet.rows.length - 1].y + half + under).toBeLessThanOrEqual(height * 0.836) // ต่ำกว่านี้พื้นมืดและมีปุ่ม
+    expect(sheet.rows[sheet.rows.length - 1].y + half + under).toBeLessThanOrEqual(height * 0.836) // ต่ำกว่านี้เป็นที่ของปุ่ม
     sheet.rows.slice(1).forEach((row, at) => expect(row.y - sheet.rows[at].y - half * 2).toBeCloseTo(sheet.gap))
   })
 

@@ -51,10 +51,10 @@ describe('ไฟล์ของธีม', () => {
     }
   })
 
-  it('สีและมุมปุ่มเป็นของส่วนกลาง มีแต่ธีมพื้นมืดที่กลับสีปุ่ม', () => {
+  it('สีและมุมปุ่มเป็นของส่วนกลาง ทุกธีมใช้ค่าเดียวกัน', () => {
     for (const id of THEME_IDS) {
       const changed = variablesOf(id).filter((name) => BUTTON.includes(name))
-      expect({ id, changed }).toEqual({ id, changed: id === 'film' ? ['--color-on-primary', '--color-primary'] : [] })
+      expect({ id, changed }).toEqual({ id, changed: [] })
     }
   })
 

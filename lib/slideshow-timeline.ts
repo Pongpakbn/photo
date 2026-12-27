@@ -6,7 +6,7 @@ export type Segment = {
   slide?: number // ลำดับรูปในชุด มีเมื่อช่วงนี้ต้องมีรูปนั้นก่อนจึงเล่นได้
   at: number // เวลาเริ่มช่วง
   go: number // เวลาที่กระโดดไปเมื่อกดข้าม ต้องอยู่ในช่วงนี้ (at <= go < at + duration)
-  duration: number // ต้องมากกว่าก้าวนาฬิกาหนึ่งครั้ง (MAX_STEP)
+  duration: number // ต้องมากกว่าก้าวนาฬิกาหนึ่งครั้งที่ความเร็วสูงสุด (MAX_STEP คูณค่ามากสุดใน SPEEDS)
 }
 export type Timeline = { segments: Segment[]; total: number } // ช่วงต่อกันไม่มีรู เริ่มที่ 0 และมีอย่างน้อยหนึ่งช่วง
 
@@ -52,7 +52,7 @@ export function timeOfSlide({ segments }: Timeline, slide: number): number {
 }
 
 // เดินนาฬิกาหนึ่งก้าว รูปยังไม่มาให้หยุดรอก่อนถึงช่วงนั้น รูปที่ถูกลบข้ามไป
-export function advance(timeline: Timeline, time: number, seconds: number, stateOf: (slide: number) => SlideState): number {
+export function advance(timeline: Timeline, time: number, seconds: number, stateOf: (slide: number) => SlideState, speed = 1): number {
   const { segments, total } = timeline
   if (time >= total) return total
   const stateAt = (index: number) => {
@@ -69,7 +69,7 @@ export function advance(timeline: Timeline, time: number, seconds: number, state
   const index = segmentAt(timeline, time)
   if (stateAt(index) === 'missing') return skipFrom(index)
   if (stateAt(index) === 'waiting') return time
-  const next = Math.min(total, time + Math.min(seconds, MAX_STEP))
+  const next = Math.min(total, time + Math.min(seconds, MAX_STEP) * speed)
   const following = segments[index + 1]
   if (!following || next < following.at) return next
   const arriving = firstPresent(index + 1) // ช่วงถัดไปจริงๆ หลังข้ามรูปที่ถูกลบ

@@ -23,7 +23,7 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
         <section className="pl-hero">
           <Link href="/add" className="pl-empty pl-empty-hero">
             <Icon name="plus" className="pl-ic" />
-            <span className="pl-empty-title">ยังไม่มีรูปบนผนัง</span>
+            <span className="pl-empty-title">ยังไม่มีรูปบนราว</span>
             <span>เพิ่มที่แรก</span>
           </Link>
         </section>

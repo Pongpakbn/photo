@@ -48,14 +48,7 @@
 .th-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   min-height: 44px;
-  font: 24px/1.5 var(--font-display);
-  color: var(--color-ink);
-}
-.th-brand svg {
-  width: 38px;
-  height: 38px;
 }
 
 /* ปุ่ม */

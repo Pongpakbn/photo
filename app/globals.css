@@ -8,7 +8,7 @@
 }
 
 @theme {
-  --color-page: #f4f1ea; /* พื้นหลังของธีมพื้นสว่างทั้งหมด ยกเว้นธีมที่พื้นเป็นวัสดุ (ผนัง โต๊ะไม้ พื้นมืด) */
+  --color-page: #f4f1ea; /* พื้นหลังของทุกธีม ยกเว้นสแครปบุ๊กที่พื้นเป็นโต๊ะไม้ */
   --color-desk: var(--color-page);
   --color-ink: #1e1b17;
   --color-muted: #655d52;
@@ -33,6 +33,7 @@
   --font-ui: "IBM Plex Sans Thai", sans-serif; /* ปุ่มและเมนู เหมือนกันทุกธีม หัวเรื่องและเนื้อความใช้ฟอนต์ของธีม */
   --color-on-ink: #ffffff;
   --color-mark: #ffe39a; /* เน้นคำที่ค้นเจอ */
+  --color-logo: #221f1b; /* ชื่อและตาในโลโก้ ธีมพื้นมืดต้องเปลี่ยนเป็นสีอ่อน */
   --color-scrim: rgb(30 22 12 / 0.45); /* พื้นหลังช่องค้นหา */
   --color-viewer: #000000; /* พื้นหน้าดูรูป */
   --color-on-viewer: #ffffff;
@@ -48,6 +49,30 @@
     0 0 0 1px rgb(30 27 23 / 0.07),
     0 12px 24px -10px rgb(30 24 16 / 0.34),
     0 3px 7px -2px rgb(30 24 16 / 0.16);
+}
+
+/* หน้าเพิ่มและแก้ไขสถานที่เป็นหน้าเดียวทุกธีม ตั้งสีและฟอนต์กลางไว้ที่กรอบ ค่าของธีมจึงไม่มีผลข้างใน */
+.add-page {
+  --color-page: #f4f1ea;
+  --color-desk: #f4f1ea;
+  --color-ink: #24231f;
+  --color-muted: #5b5449;
+  --color-line: #d3ccbf;
+  --color-field: #7d7466;
+  --color-paper: #fffdf8;
+  --color-surface: #fffdf8;
+  --color-danger: #a3301d;
+  --color-primary: #24231f;
+  --color-on-primary: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-print: #ffffff;
+  --color-on-print: #24231f;
+  --color-on-print-muted: #5b5449;
+  --color-stage-edge: #e8e4d8;
+  --shadow-print: 0 0 0 1px rgb(30 27 23 / 0.07), 0 12px 24px -10px rgb(30 24 16 / 0.34), 0 3px 7px -2px rgb(30 24 16 / 0.16);
+  --font-sans: "IBM Plex Sans Thai", sans-serif;
+  --font-display: "IBM Plex Sans Thai", sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ปุ่มรูป (data-photo-id) มีคำบรรยายอยู่ข้างใน ใช้ฟอนต์ของธีม
@@ -263,11 +288,11 @@
 }
 
 /* ธีมโพลารอยด์ เปลี่ยนค่าทั้งชุด ต้นแบบอยู่ที่ docs/design/polaroid.html
-   สีอยู่ในไฟล์นี้ ไม่ได้อยู่กับโค้ดธีม จอว่างระหว่างโหลดจะได้เป็นสีผนังของธีมตั้งแต่แรก */
+   สีอยู่ในไฟล์นี้ ไม่ได้อยู่กับโค้ดธีม จอว่างระหว่างโหลดจะได้เป็นสีพื้นของธีมตั้งแต่แรก */
 [data-theme="polaroid"] {
-  --color-desk: #eee6d7;
+  --color-desk: var(--color-page);
   --color-ink: #302e27;
-  --color-muted: #524636; /* เข้มกว่าต้นแบบเล็กน้อย ให้ได้ 4.5:1 ตรงแถบเงาบนผนัง */
+  --color-muted: #524636;
   --color-line: #cfc1aa;
   --color-field: #827969;
   --color-paper: #fffcf3;
@@ -275,17 +300,17 @@
   --color-danger: #922d1f;
   --color-on-print-danger: #922d1f;
   --color-notice: #fbeabf;
-  --color-accent: #1d5047; /* ต้นแบบ #20574e ได้ 4.3:1 ตรงแถบเงา */
+  --color-accent: #1d5047;
   --color-on-ink: #ffffff;
   --color-mark: #ffda8d;
   --color-scrim: rgb(25 25 17 / 0.5);
-  --color-viewer: #eee6d7;
+  --color-viewer: var(--color-page);
   --color-on-viewer: #302e27;
   --color-print: #fffdf5;
   --color-on-print: #332e26;
   --color-on-print-muted: #524636;
-  --color-stage: #f4eee1;
-  --color-stage-edge: #e4d9c4;
+  --color-stage: #f6f3e8;
+  --color-stage-edge: #e8e4d5;
   --color-stage-shadow: rgb(73 50 30 / 0.3);
   --color-page-shade: rgb(73 50 30 / 0.18);
   --shadow-button: 0 1px 2px rgb(53 30 21 / 0.08);
@@ -302,15 +327,6 @@
   --viewer-solid: 98%; /* พื้นสว่าง หน้าที่อยู่ข้างหลังทะลุขึ้นมากวนกว่าพื้นดำ */
   --font-sans: "Anuphan", "IBM Plex Sans Thai", sans-serif;
   --font-display: "Chonburi", serif;
-}
-
-/* แสงค่ำ ธีมใส่ data-light ที่ <html> ตัวหนังสือเข้มขึ้นเพราะผนังมืดลง */
-[data-theme="polaroid"][data-light="eve"] {
-  --color-desk: #dfc8ab;
-  --color-viewer: #dfc8ab;
-  --color-muted: #43392a;
-  --color-accent: #17453d;
-  --color-danger: #7a2216;
 }
 
 [data-theme="timeline"] {
@@ -348,35 +364,32 @@
 }
 
 [data-theme="film"] {
-  color-scheme: dark;
-  --color-desk: #151819;
-  --color-ink: #f8f3e6;
-  --color-muted: #c3beb1;
-  --color-line: #3a3f40;
-  --color-field: #7d8283;
-  --color-paper: #202425;
-  --color-surface: #242829;
-  --color-danger: #ff9a86;
+  --color-desk: var(--color-page);
+  --color-ink: #24201b;
+  --color-muted: #544a3e;
+  --color-line: #d3ccbf;
+  --color-field: #7d7466;
+  --color-paper: #fffdf8;
+  --color-surface: #fffdf8;
+  --color-danger: #a3301d;
   --color-on-print-danger: #a3301d;
-  --color-notice: #4a3b14;
-  --color-primary: #f8f3e6;
-  --color-on-primary: #171916;
-  --color-accent: #ffb34d;
-  --color-on-ink: #171916;
-  --color-mark: #7a5a10;
-  --color-scrim: rgb(0 0 0 / 0.66);
-  --color-viewer: #0c0e0f;
-  --color-on-viewer: #f8f3e6;
+  --color-notice: #fbeabf;
+  --color-accent: #a32a18;
+  --color-on-ink: #ffffff;
+  --color-mark: #ffdf8a;
+  --color-scrim: rgb(35 30 24 / 0.55);
+  --color-viewer: var(--color-page);
+  --color-on-viewer: #24201b;
   --color-print: #fffdf6;
-  --color-on-print: #171916;
-  --color-on-print-muted: #55574f;
-  --color-stage: #1c2021;
-  --color-stage-edge: #2e3334;
-  --color-stage-shadow: rgb(0 0 0 / 0.5);
-  --color-page-shade: rgb(0 0 0 / 0.4);
-  --shadow-button: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-print: 0 6px 25px rgb(0 0 0 / 0.45);
-  --shadow-viewer: 0 8px 32px rgb(0 0 0 / 0.6);
+  --color-on-print: #24201b;
+  --color-on-print-muted: #544a3e;
+  --color-stage: #f6f3e8;
+  --color-stage-edge: #e8e4d5;
+  --color-stage-shadow: rgb(51 40 21 / 0.25);
+  --color-page-shade: rgb(51 40 21 / 0.18);
+  --shadow-button: 0 1px 2px rgb(30 27 23 / 0.06);
+  --shadow-print: 0 6px 25px rgb(51 40 21 / 0.12);
+  --shadow-viewer: 0 6px 25px rgb(51 40 21 / 0.18);
   --viewer-gutter: 22px 18px;
   --viewer-dot: inline-block;
   --viewer-solid: 98%;
@@ -525,6 +538,13 @@ body {
   color: var(--color-ink);
 }
 
+/* ช่องโน้ตหลังรูปใช้เส้นบรรทัดบอกโฟกัสแทนกรอบ อยู่นอก layer เพื่อชนะกรอบโฟกัสที่บางธีมตั้งเอง
+   โหมดสีของระบบซ่อนเส้นพื้นหลัง จึงคงกรอบไว้ */
+@media not (forced-colors: active) {
+  .photo-back .photo-back-note:focus {
+    outline: none;
+  }
+}
 /* อยู่ใน layer base เพื่อให้ปุ่มพื้นทึบกำหนดสีกรอบเองได้ (กรอบสีเดียวกับตัวหนังสือจะกลืนกับพื้นหลัง) */
 @layer base {
   :focus-visible {
@@ -688,6 +708,127 @@ body {
   }
 
   /* รูปอัดกรอบขาวมุกลอยบนกระดาษงาช้าง */
+  /* หลังรูป: กระดาษอัดรูป ใช้สีชุดนี้ทุกธีม ขนาดตัวหนังสือตามความกว้างการ์ดและความยาวโน้ต (--line เป็น px เต็ม เส้นจะได้ตรงบรรทัด) */
+  .photo-back {
+    --size: 21px;
+    --line: 38px;
+    --stamp: 13px;
+    height: 100%;
+    container-type: inline-size;
+    background: #fdfaf2;
+    color: #5b5449;
+    text-align: left;
+  }
+  .photo-back-sheet {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 22px 8px;
+  }
+  .photo-back[data-length="medium"] .photo-back-sheet {
+    --size: 19px;
+    --line: 34px;
+  }
+  .photo-back[data-length="long"] .photo-back-sheet {
+    --size: 17px;
+    --line: 31px;
+  }
+  @container (min-width: 440px) {
+    .photo-back-sheet {
+      --size: 26px;
+      --line: 47px;
+      --stamp: 15px;
+      gap: 16px;
+      padding: 28px 32px 12px;
+    }
+    .photo-back[data-length="medium"] .photo-back-sheet {
+      --size: 22px;
+      --line: 40px;
+    }
+    .photo-back[data-length="long"] .photo-back-sheet {
+      --size: 19px;
+      --line: 34px;
+    }
+  }
+  @container (min-width: 700px) {
+    .photo-back-sheet {
+      --size: 34px;
+      --line: 60px;
+      --stamp: 18px;
+      gap: 22px;
+      padding: 40px 56px 16px;
+    }
+    .photo-back[data-length="medium"] .photo-back-sheet {
+      --size: 28px;
+      --line: 50px;
+    }
+    .photo-back[data-length="long"] .photo-back-sheet {
+      --size: 23px;
+      --line: 42px;
+    }
+  }
+  .photo-back-stamp {
+    display: flex;
+    max-width: calc(100% - 6px);
+    align-self: flex-end;
+    gap: 0.4em;
+    margin-right: 3px;
+    border: 1px solid;
+    outline: 1px solid;
+    outline-offset: 2px;
+    padding: 0.15em 0.6em;
+    color: #98432e;
+    font: 600 var(--stamp) / 1.7 var(--font-ui);
+    white-space: nowrap;
+    transform: rotate(-3deg);
+  }
+  .photo-back-field {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+  }
+  /* สูงเป็นจำนวนบรรทัดเต็ม บรรทัดล่างจะได้ไม่ขาดครึ่ง */
+  .photo-back-note {
+    --rule: transparent;
+    display: block;
+    width: 100%;
+    height: 100%;
+    height: round(down, 100cqh, var(--line));
+    min-height: var(--line);
+    resize: none;
+    background: linear-gradient(var(--rule) 1px, transparent 1px) 0 calc(var(--line) - 4px) / 100% var(--line) local;
+    color: #293859;
+    font: 500 var(--size) / var(--line) "Playpen Sans Thai", var(--font-ui);
+    overflow-wrap: anywhere;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(91 84 73 / 0.35) transparent;
+  }
+  .photo-back-note::placeholder {
+    color: #6d655a;
+    opacity: 1;
+  }
+  /* ชี้แล้วขึ้นเส้นบรรทัดจาง โฟกัสแล้วเส้นเข้มขึ้นแทนกรอบ เส้นเลื่อนตามข้อความ */
+  .photo-back-note:hover {
+    --rule: rgb(41 56 89 / 0.2);
+  }
+  .photo-back-note:focus {
+    --rule: rgb(41 56 89 / 0.6);
+  }
+  .photo-back-count {
+    flex: none;
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+    visibility: hidden;
+  }
+  .photo-back:focus-within .photo-back-count {
+    visibility: visible;
+  }
+  .logo {
+    width: auto;
+    height: 42px;
+    color: var(--color-logo);
+  }
   .photo-print {
     background-color: var(--color-print);
     box-shadow: var(--shadow-print);

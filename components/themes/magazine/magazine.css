@@ -2,15 +2,8 @@
 [data-theme="magazine"] .th-header {
   border-bottom: 5px double var(--color-ink);
 }
-[data-theme="magazine"] .th-brand {
-  font-size: 32px;
-}
-.mz-home .th-brand {
-  font-size: clamp(48px, 5.4vw, 96px) !important;
-}
-.mz-home .th-brand svg {
-  width: 1em;
-  height: 1em;
+.mz-home .logo {
+  height: clamp(44px, 3.9vw, 72px);
 }
 
 /* หน้าแรก: ภาพนำซ้าย เลือกฉบับขวา */

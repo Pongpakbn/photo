@@ -133,11 +133,11 @@ export type SheetFrame = { knot: number; x: number; w: number; name?: number } /
 export type SheetRow = { y: number; frames: SheetFrame[]; origin: number } // y คือกลางเส้น origin คือจุดเริ่มฟิล์มที่รูหนามเตยนับไป (px)
 export type EndSheet = { rows: SheetRow[]; height: number; gap: number } // height คือความสูงรูป gap คือช่องสว่างใต้แต่ละเส้น (px)
 
-const SHEET = { width: 0.9, top: 0.035, height: 0.8, tallest: 0.24, widest: 0.3, gap: 0.24 } // gap เว้นให้แสงโต๊ะไฟลอดระหว่างเส้น
+const SHEET = { width: 0.9, top: 0.035, height: 0.8, tallest: 0.24, widest: 0.3, gap: 0.24 } // gap เว้นให้เห็นพื้นระหว่างเส้น
 const SMALLEST_NAMED = 0.085 // รูปเล็กกว่านี้ของจอ เลิกแยกแถวตามสถานที่
 const NAME_GAP = 26 // ช่องสว่างต้องสูงพอให้เขียนชื่อสถานที่ (px)
 
-// ฉากจบ: ฟิล์มวางเรียงบนโต๊ะไฟ แถวละสถานที่ขึ้นด้วยเฟรมชื่อ ที่ที่รูปเยอะแบ่งหลายแถว
+// ฉากจบ: ฟิล์มวางเรียงกัน แถวละสถานที่ขึ้นด้วยเฟรมชื่อ ที่ที่รูปเยอะแบ่งหลายแถว
 // ที่มากจนรูปเล็กเกินไป เรียงรวมกันแล้วเขียนชื่อในช่องสว่างใต้รูปแรกของแต่ละที่แทนเฟรมชื่อ รูปสุดท้ายอยู่ท้ายแถวล่างสุดเสมอ กล้องถอยออกจากใบนั้น
 export function endSheet({ knots }: Pick<Film, 'knots'>, width: number, height: number): EndSheet {
   const photos = [...knots.keys()].filter((at) => knots[at].kind === 'photo')

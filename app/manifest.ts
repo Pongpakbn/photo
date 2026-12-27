@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 // ติดตั้งไว้หน้าจอโฮม Safari จะได้ไม่ล้างข้อมูลเมื่อไม่ได้เปิดนาน
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "สมุดของเรา",
-    short_name: "สมุดของเรา",
+    name: "Snapsake",
+    short_name: "Snapsake",
     description: "สมุดภาพท่องเที่ยวส่วนตัว แยกตามปีและเดือน เก็บในเครื่อง",
     lang: "th",
     start_url: "/",

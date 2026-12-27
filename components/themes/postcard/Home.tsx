@@ -10,7 +10,6 @@ import { yearCoverPhoto } from '@/lib/covers'
 import { memoryName, pairGapText, pairSides, photoDate, photoHref } from '@/lib/memory-text'
 import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
 import { useYearWindow } from '@/lib/use-year-window'
-import { BRAND } from './brand'
 import Stamp from './Stamp'
 
 const YEARS_PER_PAGE = 4
@@ -20,7 +19,7 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
 
   return (
     <main className="th-page">
-      <ThemeHeader brand={BRAND} actions={themePicker} add="/add" />
+      <ThemeHeader actions={themePicker} add="/add" />
       <div className={memory || isEmpty ? 'pc-home' : 'pc-home pc-home-solo'}>
         {memory && <Card {...memory} pair={pair} />}
         {isEmpty && <EmptyBook />}
