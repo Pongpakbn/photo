@@ -364,3 +364,103 @@
     transition: none;
   }
 }
+
+/* ฉากฉายรูป (SlideshowStage.tsx) */
+/* ด้านหน้าซ่อนเมื่อพลิกเลยครึ่ง ด้านหลังเป็นคราฟต์เปล่าทึบ จึงไม่เห็นหน้าใหม่ทะลุหน้าเก่า */
+.sb-show-turn {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.sb-show-front,
+.sb-show-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.sb-show-back {
+  background-color: #bd9f77;
+  transform: rotateY(180deg);
+}
+.sb-show-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(60 38 14 / 0.5), rgb(60 38 14 / 0.12));
+  opacity: 0;
+}
+.sb-show-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Playpen Sans Thai", var(--font-sans);
+  font-weight: 500;
+  text-align: center;
+}
+.sb-show-title b {
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  will-change: transform;
+}
+.sb-show-title i {
+  font-size: clamp(18px, 2.7vh, 30px);
+  font-style: normal;
+}
+.sb-show-title em {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  max-width: 60%;
+  margin-top: 2vh;
+  clip-path: inset(0 0 2px); /* สระบนของบรรทัดที่ 4 ไม่โผล่ */
+  font-size: clamp(17px, 2.4vh, 26px);
+  font-style: normal;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.sb-show-paper {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.sb-show-paper .th-show-face {
+  box-shadow: 0 2px 3px rgb(53 36 21 / 0.35), 0 7px 18px rgb(65 45 25 / 0.28);
+}
+.sb-show-corners {
+  --corner: 40px;
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.sb-show-caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #382818;
+  font-family: "Playpen Sans Thai", var(--font-sans);
+  font-size: clamp(16px, 2.3vh, 24px);
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.sb-show-shot {
+  position: absolute;
+  translate: -50% -50%;
+}
+/* ขนาดมุมตั้งมาจากฉากตามขนาดรูป */
+.sb-show-shot.sb-mount {
+  padding: 4px;
+}
