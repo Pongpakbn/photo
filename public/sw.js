@@ -6,7 +6,7 @@ const RSC_CACHE = 'year-book-rsc-v1'
 const ACTIVE_CACHES = [ASSET_CACHE, PAGE_CACHE, RSC_CACHE]
 
 const PRECACHE_PAGES = ['/', '/add']
-// ภาพตัวอย่างธีมกับไอคอนชื่อไฟล์เดิมเสมอ เปลี่ยนภาพใหม่แล้วต้องแก้วันที่ตรงนี้ เบราว์เซอร์จึงติดตั้งไฟล์นี้ใหม่และเก็บภาพใหม่ทับของเก่า: 2026-12-26 รอบ 7
+// ภาพตัวอย่างธีมกับไอคอนชื่อไฟล์เดิมเสมอ เปลี่ยนภาพใหม่แล้วต้องแก้วันที่ตรงนี้ เบราว์เซอร์จึงติดตั้งไฟล์นี้ใหม่และเก็บภาพใหม่ทับของเก่า: 2026-12-27 รอบ D
 const PRECACHE_ASSETS = ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/themes/classic.webp', '/themes/polaroid.webp', '/themes/timeline.webp', '/themes/film.webp', '/themes/postcard.webp', '/themes/scrapbook.webp', '/themes/magazine.webp', '/themes/minimal.webp']
 
 self.addEventListener('install', (event) => {
