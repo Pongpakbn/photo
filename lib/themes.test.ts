@@ -13,8 +13,8 @@ describe('การเลือกธีม', () => {
   })
 
   it('ธีมที่ซ่อนไว้ไม่อยู่ในรายการ ค่าที่เคยเลือกไว้กลับไปใช้ธีมตั้งต้น', () => {
-    expect(THEME_IDS).toEqual(['polaroid', 'film', 'postcard'])
-    expect(toThemeId('timeline')).toBe(DEFAULT_THEME_ID)
+    expect(THEME_IDS).toEqual(['polaroid', 'timeline', 'film', 'postcard'])
+    expect(toThemeId('minimal')).toBe(DEFAULT_THEME_ID)
     expect(toThemeId('classic')).toBe(DEFAULT_THEME_ID)
   })
 

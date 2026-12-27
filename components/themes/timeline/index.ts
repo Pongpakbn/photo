@@ -1,4 +1,4 @@
-// ธีม "ไทม์ไลน์": หนึ่งปีเป็นเส้น 12 เดือน ต้นแบบคือ docs/design/timeline.html
+// ธีม "ไทม์ไลน์": ปฏิทินฉีกรายวัน หนึ่งเดือนหนึ่งใบ ต้นแบบคือ docs/design/v2/timeline.html
 import '../../theme-base.css'
 import './timeline.css'
 import { coversOfMonth, MONTHS, yearCoverPhoto } from '@/lib/covers'

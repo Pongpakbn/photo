@@ -345,13 +345,13 @@ html:has(.add-page) {
   --color-danger: #a3301d;
   --color-on-print-danger: #a3301d;
   --color-notice: #fbeabf;
-  --color-accent: #282e26;
+  --color-accent: #a33a24;
   --color-on-ink: #ffffff;
   --color-mark: #ffdf8a;
   --color-scrim: rgb(35 38 32 / 0.53);
   --color-viewer: var(--color-page);
   --color-on-viewer: #272a24;
-  --color-print: #ffffff;
+  --color-print: #fffdf6;
   --color-on-print: #272a24;
   --color-on-print-muted: #646559;
   --color-stage: #f6f3e8;

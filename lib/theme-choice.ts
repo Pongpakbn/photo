@@ -5,7 +5,7 @@ export const ALL_THEME_IDS = ['polaroid', 'classic', 'timeline', 'film', 'postca
 export type ThemeId = (typeof ALL_THEME_IDS)[number]
 
 // ซ่อนจากรายการเลือกแต่โค้ดยังอยู่ เอาชื่อออกจากชุดนี้เพื่อเปิดกลับ classic ยังใช้บนจอเล็ก ที่เหลือยังขัดไม่เสร็จ
-const HIDDEN_THEME_IDS: readonly ThemeId[] = ['classic', 'timeline', 'scrapbook', 'magazine', 'minimal']
+const HIDDEN_THEME_IDS: readonly ThemeId[] = ['classic', 'scrapbook', 'magazine', 'minimal']
 export const THEME_IDS: readonly ThemeId[] = ALL_THEME_IDS.filter((id) => !HIDDEN_THEME_IDS.includes(id))
 
 export const DEFAULT_THEME_ID: ThemeId = 'polaroid' // ธีมตั้งต้นบนจอกว้าง
