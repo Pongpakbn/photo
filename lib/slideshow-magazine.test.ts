@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Slide } from './slideshow'
-import { bookBox, buildMagazine, endBoxes, leafPose, photoBox, shownPages, TURN } from './slideshow-magazine'
+import { bookBox, buildMagazine, endBoxes, leafPose, MARGIN, photoBox, shownPages, TURN } from './slideshow-magazine'
 
 const view = { width: 1440, height: 900 }
 const book = bookBox(view)
@@ -64,10 +64,11 @@ describe('รูปในหน้า', () => {
       const photo = slides[page.slide]
       const { x, y, w, h } = photoBox(photo, page, box)
       expect(w / h).toBeCloseTo(photo.width / photo.height)
-      expect(x - w / 2).toBeGreaterThan(page.isWide ? 0 : box.w / 2)
-      expect(x + w / 2).toBeLessThan(box.w)
-      expect(y - h / 2).toBeGreaterThan(0)
-      expect(y + h / 2).toBeLessThan(box.h)
+      // ชนขอบบนกับขอบขวาพอดี รูปที่กินสองหน้าเหลือแถบซ้ายให้คำบรรยาย
+      expect(x - w / 2).toBeGreaterThanOrEqual(box.w * (page.isWide ? MARGIN : 0.5) - 0.001)
+      expect(x + w / 2).toBeCloseTo(box.w)
+      expect(y - h / 2).toBeCloseTo(0)
+      expect(y + h / 2).toBeLessThanOrEqual(box.h + 0.001)
     }
   })
 

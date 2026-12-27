@@ -83,6 +83,24 @@ export function fillHeight(ratios: number[], width: number, base: number, gap: n
   return height > base && height <= maxHeight ? height : base
 }
 
+export type FilledRow<T> = { key: string; ids: string[]; segments: RowSegment<T>[]; height: number }
+
+// แถวแบ่งวันที่ขยายเต็มความกว้าง ยกเว้นแถวสุดท้าย widths คือความกว้างรูปไม่รวมขอบกระดาษ
+export function fillDayRows<T extends { id: string; width: number; height: number }>(groups: DayGroup<T>[], width: number, base: number, gap: number, edge = 0, stretch = 1.5) {
+  const widths = new Map<string, number>()
+  const ratioOf = (photo: T) => frameRatio(photo.width, photo.height)
+  const packed = width > 0 ? packDayRows(groups, (photo) => Math.round(base * ratioOf(photo)) + edge, width, gap) : []
+  const rows = packed.map((segments, index): FilledRow<T> => {
+    const photos = segments.flatMap((segment) => segment.photos)
+    // แถวที่ขยายจนเต็มไม่ได้ (วันที่มีรูปเดียว) ขยายเท่าที่ขยายได้ ไม่ปล่อยรูปเล็กค้างในแถวโล่ง
+    const full = fillHeight(photos.map(ratioOf), width, base, gap, edge, Infinity)
+    const height = index < packed.length - 1 ? Math.min(full, Math.floor(base * stretch)) : base
+    for (const photo of photos) widths.set(photo.id, Math.floor(height * ratioOf(photo)))
+    return { key: photos[0].id, ids: photos.map((photo) => photo.id), segments, height }
+  })
+  return { rows, widths }
+}
+
 export type JustifiedRow<T> = { height: number; items: { item: T; width: number }[] }
 
 // จัดรูปเป็นแถวเต็มความกว้าง ทุกใบในแถวสูงเท่ากันและกว้างตามสัดส่วนจริง (กว้าง/สูง) จึงไม่ต้องตัดขอบ

@@ -17,8 +17,7 @@
   background: var(--color-print);
   box-shadow: 0 1px 1px rgb(53 36 21 / 0.4), 1px 3px 5px rgb(65 45 25 / 0.23);
 }
-.sb-mount::after,
-.sb-slot::after {
+.sb-mount::after {
   content: "";
   position: absolute;
   z-index: 3;
@@ -73,6 +72,7 @@
   width: 34px;
   height: 97%;
   filter: drop-shadow(1px 2px 1px rgb(50 30 8 / 0.35));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 22'%3E%3Cg fill='none' stroke-linecap='round' transform='translate(0 5)'%3E%3Crect x='21' width='7' height='11' rx='1.5' fill='%2354391d' stroke='%238d6b43' stroke-width='.8'/%3E%3Cpath d='M25 3.4C16-3 4-1 3 4M25 8C16 1.6 4 3.6 3 8.6' stroke='%2326221d' stroke-width='2.7'/%3E%3Cpath d='M23 1.6C16-2.6 6-1.4 4 2.6M23 6.2C16 2 6 3.2 4 7.2' stroke='%23b9b2a6' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 22px no-repeat round;
 }
 .sb-print {
   display: flex;
@@ -220,7 +220,8 @@
   border: 1.5px solid;
   font-size: clamp(24px, 2.1vw, 40px);
 }
-.th-page .sb-ticket small {
+.th-page .sb-ticket small,
+.sb-show-ticket small {
   color: inherit;
   font-size: 11px;
   font-weight: 600;
@@ -377,99 +378,158 @@
   }
 }
 
-/* หน้าปี: กระดาษพับสามแถบ แถบละสี่เดือน ความสูงเท่ากับธีมอื่น จอเตี้ยเลื่อนลงได้ */
+/* หน้าปี: สมุดห่วงลวดกางทั้งเล่ม หน้าละหกเดือน รูปติดเทป เสียบมุม หรือหนีบคลิปสลับกัน จอเตี้ยเลื่อนลงได้ */
 .sb-year-page {
-  padding-bottom: 8px;
+  padding-bottom: 26px;
 }
 .sb-year-page .th-year-title {
-  margin: 12px 5% 16px;
+  margin: 8px 5% 10px;
 }
-.sb-fold {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: start;
-  margin: 0 5.5% 12px;
-}
-.sb-month {
-  min-width: 0;
-}
-.sb-panel {
-  --fold: linear-gradient(90deg, rgb(87 53 13 / 0.24), transparent 8%, transparent 92%, rgb(255 255 255 / 0.12) 98.5%, rgb(255 255 255 / 0.34));
+.sb-spread {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  height: max(180px, min((100dvh - 340px) / 3, 20vw));
-  padding: 13px 8% 0;
-  box-shadow: 0 1px #967958, 0 9px 10px -5px rgb(71 49 23 / 0.3);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  min-height: max(590px, 100dvh - 178px);
+  margin: 0 5%;
 }
-/* เงารอยพับสลับด้านกันเป็นหุบเขากับสันเขา */
-.sb-panel::before {
-  content: "";
+.sb-leaf {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  gap: 12px 18px;
+  padding: 20px 34px 12px 24px;
+  border-radius: 8px 2px 2px 8px;
+  box-shadow: inset 0 1px #fff6, -3px 3px #b99a72, -4px 4px #8f7048, -6px 6px #c2a47c, -7px 7px #8f7048, 0 14px 26px rgb(51 40 21 / 0.24);
+}
+.sb-leaf + .sb-leaf {
+  padding: 20px 24px 12px 34px;
+  border-radius: 2px 8px 8px 2px;
+  box-shadow: inset 0 1px #fff6, 3px 3px #b99a72, 4px 4px #8f7048, 6px 6px #c2a47c, 7px 7px #8f7048, 0 14px 26px rgb(51 40 21 / 0.24);
+}
+/* ห่วงลวดคล้องสองหน้าเข้าด้วยกัน */
+.sb-spine {
   position: absolute;
-  inset: 0;
-  background: var(--fold);
+  z-index: 4;
+  top: 10px;
+  bottom: 8px;
+  left: calc(50% - 29px);
+  width: 58px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 26'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Crect x='3' y='8' width='7' height='11' rx='1.5' fill='%2354391d' stroke='%238d6b43' stroke-width='.8'/%3E%3Crect x='48' y='8' width='7' height='11' rx='1.5' fill='%2354391d' stroke='%238d6b43' stroke-width='.8'/%3E%3Cpath d='M6.5 11C16 1 42 1 51.5 11M6.5 16C16 6 42 6 51.5 16' stroke='%2326221d' stroke-width='2.9'/%3E%3Cpath d='M11 6.5C20 1.5 38 1.5 47 6.5M11 11.5C20 6.5 38 6.5 47 11.5' stroke='%23c4bdb1' stroke-width='.9'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 26px no-repeat round;
+  filter: drop-shadow(1px 2px 1px rgb(50 30 8 / 0.35));
   pointer-events: none;
 }
-.sb-month:nth-child(even) .sb-panel::before {
-  scale: -1 1;
-}
-.th-page .sb-panel h2 {
-  position: relative;
-  flex: none;
-  font-family: "Playpen Sans Thai", var(--font-sans);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 32px;
-  text-align: center;
-}
-.sb-prints {
-  position: relative;
+.sb-month {
   display: flex;
-  flex: 1;
-  align-items: stretch;
-  gap: 9px;
-  min-height: 0;
-}
-.sb-prints > a {
-  --corner: 18px;
-  flex: 1;
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
-  padding: 6px;
+}
+.sb-pile {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 130px;
+}
+.sb-snap {
+  position: absolute;
+  inset: 4px 2px 0;
+  display: block;
+  padding: 7px 7px 9px;
+  background: #fffefa;
+  box-shadow: 0 1px 1px rgb(53 36 21 / 0.4), 1px 4px 7px rgb(65 45 25 / 0.28);
+  rotate: var(--tilt);
   transition: translate 0.25s;
 }
-.sb-prints > a:hover {
-  translate: 0 -3px;
+.sb-snap:hover,
+.sb-snap:focus-visible {
+  z-index: 3;
+  translate: 0 -4px;
 }
-/* สองสามที่ในเดือนเดียว รูปแคบลง มุมกับขอบเล็กตาม */
-.sb-prints > a:not(:only-child) {
-  --corner: 13px;
-  margin: 5px 0;
-  padding: 4px;
+.sb-snap-photo {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-stage-edge);
 }
-/* เดือนว่าง: มุมกระดาษรอรูป จางกว่าเดือนที่มีรูป */
-.sb-slot {
+.sb-snap.sb-mount {
+  position: absolute;
+  --corner: 22px;
+}
+/* หลายที่ในเดือนเดียว รูปวางเหลื่อมกันเห็นทุกใบ */
+.sb-pile[data-count="2"] .sb-snap {
+  inset: 2px 30% 24% 0;
+}
+.sb-pile[data-count="2"] .sb-snap:nth-child(2) {
+  inset: 24% 0 0 30%;
+}
+.sb-pile[data-count="3"] .sb-snap {
+  inset: 0 42% 42% 0;
+}
+.sb-pile[data-count="3"] .sb-snap:nth-child(2) {
+  inset: 14% 0 30% 44%;
+}
+.sb-pile[data-count="3"] .sb-snap:nth-child(3) {
+  inset: 48% 30% 0 8%;
+}
+.sb-pile:not([data-count="1"]) .sb-snap {
   --corner: 15px;
-  --black: rgb(23 22 19 / 0.32) 50%, #0000 50%;
+  padding: 5px 5px 6px;
+}
+.sb-snap .sb-tape {
+  top: -9px;
+  left: calc(50% - 36px);
+  width: 72px;
+  height: 21px;
+}
+.sb-snap[data-way="3"] .sb-tape {
+  top: 0;
+  left: -18px;
+  background: repeating-linear-gradient(115deg, #fff3 0 5px, #0000 5px 11px), color-mix(in srgb, var(--c, #888) 78%, transparent);
+  rotate: -40deg;
+}
+.sb-snap .sb-clip {
+  right: 22px;
+}
+.th-page .sb-month h2 {
   position: relative;
+  z-index: 2;
+  margin: -7px 0 0;
+  rotate: -1.2deg;
+}
+.sb-month:nth-child(even) h2 {
+  rotate: 1.4deg;
+}
+.sb-month h2 b {
+  font: 500 clamp(16px, 1.2vw, 22px)/1.7 "Playpen Sans Thai", sans-serif;
+  letter-spacing: 0;
+}
+/* เดือนว่าง: กรอบดินสอขาวรอรูป */
+.sb-slot {
   display: grid;
   flex: 1;
   place-items: center;
-  margin: 0 3px;
-  background: rgb(255 248 232 / 0.09);
-  color: rgb(56 40 24 / 0.62);
-  font-size: 28px;
+  width: 88%;
+  margin: 12px 0 16px;
+  border: 2px dashed rgb(255 250 240 / 0.75);
+  border-radius: 12px 7px 14px 6px;
+  color: #fffaf0;
+  font: 500 38px/1 "Playpen Sans Thai", sans-serif;
+  rotate: -0.8deg;
+}
+.sb-slot + h2 {
+  color: #fffaf0;
 }
 .sb-slot:hover,
 .sb-slot:focus-visible {
-  --black: #171613 50%, #0000 50%;
-  color: var(--sb-brown);
+  background: rgb(255 250 240 / 0.16);
 }
-/* ชื่อใต้แถบเรียงแนวนอน บรรทัดเดียวต่อชื่อ ยาวเกินจบด้วยจุดสามจุด */
 .sb-month .th-places {
-  flex-direction: row;
-  flex-wrap: wrap;
-  column-gap: 14px;
-  padding: 7px 12px 0;
+  flex-flow: row wrap;
+  justify-content: center;
+  column-gap: 12px;
+  min-height: 34px;
+  padding-top: 3px;
+  font: 500 14px/1.6 "Playpen Sans Thai", var(--font-sans);
 }
 .sb-month .th-place,
 .sb-month .th-more {
@@ -483,35 +543,103 @@
   white-space: nowrap;
 }
 
-/* หน้าสถานที่: วันละแผ่น */
+/* หน้าสถานที่: สมุดห่วงลวดทีละหน้า หน้าแรกมีหัวเรื่อง */
 .sb-sheets {
-  margin: 3.4vh 5.5% 6vh;
-}
-.sb-line {
-  display: flex;
-  align-items: flex-start;
-  margin-bottom: 34px;
+  margin: 26px 5.5% 6vh;
 }
 .sb-sheet {
-  flex: none;
+  position: relative;
+  margin-bottom: 34px;
+  border-radius: 3px 9px 9px 3px;
+  box-shadow: inset 0 1px #fff6, 3px 3px #b99a72, 4px 4px #8f7048, 6px 6px #c2a47c, 7px 7px #8f7048, 0 14px 26px rgb(51 40 21 / 0.24);
 }
-.th-page .sb-sheet h2 {
-  font-family: "Playpen Sans Thai", var(--font-sans);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 38px;
+.sb-head {
+  display: grid;
+  grid-template-columns: minmax(260px, 31%) minmax(0, 1fr) minmax(240px, 27%);
+  gap: 16px 4%;
+  align-items: center;
+  margin-bottom: 26px;
+}
+.sb-head .sb-torn {
+  container-type: inline-size;
+  width: 100%;
+  margin: 6px 0 0;
+  rotate: -1.6deg;
+}
+.sb-head .sb-graph {
+  padding: 22px 26px 24px;
+}
+.th-page .sb-head h1 {
+  font-size: clamp(22px, min(12cqw, 120cqw / var(--letters)), 58px);
+  white-space: normal;
+  display: flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.sb-story-long {
+  grid-column: 1 / -1;
+}
+.sb-story p,
+.sb-story-long {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 500 clamp(16px, 1.15vw, 22px)/1.8 "Playpen Sans Thai", var(--font-sans);
+}
+.sb-doodle {
+  display: block;
+  width: min(100%, 330px);
+  margin: auto;
+  opacity: 0.88;
+}
+.sb-head .sb-ticket {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  rotate: 2.4deg;
+}
+@container (max-width: 190px) {
+  .sb-head .sb-ticket i,
+  .sb-show-ticket .sb-ticket i {
+    display: none;
+  }
 }
 .sb-row {
   display: flex;
   align-items: flex-start;
 }
 .sb-row + .sb-row {
-  margin-top: 14px;
+  margin-top: 16px;
+}
+.sb-dated {
+  padding-top: 20px;
+}
+.sb-day {
+  display: flex;
+  flex: none;
+}
+.sb-photo-slot {
+  position: relative;
+  flex: none;
+}
+/* ป้ายวันเป็นกระดาษฉีกทับมุมบนของรูปแรก */
+.th-page .sb-photo-slot > h2 {
+  pointer-events: none; /* กดทะลุไปเปิดรูปได้ */
+  position: absolute;
+  z-index: 3;
+  top: -21px;
+  left: -10px;
+  margin: 0;
+  rotate: -3deg;
+}
+.sb-photo-slot > h2 b {
+  font: 500 17px/1.8 "Playpen Sans Thai", sans-serif;
+  letter-spacing: 0;
 }
 .sb-photo {
   position: relative;
   display: block;
-  flex: none;
+  width: 100%;
   text-align: center;
   cursor: pointer;
   transition: translate 0.25s;
@@ -523,15 +651,45 @@
   overflow: visible;
   background: var(--color-print);
 }
+.sb-loose::after {
+  content: none;
+}
+.sb-photo .sb-tape {
+  top: -11px;
+  left: calc(50% - 40px);
+  width: 80px;
+  height: 23px;
+}
+.sb-photo .sb-tape[data-way="slant"] {
+  top: 1px;
+  left: auto;
+  right: -24px;
+  rotate: 42deg;
+}
+.sb-photo .sb-clip {
+  right: 24px;
+}
 .sb-caption {
   display: block;
   min-height: 32px;
   padding: 6px 20px 0;
   font-family: "Playpen Sans Thai", var(--font-sans);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+.sb-tape[data-ink="1"] {
+  background: repeating-linear-gradient(115deg, #fff3 0 5px, #0000 5px 11px), rgb(58 110 138 / 0.84);
+}
+.sb-tape[data-ink="2"] {
+  background: repeating-linear-gradient(115deg, #fff3 0 5px, #0000 5px 11px), rgb(222 170 62 / 0.88);
+}
+/* ที่ว่างท้ายแถวสุดท้าย */
+.sb-row > .sb-doodle-end {
+  flex: 0 1 330px;
+  align-self: center;
+  min-width: 0;
 }
 /* มุมกระดาษพับบอกว่ามีโน้ตหลังรูป อยู่บนคราฟต์ข้างคำบรรยาย */
 .sb-photo .note-fold {
@@ -543,7 +701,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sb-volume,
-  .sb-prints > a,
+  .sb-snap,
   .sb-photo {
     transition: none;
   }
@@ -563,6 +721,10 @@
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
+}
+.sb-show-front {
+  border-radius: 3px 10px 10px 3px;
+  box-shadow: inset 0 1px #fff6, 4px 4px #b99a72, 5px 5px #8f7048, 8px 8px #c2a47c, 9px 9px #8f7048, 0 20px 34px rgb(51 40 21 / 0.24);
 }
 .sb-show-back {
   background-color: #bd9f77;
@@ -585,17 +747,71 @@
   font-weight: 500;
   text-align: center;
 }
-.sb-show-title b {
+.sb-show-title > b {
   font-weight: 500;
   line-height: 1.5;
   white-space: nowrap;
   will-change: transform;
 }
-.sb-show-title i {
+/* หน้าเปิดของแต่ละที่: ชื่อบนกระดาษกราฟฉีก ตั๋ว และรอยดินสอขาว จางไปตอนรูปแรกลง */
+.sb-show-title > b,
+.sb-show-title > i,
+.sb-show-title > em {
+  position: relative;
+  z-index: 2;
+}
+.sb-show-card.sb-torn {
+  position: absolute;
+  inset: 21% 24% 21% 14%;
+  width: auto;
+  margin: 0;
+  rotate: -1.6deg;
+}
+.sb-show-card .sb-graph {
+  position: absolute;
+  inset: 0;
+}
+.sb-show-card .sb-tape {
+  top: -14px;
+  width: 150px;
+  height: 36px;
+}
+.sb-show-title:has(.sb-show-card) {
+  padding-right: 10%;
+}
+.sb-show-ticket {
+  position: absolute;
+  z-index: 3;
+  right: 4.5%;
+  bottom: 7%;
+  width: 29%;
+}
+.sb-show-ticket .sb-ticket {
+  position: relative;
+  height: clamp(96px, 13.5vh, 150px);
+  line-height: 1.4;
+  text-align: left;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+}
+.sb-show-flight {
+  position: absolute;
+  z-index: 1;
+  bottom: 3%;
+  left: 7%;
+  width: 34%;
+}
+.sb-show-rings {
+  width: 42px;
+  background-size: 100% 27px;
+}
+.sb-show-title > i {
+  margin-top: 2.2vh;
   font-size: clamp(18px, 2.7vh, 30px);
   font-style: normal;
 }
-.sb-show-title em {
+.sb-show-title > em {
   display: -webkit-box;
   flex: none;
   overflow: hidden;

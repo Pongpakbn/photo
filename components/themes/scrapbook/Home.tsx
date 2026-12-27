@@ -12,6 +12,7 @@ import { countLetters } from '@/lib/thai-date'
 import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
 import { useYearWindow } from '@/lib/use-year-window'
 import { tiltOf } from './layout'
+import { Clip, Flight, TORN } from './Paper'
 
 const YEARS_PER_PAGE = 5
 
@@ -44,7 +45,7 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
                     style={{ '--c': color, rotate: `${tiltOf(String(year))}deg` } as CSSProperties}
                     aria-label={`เปิดเล่มปี ${year} มี ${places.length} สถานที่`}
                   >
-                    <Rings count={9} />
+                    <span aria-hidden className="sb-rings" />
                     <span className="sb-stuck" data-way={index % 3}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
                       <span className="sb-stuck-photo">{url && <img src={url} alt="" className="th-cover" />}</span>
@@ -67,41 +68,6 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
   )
 }
 
-// ห่วงลวดคู่ร้อยรูที่ขอบกระดาษ
-function Rings({ count }: { count: number }) {
-  return (
-    <svg aria-hidden className="sb-rings" viewBox={`0 0 34 ${count * 22}`} preserveAspectRatio="none">
-      {Array.from({ length: count }, (_, index) => (
-        <g key={index} transform={`translate(0 ${index * 22 + 5})`} fill="none" strokeLinecap="round">
-          <rect x="21" y="0" width="7" height="11" rx="1.5" fill="#54391d" stroke="#8d6b43" strokeWidth="0.8" />
-          <path d="M25 3.4C16 -3 4 -1 3 4M25 8C16 1.6 4 3.6 3 8.6" stroke="#26221d" strokeWidth="2.7" />
-          <path d="M23 1.6C16 -2.6 6 -1.4 4 2.6M23 6.2C16 2 6 3.2 4 7.2" stroke="#b9b2a6" strokeWidth="0.8" />
-        </g>
-      ))}
-    </svg>
-  )
-}
-
-function Clip() {
-  return (
-    <svg aria-hidden className="sb-clip" viewBox="0 0 24 62" fill="none" strokeLinecap="round">
-      <path d="M6 20V48a6 6 0 0 0 12 0V12a5 5 0 0 0-10 0V42a2 2 0 0 0 5 0V20" stroke="#0004" strokeWidth="2.6" transform="translate(1.4 1.6)" />
-      <path d="M6 20V48a6 6 0 0 0 12 0V12a5 5 0 0 0-10 0V42a2 2 0 0 0 5 0V20" stroke="#8b8a86" strokeWidth="2.6" />
-      <path d="M6 20V48a6 6 0 0 0 12 0V12a5 5 0 0 0-10 0V42a2 2 0 0 0 5 0V20" stroke="#f3f2ee" strokeWidth="0.9" transform="translate(-0.5 -0.4)" />
-    </svg>
-  )
-}
-
-// ขอบกระดาษที่ฉีกด้วยมือ คำนวณครั้งเดียว ชั้นล่างเป็นเนื้อกระดาษขาว ชั้นบนเป็นหน้าที่พิมพ์เส้น
-const tear = (seed: number, depth: number) => {
-  const wave = (at: number) => (Math.sin(at * 0.9 + seed) * 0.4 + Math.sin(at * 2.7 + seed * 3) * 0.35 + Math.sin(at * 7.1 + seed) * 0.25 + 1) * depth
-  const points: string[] = ['0% 0%', '100% 0%']
-  for (let at = 0; at <= 48; at++) points.push(`calc(100% - ${wave(at).toFixed(2)}px) ${((at / 48) * 100).toFixed(1)}%`)
-  for (let at = 0; at <= 60; at++) points.push(`${(100 - (at / 60) * 100).toFixed(1)}% calc(100% - ${wave(at + 60).toFixed(2)}px)`)
-  return `polygon(${points.join(',')})`
-}
-const TORN = { '--under': tear(2, 3), '--over': tear(2.35, 6) } as CSSProperties
-
 // หน้าสมุดห่วงลวดของวันนี้: รูปเสียบมุม กระดาษกราฟฉีกแปะเทป และตั๋วของวันนั้น
 function Today({ pair, ...memory }: MemoryPhoto & { pair?: PairPhoto }) {
   const { place, photo, label, url } = memory
@@ -115,7 +81,7 @@ function Today({ pair, ...memory }: MemoryPhoto & { pair?: PairPhoto }) {
         <span aria-hidden className="sb-kraft sb-page" />
         <span aria-hidden className="sb-kraft sb-page" />
         <div className="sb-kraft sb-top">
-          <Rings count={17} />
+          <span aria-hidden className="sb-rings" />
           <div className="sb-print">
             <div className="sb-mount sb-hero">
               {sides ? (
@@ -160,11 +126,7 @@ function Today({ pair, ...memory }: MemoryPhoto & { pair?: PairPhoto }) {
               </div>
             </div>
             <span aria-hidden className="sb-tape" />
-            <svg aria-hidden className="sb-flight" viewBox="0 0 380 130" fill="none" stroke="#fffaf0" strokeLinecap="round">
-              <path d="M8 96C52 112 96 96 104 66C110 42 80 32 74 54C66 84 142 92 196 58C232 36 262 26 296 30" strokeWidth="2.4" strokeDasharray="7 8" />
-              <path d="M4 88 14 104M15 88 3 103" strokeWidth="3" />
-              <path d="M306 30 352 12 330 52 322 36ZM322 36 352 12" strokeWidth="2.4" strokeLinejoin="round" />
-            </svg>
+            <Flight />
             <div aria-hidden className="sb-ticket">
               <span className="sb-stub">{ticket}</span>
               <span className="sb-ticket-body">

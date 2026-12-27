@@ -11,6 +11,7 @@ import { memoryName, pairGapText, pairSides, photoDate, photoHref } from '@/lib/
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
 import { useYearWindow } from '@/lib/use-year-window'
+import { Barcode, Folio, PageShape } from './Paper'
 
 const YEARS_PER_PAGE = 5
 
@@ -72,22 +73,6 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
   )
 }
 
-const BARS = [2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 1, 2]
-
-function Barcode({ year }: { year: number }) {
-  return (
-    <svg aria-hidden className="mz-barcode" viewBox="0 0 50 36">
-      <rect width="50" height="36" fill="#fff" />
-      {BARS.map((width, index) => (
-        <rect key={index} x={5 + BARS.slice(0, index).reduce((sum, bar) => sum + bar * 0.75 + 0.75, 0)} y="4" width={width * 0.75} height="21" fill="#111" />
-      ))}
-      <text x="25" y="33" fontSize="7" textAnchor="middle" fill="#111" letterSpacing="1.6">
-        {year}
-      </text>
-    </svg>
-  )
-}
-
 // นิตยสารที่กางอยู่: หน้าซ้ายจัดตัวหนังสือแบบเปิดเรื่อง รูปของวันนี้พิมพ์เต็มหน้าขวาจนชนขอบและกินข้ามสัน
 function Today({ pair, underUrl, ...memory }: MemoryPhoto & { pair?: PairPhoto; underUrl?: string }) {
   const { place, photo, label, url } = memory
@@ -97,11 +82,7 @@ function Today({ pair, underUrl, ...memory }: MemoryPhoto & { pair?: PairPhoto; 
 
   return (
     <section aria-labelledby="mz-today" className="mz-today">
-      <svg aria-hidden width="0" height="0" className="absolute">
-        <clipPath id="mz-pages" clipPathUnits="objectBoundingBox">
-          <path d="M0 .022C.16 .002 .4 -.012 .5 .034C.6 -.012 .84 .002 1 .022V.985C.84 .966 .6 .955 .5 1C.4 .955 .16 .966 0 .985Z" />
-        </clipPath>
-      </svg>
+      <PageShape />
       <span aria-hidden className="mz-under">
         {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
         {underUrl && <img src={underUrl} alt="" className="th-cover" />}
@@ -111,12 +92,7 @@ function Today({ pair, underUrl, ...memory }: MemoryPhoto & { pair?: PairPhoto; 
         <span aria-hidden className="mz-leaf" />
         <div className="mz-spread">
           <div className="mz-copy">
-            <p className="mz-folio">
-              <span>Snapsake</span>
-              <span>
-                {MONTH_NAMES[now.getMonth()]} {now.getFullYear()}
-              </span>
-            </p>
+            <Folio left="Snapsake" right={`${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`} />
             <h1 id="mz-today">
               วันนี้
               <br />

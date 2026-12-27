@@ -9,6 +9,7 @@ import { countLetters } from '@/lib/thai-date'
 import type { StageProps } from '@/lib/themes'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
 import { showEnd, useStageFrame } from '@/lib/use-stage-frame'
+import { Barcode, Folio } from './Paper'
 
 const SIDES = ['left', 'right'] as const
 type Side = (typeof SIDES)[number]
@@ -94,33 +95,31 @@ function Half({ scene, page, side, slides, urls, book, boxes }: HalfProps) {
       <Photo slide={slide} url={urls[slide.photoId]} box={photoBox(slide, page, book)} isRepeat={isWide && side === 'right'} />
     </div>
   )
-  const caption = slide && (
-    <p className="mz-show-caption">
-      <Number value={page.slide!} />
-      <span>{slide.caption}</span>
-    </p>
-  )
-
   if (side === 'left') {
-    if (kind === 'cover') return <Issue slides={slides} />
-    if (isWide) return <>{photo}{caption}</>
+    if (kind === 'cover') return <Issue slides={slides} url={urls[slides[0].photoId]} />
+    if (isWide)
+      return (
+        <>
+          {photo}
+          <div className="mz-show-margin" style={{ width: book.w - photoBox(slide!, page, book).w }}>
+            <Number value={page.slide!} />
+            {slide!.caption && <p>{slide!.caption}</p>}
+          </div>
+        </>
+      )
     return (
       <div className="mz-show-text">
-        {kind === 'chapter' ? <Chapter slide={first} place={page.place} hasRule /> : slide && <Aside slide={slide} index={page.slide!} />}
+        <Folio left="Snapsake" right={first.placeDates} />
+        {kind === 'chapter' ? <Chapter slide={first} place={page.place} /> : slide && <Aside slide={slide} index={page.slide!} />}
+        {kind === 'chapter' && slide?.caption && <p className="mz-show-story">{slide.caption}</p>}
         {slide?.note && <SlideNote slide={slide} w={book.w * 0.39} h={book.h * (kind === 'chapter' ? 0.42 : 0.62)} />}
       </div>
     )
   }
-  if (slide) {
-    return (
-      <>
-        {photo}
-        {kind === 'chapter' && caption}
-      </>
-    )
-  }
+  if (slide) return photo
   return (
     <div className="mz-show-text">
+      <Folio left={`ฉบับปี ${first.year}`} right={first.placeDates} />
       {kind === 'cover' && <Chapter slide={first} place={page.place} isOnly={slides.every((other) => other.placeId === first.placeId)} />}
       {first.placeStory && <p className={kind === 'cover' ? 'mz-show-story' : 'mz-show-story mz-show-lead'}>{first.placeStory}</p>}
     </div>
@@ -130,34 +129,39 @@ function Half({ scene, page, side, slides, urls, book, boxes }: HalfProps) {
 const Number = ({ value }: { value: number }) => <em className="mz-number">{String(value + 1).padStart(2, '0')}</em>
 
 // ชื่อยาวย่อตัวอักษรให้พอดีหน้า
-const fitted = (text: string) => ({ fontSize: `min(8.4cqh, ${80 / countLetters(text)}cqh)` })
+const fitted = (text: string) => ({ fontSize: `min(15cqh, ${98 / countLetters(text)}cqh)` })
 
-function Issue({ slides }: { slides: Slide[] }) {
-  const places = new Set(slides.map((slide) => slide.placeId)).size
+// ปกของฉบับ: รูปแรกเต็มหน้า เลขปีเป็นหัวหนังสือ เหมือนปกบนชั้นหน้าแรก
+function Issue({ slides, url }: { slides: Slide[]; url?: string }) {
+  const names = [...new Set(slides.map((slide) => slide.placeName))]
   return (
-    <div className="mz-show-text">
-      <em className="mz-number">{slides[0].year}</em>
-      <b className="mz-show-name" style={fitted('บันทึกการเดินทาง')}>
-        บันทึกการเดินทาง
-      </b>
-      <hr />
-      <p>
-        {places > 1 && `${places} สถานที่ · `}
-        {slides.length} รูป
-      </p>
+    <div className="mz-show-cover">
+      {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
+      {url && <img src={url} alt="" className="th-cover" draggable={false} />}
+      <span>
+        <span>สมุดรูปท่องเที่ยว</span>
+        <span>{slides.length} รูป</span>
+      </span>
+      <b>{slides[0].year}</b>
+      <span>
+        <span>
+          {names.slice(0, 3).map((name) => (
+            <span key={name}>{name}</span>
+          ))}
+        </span>
+        <Barcode year={slides[0].year} />
+      </span>
     </div>
   )
 }
 
-function Chapter({ slide, place, hasRule, isOnly }: { slide: Slide; place: number; hasRule?: boolean; isOnly?: boolean }) {
+function Chapter({ slide, place, isOnly }: { slide: Slide; place: number; isOnly?: boolean }) {
   return (
     <>
       {!isOnly && <Number value={place} />}
       <b className="mz-show-name" style={fitted(slide.placeName)}>
         {slide.placeName}
       </b>
-      {hasRule && <hr />}
-      <p>{slide.placeDates}</p>
     </>
   )
 }

@@ -3,30 +3,63 @@ import DayJump, { dayId } from '@/components/DayJump'
 import PhotoTile from '@/components/PhotoTile'
 import PlaceActions from '@/components/PlaceActions'
 import ThemeHeader from '@/components/ThemeHeader'
-import { MONTH_NAMES } from '@/lib/thai-date'
+import { countLetters, MONTH_NAMES } from '@/lib/thai-date'
 import type { PlaceProps } from '@/lib/themes'
 import { useBoxSize, useNearPhotos, useRevealPhoto } from '@/lib/use-near-photos'
-import { groupByDay, THUMB_WIDTH } from '@/lib/wall'
-import { GAP, layoutSheets, PRINT_EDGE, SHEET_GAP, SHEET_PAD, tiltOf } from './layout'
+import { fillDayRows, groupByDay, THUMB_WIDTH } from '@/lib/wall'
+import { attachOf, GAP, LEAF_LEFT, LEAF_RIGHT, PRINT_EDGE, splitLeaves, tiltOf } from './layout'
+import { Clip, Flight, TORN } from './Paper'
 
 export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls, onNeedFull, onOpenPhoto, viewingPhotoId, onPlay }: PlaceProps) {
   const { element, setElement, size } = useBoxSize()
-  const target = Math.round(Math.min(240, Math.max(150, (size?.viewportHeight ?? 0) * 0.23)))
+  const target = Math.round(Math.min(290, Math.max(160, (size?.viewportHeight ?? 0) * 0.27)))
   const groups = groupByDay(photos)
-  const lines = size ? layoutSheets(groups, size.width, target) : []
-  const rows = lines.flatMap((line) => line.flatMap((sheet) => sheet.rows))
+  const { rows, widths } = fillDayRows(groups, size ? size.width - LEAF_LEFT - LEAF_RIGHT : 0, target, GAP, PRINT_EDGE, 1.9)
+  const leaves = splitLeaves(rows)
   const numberOf = new Map(photos.map((photo, index) => [photo.id, index + 1]))
-  const widths = new Map(rows.flatMap((row) => row.items.map(({ item, width }) => [item.id, width] as const)))
+  const days = groups.flatMap((group) => (group.key !== 'manual' && group.key !== 'undated' && group.label) || [])
 
   useNearPhotos({
     element,
-    rows: rows.map((row) => ({ key: row.key, ids: row.items.map(({ item }) => item.id) })),
+    rows,
     onNeed: (ids) => {
       onNeedThumbs(ids)
       onNeedFull(ids.filter((id) => (widths.get(id) ?? 0) > THUMB_WIDTH))
     },
   })
   useRevealPhoto(element, rows.length > 0, viewingPhotoId)
+
+  const isLong = countLetters(place.story ?? '') > 90 // ยาวเกินที่ว่างข้างตั๋ว ลงบรรทัดเต็มหน้า
+  // หน้าแรกของสมุด: ชื่อที่บนกระดาษกราฟฉีก เรื่องเล่าเขียนบนคราฟต์ และตั๋วของทริปนี้
+  const head = (
+    <div className="sb-head">
+      <div className="sb-torn" style={TORN}>
+        <div className="sb-graph">
+          <h1 style={{ '--letters': countLetters(place.name) } as CSSProperties}>
+            <i aria-hidden className="th-dot" style={{ '--c': place.color } as CSSProperties} />
+            {place.name}
+          </h1>
+          <p>
+            {MONTH_NAMES[place.month - 1]} {place.year} · {photos.length} รูป
+          </p>
+        </div>
+        <span aria-hidden className="sb-tape" />
+      </div>
+      <div className="sb-story">{place.story && !isLong ? <p>{place.story}</p> : <Flight className="sb-doodle" />}</div>
+      <div aria-hidden className="sb-ticket">
+        <span className="sb-stub">{place.year}</span>
+        <span className="sb-ticket-body">
+          <small>ตั๋วเดินทาง</small>
+          <b style={{ fontSize: `min(1em, ${(140 / countLetters(place.name)).toFixed(1)}cqw)` }}>{place.name}</b>
+          <span>
+            {days.length > 1 ? `${days[0]} - ${days.at(-1)}` : (days[0] ?? MONTH_NAMES[place.month - 1])}
+            <i>No. {String(place.year)}{String(place.month).padStart(2, '0')}</i>
+          </span>
+        </span>
+      </div>
+      {isLong && <p className="sb-story-long">{place.story}</p>}
+    </div>
+  )
 
   return (
     <main className="th-page">
@@ -35,55 +68,45 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls
         actions={<PlaceActions placeId={place.id} onPlay={onPlay} />}
         add={`/add?year=${place.year}&month=${place.month}`}
       />
-      <div className="th-place-head">
-        <div>
-          <small>
-            {MONTH_NAMES[place.month - 1]} {place.year} · {photos.length} รูป
-          </small>
-          <h1>
-            <i aria-hidden className="th-dot" style={{ '--c': place.color } as CSSProperties} />
-            {place.name}
-          </h1>
-        </div>
-        {place.story && <p>{place.story}</p>}
-      </div>
-
       {groups.length > 1 && <DayJump groups={groups} />}
 
       <div ref={setElement} className="sb-sheets">
-        {lines.map((line) => (
-          <div key={line[0].key} className="sb-line" style={{ gap: SHEET_GAP }}>
-            {line.map((sheet) => (
-              <section
-                key={sheet.key}
-                className="sb-kraft sb-sheet"
-                style={{ width: sheet.width, padding: `12px ${SHEET_PAD}px 14px`, rotate: `${sheet.tilt}deg` }}
-                aria-labelledby={sheet.label ? dayId(sheet.key) : undefined}
-              >
-                {sheet.label && (
-                  <h2 id={dayId(sheet.key)} tabIndex={-1}>
-                    {sheet.label}
-                  </h2>
-                )}
-                {sheet.rows.map((row) => (
-                  <div key={row.key} data-row={row.key} className="sb-row" style={{ gap: GAP }}>
-                    {row.items.map(({ item: photo, width }) => (
-                      <PhotoTile
-                        key={photo.id}
-                        photo={photo}
-                        url={fullUrls[photo.id] ?? thumbUrls[photo.id]}
-                        onOpen={onOpenPhoto}
-                        className="sb-photo"
-                        style={{ width: width + PRINT_EDGE, rotate: `${tiltOf(photo.id)}deg` }}
-                        frameClassName="th-frame sb-mount"
-                        frameStyle={{ height: row.height + PRINT_EDGE }}
-                      >
-                        <span className="sb-caption">{photo.caption || `รูปที่ ${numberOf.get(photo.id)}`}</span>
-                      </PhotoTile>
-                    ))}
+        {(leaves.length ? leaves : [[]]).map((leaf, at) => (
+          <div key={leaf[0]?.key ?? 'empty'} className="sb-kraft sb-sheet" style={{ padding: `26px ${LEAF_RIGHT}px 26px ${LEAF_LEFT}px` }}>
+            <span aria-hidden className="sb-rings" />
+            {at === 0 && head}
+            {leaf.map((row) => (
+              <div key={row.key} data-row={row.key} className={row.segments.some((segment) => segment.isStart && segment.label) ? 'sb-row sb-dated' : 'sb-row'} style={{ gap: GAP }}>
+                {row.segments.map((segment) => (
+                  <div key={segment.key} className="sb-day" style={{ gap: GAP }} role={segment.label ? 'group' : undefined} aria-label={segment.label}>
+                    {segment.photos.map((photo, index) => {
+                      const way = attachOf(photo.id)
+                      return (
+                        <div key={photo.id} className="sb-photo-slot" style={{ width: widths.get(photo.id)! + PRINT_EDGE }}>
+                          {index === 0 && segment.isStart && segment.label && (
+                            <h2 id={dayId(segment.key)} className="sb-label" tabIndex={-1}>
+                              <b>{segment.label}</b>
+                            </h2>
+                          )}
+                          <PhotoTile
+                            photo={photo}
+                            url={fullUrls[photo.id] ?? thumbUrls[photo.id]}
+                            onOpen={onOpenPhoto}
+                            className="sb-photo"
+                            style={{ rotate: `${tiltOf(photo.id)}deg` }}
+                            frameClassName={way === 'corner' ? 'th-frame sb-mount' : 'th-frame sb-mount sb-loose'}
+                            frameStyle={{ height: row.height + PRINT_EDGE }}
+                          >
+                            {way === 'clip' ? <Clip /> : way !== 'corner' && <span aria-hidden className="sb-tape" data-way={way} data-ink={numberOf.get(photo.id)! % 3} />}
+                            <span className="sb-caption">{photo.caption || `รูปที่ ${numberOf.get(photo.id)}`}</span>
+                          </PhotoTile>
+                        </div>
+                      )
+                    })}
                   </div>
                 ))}
-              </section>
+                {row === rows.at(-1) && <Flight className="sb-doodle sb-doodle-end" />}
+              </div>
             ))}
           </div>
         ))}

@@ -12,6 +12,7 @@ import type { StageProps } from '@/lib/themes'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
 import { hideBack, showEnd, useStageFrame } from '@/lib/use-stage-frame'
 import { tiltOf } from './layout'
+import { Flight, TORN } from './Paper'
 
 const NAME_SCALE = 0.42 // ชื่อบนหัวแผ่นเทียบกับตอนเปิด
 
@@ -100,6 +101,8 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
           </div>
         )
       })}
+      {/* ห่วงลวดอยู่กับที่ แผ่นพลิกรอบห่วง */}
+      <span aria-hidden className="sb-rings sb-show-rings" style={{ left: sheet.x - 16, top: sheet.y + 10, height: sheet.h - 20, zIndex: scene.pages.length + 1 }} />
     </div>
   )
 }
@@ -114,10 +117,32 @@ function Sheet({ page, slides, urls, view, mounts }: SheetProps) {
     <div className="sb-show-turn">
       <div className="sb-kraft sb-show-front">
         <div className="sb-show-title">
-          {/* ชื่อยาวย่อตัวอักษรให้พอดีแผ่น */}
-          <b style={{ fontSize: Math.min(view.height * 0.12, (w * 1.15) / countLetters(first.placeName)) }}>{first.placeName}</b>
+          {/* ชื่อยาวย่อตัวอักษรให้พอดีกระดาษกราฟ */}
+          <b style={{ fontSize: Math.min(view.height * 0.12, (w * 0.58) / countLetters(first.placeName)) }}>{first.placeName}</b>
+          {page.isIntro && (
+            <span aria-hidden className="sb-show-card sb-torn" style={TORN}>
+              <span className="sb-graph" />
+              <span className="sb-tape" />
+            </span>
+          )}
           {page.isIntro && <i>{first.placeDates}</i>}
           {page.isIntro && first.placeStory && <em>{first.placeStory}</em>}
+          {page.isIntro && (
+            <span aria-hidden className="sb-show-ticket">
+              <span className="sb-ticket">
+                <span className="sb-stub">{first.year}</span>
+                <span className="sb-ticket-body">
+                  <small>ตั๋วเดินทาง</small>
+                  <b style={{ fontSize: `min(1em, ${(140 / countLetters(first.placeName)).toFixed(1)}cqw)` }}>{first.placeName}</b>
+                  <span>
+                    {first.placeDates}
+                    <i>No. {String(first.year)}{String(page.slides[0] + 1).padStart(2, '0')}</i>
+                  </span>
+                </span>
+              </span>
+            </span>
+          )}
+          {page.isIntro && <Flight className="sb-show-flight" />}
         </div>
         {page.slides.map((index) => {
           const slide = slides[index]

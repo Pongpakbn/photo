@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fillHeight, frameRatio, groupByDay, justifyRows, MAX_RATIO, MIN_RATIO, packDayRows, packRows } from './wall'
+import { fillDayRows, fillHeight, frameRatio, groupByDay, justifyRows, MAX_RATIO, MIN_RATIO, packDayRows, packRows } from './wall'
 
 describe('กรอบรูปบนผนัง', () => {
   it('อยู่ในช่วง 3:4 ถึง 16:9 รูปนอกช่วงใช้ขอบของช่วง', () => {
@@ -140,5 +140,39 @@ describe('justifyRows', () => {
   it('รูปไม่มีขนาดใช้สัดส่วนจัตุรัส และไม่มีรูปได้รายการว่าง', () => {
     expect(run([Number.NaN, 0])[0].items.map((item) => item.width)).toEqual([200, 200])
     expect(run([])).toEqual([])
+  })
+})
+
+describe('fillDayRows', () => {
+  const SIZES = [[1600, 1200], [900, 1600], [1200, 1200], [4000, 1000]]
+  const run = (counts: number[], width = 1100) => {
+    let next = 0
+    const groups = counts.map((count, day) => ({
+      key: `d${day}`,
+      label: `วันที่ ${day}`,
+      photos: Array.from({ length: count }, () => ({ id: `p${next}`, width: SIZES[next % 4][0], height: SIZES[next++ % 4][1] })),
+    }))
+    return fillDayRows(groups, width, 240, 20, 14, 1.9)
+  }
+
+  it.each([[[1]], [[4, 1, 2]], [[1, 1, 1, 1, 1]], [[60, 2, 140]]])('วันละ %j รูป ครบตามลำดับ ไม่ล้นความกว้าง ป้ายวันละครั้ง', (counts) => {
+    const { rows, widths } = run(counts)
+    const total = counts.reduce((sum, count) => sum + count, 0)
+    expect(rows.flatMap((row) => row.ids)).toEqual(Array.from({ length: total }, (_, index) => `p${index}`))
+    expect(rows.flatMap((row) => row.segments).filter((segment) => segment.isStart).map((segment) => segment.key)).toEqual(counts.map((_, day) => `d${day}`))
+    for (const row of rows) {
+      expect(row.ids.reduce((sum, id) => sum + widths.get(id)! + 14, 20 * (row.ids.length - 1))).toBeLessThanOrEqual(1100)
+      expect(row.height).toBeLessThanOrEqual(240 * 1.9)
+    }
+  })
+
+  it('วันที่มีรูปเดียวก่อนวันยาวได้รูปใหญ่ขึ้น แถวสุดท้ายไม่ยืด', () => {
+    const { rows } = run([1, 12])
+    expect(rows[0].height).toBe(456)
+    expect(rows.at(-1)!.height).toBe(240)
+  })
+
+  it('ยังไม่รู้ความกว้าง ยังไม่จัดแถว', () => {
+    expect(run([3], 0).rows).toEqual([])
   })
 })

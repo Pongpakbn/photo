@@ -8,6 +8,7 @@ import { toTimeline, type Segment, type Timeline } from './slideshow-timeline'
 
 export const TURN = 0.72 // วินาทีที่พลิกหนึ่งหน้า
 const WIDE = 1.2 // กว้างกว่านี้กินทั้งหน้าคู่
+export const MARGIN = 0.17 // แถบซ้ายของหน้าคู่ที่รูปกินสองหน้า
 const HEAD = 0.16 // ส่วนบนของหน้าท้ายเล่มที่เป็นหัวเรื่อง
 const FOOT = 30 // ที่ของเลขภาพหรือชื่อที่ใต้รูปในหน้าท้ายเล่ม
 
@@ -63,14 +64,11 @@ export function bookBox({ width, height }: View) {
   return { x: Math.round((width - w) / 2), y: Math.round(height * 0.04 + (height * 0.84 - h) / 2), w, h }
 }
 
-const captionBand = (h: number) => Math.max(46, h * 0.095)
-
-// รูปใหญ่สุดที่ลงหน้าได้โดยไม่ตัด เหลือขอบกระดาษ แถบล่างเป็นคำบรรยาย
+// รูปใหญ่สุดที่ลงหน้าได้โดยไม่ตัด พิมพ์ชนขอบบนกับขอบขวา รูปที่กินสองหน้าเหลือแถบซ้ายไว้ให้คำบรรยาย
 export function photoBox(slide: Slide, { isWide }: MagazinePage, { w, h }: { w: number; h: number }): Box {
-  const margin = h * 0.045
-  const room = { w: (isWide ? w : w / 2) - margin * 2, h: h - margin - captionBand(h) }
-  const width = Math.min(room.w, room.h * ratioOf(slide))
-  return { x: isWide ? w / 2 : w * 0.75, y: margin + room.h / 2, w: width, h: width / ratioOf(slide) }
+  const width = Math.min(isWide ? w * (1 - MARGIN) : w / 2, h * ratioOf(slide))
+  const height = width / ratioOf(slide)
+  return { x: w - width / 2, y: height / 2, w: width, h: height }
 }
 
 // ภาพท้ายเล่ม: แบ่งสองหน้าเท่ากัน ไม่มีรูปคร่อมสัน ใบเดียวอยู่หน้าขวา หลายที่ใช้รูปเดียวต่อที่

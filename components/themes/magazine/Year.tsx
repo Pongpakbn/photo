@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
 import PlaceLinks from '@/components/PlaceLinks'
 import SlideshowButton from '@/components/SlideshowButton'
 import ThemeHeader from '@/components/ThemeHeader'
@@ -6,16 +7,19 @@ import YearTitle from '@/components/YearTitle'
 import { MONTHS, STACK_LIMIT } from '@/lib/covers'
 import { BOOK_HREF } from '@/lib/routes'
 import { coverPhotoOf } from '@/lib/sort'
-import type { PlaceWithPhotos } from '@/lib/store'
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
-import type { PhotoUrls } from '@/lib/use-photo-urls'
+import { mosaicRows } from './layout'
+import { Folio, PageShape } from './Paper'
 
-const SPREADS = [MONTHS.slice(0, 4), MONTHS.slice(4, 8), MONTHS.slice(8)]
+const TILES = 12 // เกินนี้ภาพละเดือนละใบ
 
 export default function Year({ year, color, places, thumbUrls, onPlay }: YearProps) {
   useFocusMonth(year)
+  const byMonth = MONTHS.map((month) => places.filter((place) => place.month === month))
+  const every = byMonth.flatMap((list) => list.slice(0, STACK_LIMIT))
+  const rows = mosaicRows(every.length > TILES ? byMonth.flatMap((list) => list.slice(0, 1)) : every)
 
   return (
     <main className="th-page mz-year-page">
@@ -25,49 +29,58 @@ export default function Year({ year, color, places, thumbUrls, onPlay }: YearPro
         add={`/add?year=${year}`}
       />
       <YearTitle year={year} color={color} />
-      {/* สามหน้าคู่ หน้าคู่ละสี่เดือน สันอยู่กลางแถว */}
-      {SPREADS.map((months) => (
-        <div key={months[0]} className="mz-line">
-          {months.map((month) => (
-            <Month key={month} year={year} month={month} places={places.filter((place) => place.month === month)} thumbUrls={thumbUrls} />
-          ))}
-        </div>
-      ))}
-    </main>
-  )
-}
-
-function Month({ year, month, places, thumbUrls }: { year: number; month: number; places: PlaceWithPhotos[]; thumbUrls: PhotoUrls }) {
-  const name = MONTH_NAMES[month - 1]
-  return (
-    <section className="mz-month" data-month={month} aria-label={name}>
-      <div className="mz-column">
-        <h2>
-          <em aria-hidden className="mz-number">
-            {String(month).padStart(2, '0')}
-          </em>
-          {name}
-        </h2>
-        {places.length === 0 ? (
-          <Link href={`/add?year=${year}&month=${month}`} className="mz-add" aria-label={`เพิ่มสถานที่ในเดือน${name}`}>
-            <span aria-hidden>+</span>
-          </Link>
-        ) : (
-          <div className="mz-shots">
-            {places.slice(0, STACK_LIMIT).map((place) => {
-              const cover = coverPhotoOf(place)
-              const url = cover && thumbUrls[cover.id]
-              return (
-                <Link key={place.id} href={`/${year}/${place.id}`} aria-label={`เดือน${name} เปิด ${place.name}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
-                  {url ? <img src={url} alt="" className="th-cover" /> : <span className="th-blank" />}
-                </Link>
-              )
-            })}
+      {/* หน้าสารบัญของฉบับ: ซ้ายเป็นรายการสิบสองเดือน ขวาเป็นรูปเต็มหน้าไม่มีขอบ */}
+      <div className="mz-issue" style={{ '--c': color } as CSSProperties}>
+        <PageShape />
+        <span aria-hidden className="mz-leaf" />
+        <span aria-hidden className="mz-leaf" />
+        <div className="mz-contents">
+          <div className="mz-toc">
+            <Folio left="Snapsake" right={`ฉบับปี ${year}`} />
+            <p className="mz-toc-title">สารบัญ</p>
+            <div className="mz-toc-list">
+              {MONTHS.map((month) => {
+                const name = MONTH_NAMES[month - 1]
+                const list = byMonth[month - 1]
+                return (
+                  <section key={month} className="mz-entry" data-month={month} aria-label={name}>
+                    <em aria-hidden>{String(month).padStart(2, '0')}</em>
+                    <h2>{name}</h2>
+                    {list.length > 0 ? (
+                      <PlaceLinks year={year} places={list} />
+                    ) : (
+                      <Link href={`/add?year=${year}&month=${month}`} className="th-button mz-add" aria-label={`เพิ่มสถานที่ในเดือน${name}`}>
+                        <span aria-hidden>+</span>
+                      </Link>
+                    )}
+                  </section>
+                )
+              })}
+            </div>
           </div>
-        )}
+          <div className="mz-mosaic">
+            {rows.map((row) => (
+              <div key={row[0].item.id}>
+                {row.map(({ item: place, span }) => {
+                  const cover = coverPhotoOf(place)
+                  const url = cover && thumbUrls[cover.id]
+                  return (
+                    <Link key={place.id} href={`/${year}/${place.id}`} style={{ flex: span }} aria-label={`เดือน${MONTH_NAMES[place.month - 1]} เปิด ${place.name}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
+                      {url ? <img src={url} alt="" className="th-cover" /> : <span className="th-blank" />}
+                      <span className="mz-tile-text">
+                        <em>{String(place.month).padStart(2, '0')}</em>
+                        <span>{place.name}</span>
+                      </span>
+                    </Link>
+                  )
+                })}
+              </div>
+            ))}
+            {rows.length === 0 && <p className="mz-blank-issue">ฉบับนี้ยังไม่มีรูป</p>}
+          </div>
+        </div>
       </div>
-      {places.length > 0 && <PlaceLinks year={year} places={places} />}
-    </section>
+    </main>
   )
 }
