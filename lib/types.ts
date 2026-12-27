@@ -21,6 +21,7 @@ export type Photo = {
   takenAt?: string // "2026-04-12T17:40:00" เวลาท้องถิ่น ไม่มี timezone
   order?: number // มีเมื่อผู้ใช้ลากสลับเอง
   location?: LatLng // พิกัดจาก EXIF ของไฟล์ต้นฉบับ
+  fileHash?: string // SHA-256 ของไฟล์ต้นฉบับ ใช้กันเพิ่มรูปซ้ำ
   width: number
   height: number
   createdAt: number

@@ -57,14 +57,15 @@ function readPlace(value: unknown): Place {
 
 function readPhoto(value: unknown): Photo {
   check(isObject(value), 'รูป')
-  const { id, placeId, caption, note, takenAt, order, location, width, height, createdAt } = value as Fields
+  const { id, placeId, caption, note, takenAt, order, location, fileHash, width, height, createdAt } = value as Fields
   check(isId(id) && isId(placeId), 'id ของรูป')
   check(isOptional(caption, (text) => isText(text, 60)), 'ข้อความใต้รูป')
   check(isOptional(note, (text) => isText(text, MAX_NOTE_LENGTH)), 'โน้ตหลังรูป')
   check(isOptional(takenAt, (text) => typeof text === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(text)), 'วันถ่าย')
   check(isOptional(order, isNumber), 'ลำดับรูป')
+  check(isOptional(fileHash, (text) => typeof text === 'string' && /^[0-9a-f]{64}$/.test(text)), 'ลายนิ้วมือไฟล์รูป')
   check(isNumber(width) && isNumber(height) && width > 0 && height > 0 && isNumber(createdAt), 'ขนาดรูป')
-  return { id, placeId, caption, note, takenAt, order, location: readLatLng(location, 'พิกัดรูป'), width, height, createdAt } as Photo
+  return { id, placeId, caption, note, takenAt, order, location: readLatLng(location, 'พิกัดรูป'), fileHash, width, height, createdAt } as Photo
 }
 
 function readYearCover(value: unknown): YearCover {

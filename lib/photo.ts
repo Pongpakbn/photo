@@ -63,6 +63,19 @@ function resizeToJpeg(bitmap: ImageBitmap, { maxSide, quality }: typeof FULL) {
   })
 }
 
+// SHA-256 ของไฟล์ต้นฉบับ คำนวณในเครื่อง crypto.subtle มีเฉพาะ https กับ localhost ที่อื่นคืน undefined แล้วเพิ่มรูปได้โดยไม่ตรวจซ้ำ
+export async function hashFile(file: Blob): Promise<string | undefined> {
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  } catch {
+    return undefined // อ่านไฟล์ไม่ได้จริง preparePhoto จะบอกเอง
+  }
+}
+
+export const hasFileHash = (photos: { fileHash?: string }[], fileHash: string | undefined) =>
+  fileHash !== undefined && photos.some((photo) => photo.fileHash === fileHash)
+
 export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   const exif = await readExif(file)
   const bitmap = await decode(file)

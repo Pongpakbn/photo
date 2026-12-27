@@ -33,6 +33,21 @@ describe('parseBook', () => {
     expect(() => parseBook(json, files)).toThrow()
   })
 
+  it('fileHash อยู่ครบ และไฟล์เก่าที่ไม่มีก็อ่านได้', () => {
+    const fileHash = 'ab12'.repeat(16)
+    expect(parseBook(book({ photos: [{ ...photo, fileHash }] }), files).photos[0].fileHash).toBe(fileHash)
+    expect(parseBook(book(), files).photos[0].fileHash).toBeUndefined()
+  })
+
+  it.each([
+    ['สั้นไป', 'ab12'],
+    ['ไม่ใช่เลขฐานสิบหก', 'zz12'.repeat(16)],
+    ['ไม่ใช่ข้อความ', 5],
+    ['null', null],
+  ])('ปฏิเสธ fileHash: %s', (_, fileHash) => {
+    expect(() => parseBook(book({ photos: [{ ...photo, fileHash }] }), files)).toThrow('ลายนิ้วมือไฟล์รูป')
+  })
+
   it('พิกัดรูปและหมุดอยู่ครบ', () => {
     const location = { lat: -22.95192, lng: -43.21049 }
     const pin = { lat: 35.5011, lng: 138.7675 }

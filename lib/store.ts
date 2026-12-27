@@ -134,8 +134,15 @@ export async function savePlace(place: Place, photos: PhotoToSave[], editedNoteI
 }
 
 // เก็บเฉพาะฟิลด์ของ Photo ไม่ให้ blob หรือ URL ชั่วคราวติดไปในตาราง
-function toPhotoRow({ id, placeId, caption, note, takenAt, order, location, width, height, createdAt }: Photo): Photo {
-  return { id, placeId, caption, note, takenAt, order, location, width, height, createdAt }
+function toPhotoRow({ id, placeId, caption, note, takenAt, order, location, fileHash, width, height, createdAt }: Photo): Photo {
+  return { id, placeId, caption, note, takenAt, order, location, fileHash, width, height, createdAt }
+}
+
+// ชื่อสถานที่อื่นที่มีรูปจากไฟล์เดียวกัน fileHash ไม่ได้ทำ index จึงไล่ทั้งตาราง (แถวเล็ก เพราะ blob อยู่อีกตาราง)
+export async function otherPlacesWithFile(fileHash: string, placeId: string): Promise<string[]> {
+  const rows = await db.photos.filter((photo) => photo.fileHash === fileHash && photo.placeId !== placeId).toArray()
+  const places = await db.places.bulkGet([...new Set(rows.map((photo) => photo.placeId))])
+  return [...new Set(places.flatMap((place) => (place ? [place.name] : [])))]
 }
 
 // โน้ตหลังรูปบันทึกแยกจากฟอร์ม place.updatedAt ต้องใหม่ขึ้นด้วย เพราะการนำเข้าตัดสินจากค่านี้

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import PhotoBack from '@/components/PhotoBack'
 import PhotoDetail from '@/components/PhotoDetail'
 import PhotoGrid from '@/components/PhotoGrid'
-import type { DraftPhoto } from '@/lib/use-draft-photos'
+import type { DraftPhoto, Duplicates } from '@/lib/use-draft-photos'
 import { useFullPhotoUrl } from '@/lib/use-photo-urls'
 
 const SIDE = 'min-h-11 rounded-button border border-line px-3 font-ui text-[15px] aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary'
@@ -16,6 +16,7 @@ type PlacePhotosProps = {
   isNew: boolean // สถานที่ใหม่ ช่องอื่นเติมจากรูปได้
   progress: { done: number; total: number }
   skipped: string[]
+  duplicates: Duplicates
   onAddFiles: (files: FileList | null) => void
   onChange: (id: string, changes: Partial<DraftPhoto>) => void
   onChangeNote: (id: string, note: string) => void
@@ -27,7 +28,7 @@ type PlacePhotosProps = {
 
 // คอลัมน์รูปของหน้าเพิ่มและแก้ไข: รูปใหญ่ (หน้าหรือหลังรูป) แถวรูปย่อ และช่องของรูปที่เลือก
 export default function PlacePhotos(props: PlacePhotosProps) {
-  const { photos, coverId, name, color, dateLabel, isNew, progress, skipped } = props
+  const { photos, coverId, name, color, dateLabel, isNew, progress, skipped, duplicates } = props
   const [selectedId, setSelectedId] = useState<string>()
   const [isBack, setIsBack] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -111,6 +112,8 @@ export default function PlacePhotos(props: PlacePhotosProps) {
       <div aria-live="polite" className="empty:-mt-3">
         {progress.total > 0 && <p>กำลังเตรียมรูปที่ {progress.done + 1} จาก {progress.total}</p>}
         {skipped.length > 0 && <p className="text-danger">เปิดไฟล์เหล่านี้ไม่ได้ จึงข้ามไป: {skipped.join(', ')}</p>}
+        {duplicates.here > 0 && <p>ข้ามรูปที่มีอยู่แล้ว {duplicates.here} รูป</p>}
+        {Array.from(duplicates.elsewhere, ([place, count]) => <p key={place}>มีรูปนี้ที่ {place} แล้ว {count} รูป</p>)}
       </div>
       {photos.some((photo) => photo.order !== undefined) && (
         <button type="button" className="min-h-11 self-start underline" onClick={props.onSortByDate}>

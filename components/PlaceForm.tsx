@@ -210,6 +210,7 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
             isNew={!place}
             progress={draft.progress}
             skipped={draft.skipped}
+            duplicates={draft.duplicates}
             onAddFiles={addFiles}
             onChange={changePhoto}
             onChangeNote={changeNote}
