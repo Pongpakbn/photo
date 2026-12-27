@@ -369,6 +369,172 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ฉากฉายรูป (SlideshowStage) ขยับแค่ transform กับ opacity เงาติดมากับการ์ดตั้งแต่แรก */
+.pc-show {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-page);
+  color: #253931;
+  user-select: none;
+}
+.pc-show-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+}
+.pc-show-flip,
+.pc-show-face {
+  position: absolute;
+  inset: 0;
+}
+.pc-show-flip {
+  transform-style: preserve-3d;
+}
+.pc-show-turns {
+  will-change: transform;
+}
+.pc-show-face {
+  overflow: hidden;
+  background: #fffdf6;
+  box-shadow: 0 10px 28px rgb(51 40 21 / 0.24);
+  backface-visibility: hidden;
+}
+.pc-show-pic {
+  position: absolute;
+  background: #e8e4d5;
+}
+.pc-show-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* ห้ามตัดขอบ */
+}
+.pc-show-cap {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.pc-show-cap span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pc-show-cap small {
+  flex: none;
+  margin-left: auto;
+  color: #55635b;
+  font-size: 14px;
+}
+/* การ์ดสวัสดี แฉกแสงสีอ่อนจากสีประจำที่ */
+.pc-show-greet {
+  --deep: color-mix(in oklab, var(--c) 45%, #30201a);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5%;
+  border: 14px solid #fffdf6;
+  background: repeating-conic-gradient(
+    from -4deg at 50% 112%,
+    color-mix(in oklab, var(--c) 26%, #fdf3e6) 0 7deg,
+    color-mix(in oklab, var(--c) 14%, #fdf6ec) 7deg 14deg
+  );
+  color: var(--deep);
+  text-align: center;
+}
+.pc-show-greet span {
+  font-size: 3.4cqw;
+  font-weight: 600;
+}
+.pc-show-greet b {
+  font-family: "Chonburi", serif;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.pc-show-greet i {
+  font-size: 3cqw;
+  font-style: normal;
+}
+.pc-show-greet em {
+  display: -webkit-box;
+  flex: none;
+  max-width: 80%;
+  overflow: hidden;
+  margin-top: 3cqw;
+  overflow-wrap: anywhere;
+  font-size: 2.6cqw;
+  font-style: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.pc-show-back {
+  transform: rotateY(180deg);
+}
+.pc-show-back header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #d8d7cb;
+  margin-bottom: 4px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.pc-show-back header small {
+  flex: none;
+  color: #ae3926;
+  font-size: 14px;
+}
+.pc-show-back p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: "Playpen Sans Thai", "IBM Plex Sans Thai", sans-serif;
+  font-weight: 500;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+}
+.pc-show-label {
+  position: absolute;
+  overflow: hidden;
+  padding: 2px 14px;
+  background: #fffdf6;
+  box-shadow: 0 2px 8px rgb(51 40 21 / 0.25);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.pc-show-summary {
+  position: absolute;
+  top: 4%;
+  right: 0;
+  left: 0;
+  font-size: 18px;
+  text-align: center;
+  pointer-events: none;
+}
+.pc-show-summary b {
+  display: block;
+  font-family: "Chonburi", serif;
+  font-size: clamp(30px, 5.5vh, 56px);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pc-shots .th-cover,
   .pc-front,
