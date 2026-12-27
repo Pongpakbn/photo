@@ -14,7 +14,7 @@ import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
 
-const HALVES = [MONTHS.slice(0, 6), MONTHS.slice(6)]
+const STRIPS = [MONTHS.slice(0, 4), MONTHS.slice(4, 8), MONTHS.slice(8)]
 
 export default function Year({ year, color, places, thumbUrls, onPlay }: YearProps) {
   useFocusMonth(year)
@@ -29,8 +29,8 @@ export default function Year({ year, color, places, thumbUrls, onPlay }: YearPro
       <div className="fm-table">
         <div className="fm-year">
           <YearTitle year={year} color={color} />
-          {/* ร้านล้างตัดฟิล์มเส้นละ 6 เฟรม 12 เดือนจึงพอดีสองเส้น */}
-          {HALVES.map((months) => (
+          {/* ฟิล์มเส้นละ 4 เฟรม 12 เดือนเป็นสามเส้น */}
+          {STRIPS.map((months) => (
             <div key={months[0]} className="fm-cut">
               <div aria-hidden className="fm-reel" />
               {months.map((month) => (
@@ -85,7 +85,7 @@ function Month({ year, month, places, thumbUrls }: { year: number; month: number
       </div>
       <div className="fm-names">
         {named.map((place) => (
-          <Link key={place.id} href={`/${year}/${place.id}`}>
+          <Link key={place.id} href={`/${year}/${place.id}`} title={place.name}>
             <i aria-hidden className="th-dot" style={{ '--c': place.color } as CSSProperties} />
             <span>{place.name}</span>
           </Link>

@@ -273,24 +273,24 @@
   width: calc(var(--u) * 127.6);
 }
 
-/* หน้าปี: --cell คือความกว้างหนึ่งเดือน พอดีจอทั้งกว้างและสูงโดยไม่ต้องเลื่อน */
+/* หน้าปี: สามเส้น เส้นละสี่เดือน --cell คือความกว้างหนึ่งเดือน พอดีจอที่ 1440x900 ขึ้นไป จอเตี้ยกว่านั้นเลื่อนลง */
 .fm-year {
-  --cell: max(150px, min(90vw / 6, (100dvh - 405px) / 1.564));
+  --cell: max(230px, min(22.5vw, ((100dvh - 296px) / 3 * 0.81 - 44px) * 2.1));
   --fw: calc(var(--cell) * 0.95);
-  --fh: calc(var(--fw) / 1.5);
+  --fh: calc(var(--fw) / 2);
   --h: calc((var(--fh) + 44px) / 0.81);
-  --p: calc(var(--cell) / 8);
-  width: calc(var(--cell) * 6);
+  --p: calc(var(--cell) / 10); /* หารลงตัว รูหนามเตยจึงต่อเนื่องข้ามเฟรม */
+  width: calc(var(--cell) * 4);
   margin: auto;
-  padding-bottom: 16px;
+  padding-bottom: 8px;
 }
 .fm-year .th-year-title {
-  margin: 14px 0 10px;
+  margin: 0 0 6px;
 }
 .fm-cut {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   justify-items: center;
 }
 .fm-cut > .fm-reel {
@@ -354,12 +354,16 @@
 }
 .fm-names {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: 52px;
-  padding: calc((var(--h) - var(--fh)) / 2 + 6px) 2px 12px;
-  font-size: 15px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 10px;
+  min-height: 36px;
+  padding: calc((var(--h) - var(--fh)) / 2 + 6px) 2px 4px;
+  font-size: 14px;
   font-weight: 600;
+}
+.fm-names .th-dot {
+  margin-right: 5px;
 }
 .fm-names a {
   display: flex;
@@ -382,6 +386,9 @@
   }
   .fm-cut + .fm-cut {
     animation-delay: 0.09s;
+  }
+  .fm-cut + .fm-cut + .fm-cut {
+    animation-delay: 0.18s;
   }
 }
 @media (prefers-reduced-motion: reduce) {
