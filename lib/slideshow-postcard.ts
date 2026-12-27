@@ -2,16 +2,12 @@
 // เป็น pure function ทุกท่าคำนวณจากเวลา ขนาดเป็น px ของจอที่ส่งเข้ามา
 import type { Slide } from './slideshow'
 import { segmentAt, toTimeline, type Segment, type Timeline } from './slideshow-timeline'
+import { clamp, ease, lerp, readTime, spreadPhotos, SPREAD_MOVE, STAGGER } from './slideshow-spread'
 import { jitter } from './slideshow-table'
-import { countLetters } from './thai-date'
 
-export const SPREAD_LIMIT = 24 // แผ่ทีละใบได้ไม่เกินเท่านี้ เกินแล้วหลายที่แผ่เป็นกอง ที่เดียวเลือกกระจาย
 export const MOVE = 0.85 // วินาทีที่การ์ดใช้เลื่อนเข้าหรือเลื่อนไปกอง
 export const LEAD = 0.5 // การ์ดใบแรกรอก่อนเลื่อนเข้า เบราว์เซอร์สะดุดตอนวาดครั้งแรกจะได้ไม่เห็นเป็นการกระตุก
 export const PILE_DEPTH = 5 // ใบในกองที่ยังวาดอยู่ ใบที่ลึกกว่านี้ถูกบังหมดแล้ว
-const SPREAD_MOVE = 1.2
-const STAGGER = 0.03
-const PILE_TOP = 3 // ใบต่อกองในภาพรวมแบบกอง
 const FLIP_AT = 1.6
 const FLIP_TIME = 0.8
 
@@ -33,20 +29,6 @@ export type View = { width: number; height: number }
 export type CardSize = { w: number; h: number; pic: { w: number; h: number }; pad: number; band: number }
 export type Pose = { x: number; y: number; scale: number; rotate: number; opacity: number; turn: number } // x, y คือกลางการ์ด
 
-const clamp = (x: number) => Math.min(1, Math.max(0, x))
-const lerp = (a: number, b: number, k: number) => a + (b - a) * k
-function ease(x: number): number {
-  const t = clamp(x)
-  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
-}
-const readTime = (text: string | undefined, most: number) => (text ? Math.min(most, countLetters(text) * 0.025) : 0)
-
-// เลือก count ตัวกระจายตลอดรายการ คงลำดับ
-function sample<T>(items: T[], count: number): T[] {
-  if (items.length <= count) return items
-  return Array.from({ length: count }, (_, at) => items[Math.round((at * (items.length - 1)) / (count - 1))])
-}
-
 export function buildPostcards(slides: Slide[]): PostcardScene {
   const cards: PostCard[] = []
   const parts: Pick<Segment, 'kind' | 'slide' | 'duration'>[] = []
@@ -67,10 +49,8 @@ export function buildPostcards(slides: Slide[]): PostcardScene {
   parts.push({ kind: 'end', duration: 4.6 })
 
   const photos = cards.flatMap((card, index) => (card.kind === 'photo' ? [index] : []))
-  const isPiles = slides.length > SPREAD_LIMIT && place > 0
-  const groups = isPiles
-    ? Array.from({ length: place + 1 }, (_, at) => sample(photos.filter((index) => cards[index].place === at), PILE_TOP))
-    : sample(photos, SPREAD_LIMIT).map((index) => [index])
+  const { isPiles, groups: byPhoto } = spreadPhotos(slides)
+  const groups = byPhoto.map((group) => group.map((slide) => photos[slide])) // ลำดับรูปเป็นลำดับการ์ด
 
   const timeline = toTimeline(parts)
   // กดข้ามไปลงตอนการ์ดเข้าที่แล้ว หยุดอยู่ก็เห็นใบนั้นเลย ภาพรวมรอช่องสุดท้ายบินถึง

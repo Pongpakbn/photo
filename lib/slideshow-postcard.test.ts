@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Slide } from './slideshow'
-import { buildPostcards, cardSize, MOVE, poseAt, shownCards, SPREAD_LIMIT } from './slideshow-postcard'
+import { buildPostcards, cardSize, MOVE, poseAt, shownCards } from './slideshow-postcard'
+import { SPREAD_LIMIT } from './slideshow-spread'
 import { segmentAt, stepTime } from './slideshow-timeline'
 
 const view = { width: 1440, height: 900 }
