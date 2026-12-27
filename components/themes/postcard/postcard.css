@@ -1,63 +1,60 @@
 /* ธีมโปสการ์ด ถอดจาก docs/design/a.html ชื่อคลาสขึ้นต้น pc- */
 
-/* หน้าแรก: โปสการ์ดซ้าย 58% รายการปีขวา */
+/* หน้าแรก: โปสการ์ดสองใบซ้อนของวันนี้อยู่บน ปีเป็นแสตมป์เรียงแถวอยู่ล่าง */
 .pc-home {
-  display: grid;
-  grid-template-columns: 58% minmax(0, 1fr);
-  align-items: center;
-  gap: 7%;
-  min-height: 70vh;
-  margin: 2.5vh 5.5% 0;
+  margin: 0 5.5%;
 }
-.pc-home-solo {
-  grid-template-columns: minmax(0, 560px);
-  justify-content: center;
-}
-.pc-memory h1 {
-  font-size: clamp(38px, 4vw, 68px);
-  line-height: 1.45;
-}
-.pc-memory {
-  min-width: 0;
-}
-.pc-card {
+.pc-today {
   position: relative;
-  width: 95%;
-  margin: 3vh 0 2vh;
-  padding: 14px 14px 30px;
+  height: clamp(340px, 47vh, 560px);
+  margin-top: 26px;
+}
+.pc-front,
+.pc-behind {
+  position: absolute;
   background: var(--color-print);
   color: var(--color-on-print);
-  box-shadow: 0 14px 23px rgb(25 37 30 / 0.22);
-  rotate: -3deg;
+  box-shadow: 0 10px 22px rgb(51 40 21 / 0.18);
+}
+.pc-front {
+  z-index: 2;
+  top: 0;
+  left: 1%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 56%;
+  height: 97%;
+  padding: 12px 12px 0;
+  rotate: -1.6deg;
   transition: rotate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.pc-card:hover,
-.pc-card:focus-within {
+.pc-front:hover,
+.pc-front:focus-within {
   rotate: 0deg;
+}
+.pc-front .time-pair-stage {
+  height: 100%;
 }
 .pc-picture {
   display: block;
-  height: 45vh;
-  min-height: 260px;
+  min-height: 0;
+  overflow: hidden;
 }
-.pc-picture .time-pair-stage {
-  height: 100%;
+.th-page .pc-sides {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  font-size: 15px;
+  line-height: 1.4;
 }
-.pc-sides {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 8px 0 -18px;
-}
-.pc-sides a {
+.pc-sides > * {
   display: flex;
   align-items: center;
-  gap: 8px;
   min-width: 0;
-  min-height: 44px;
   overflow-wrap: anywhere;
 }
-.pc-sides a + a {
+.pc-sides > * + * {
   justify-content: flex-end;
   text-align: right;
 }
@@ -65,73 +62,109 @@
   display: block;
   color: var(--color-on-print-muted);
 }
-.pc-sides .th-dot {
-  flex: none;
+.pc-behind {
+  top: 5%;
+  right: 1%;
+  bottom: 0;
+  left: 38%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.4% 3.2% 2% 22%;
+  rotate: 1.1deg;
 }
 .pc-stamp {
-  position: absolute;
-  top: -46px;
-  right: -40px;
-  width: 190px;
+  flex: none;
+  align-self: flex-end;
+  width: clamp(150px, 14vw, 230px);
   color: var(--color-accent);
   font-family: var(--font-sans);
   font-weight: 600;
-  pointer-events: none;
-  rotate: 14deg;
+  rotate: 8deg;
 }
-.pc-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 95%;
-  min-height: 44px;
+.pc-behind h1 {
+  font-size: clamp(32px, 3vw, 54px);
+  line-height: 1.4;
+}
+.pc-behind p {
+  border-bottom: 1px solid var(--color-line);
+  padding: 5px 0;
   overflow-wrap: anywhere;
 }
-.pc-tag {
-  color: var(--color-accent);
-  font-family: var(--font-sans) !important;
-  font-size: 16px;
-  font-weight: 600 !important;
-  letter-spacing: 1px;
+.pc-behind .th-button {
+  font-weight: 600;
 }
-.pc-year {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid var(--color-line);
+
+.pc-shelf {
+  padding: 26px 0 20px;
+}
+.pc-shelf .th-section h2 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+}
+.pc-shelf .th-empty {
+  margin-bottom: 20px;
+}
+.pc-years {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 26px;
+  margin-top: 10px;
 }
 .pc-year > a {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 24px;
-  min-width: 0;
-  padding: 16px 4px;
-}
-.pc-year b {
-  font-family: var(--font-display);
-  font-size: 38px;
-  font-weight: 400;
-}
-.pc-year > a .th-ic {
-  margin-left: auto;
-}
-.pc-mini {
   display: block;
-  flex: none;
-  width: 96px;
-  height: 68px;
-  border: 5px solid var(--color-print);
-  background: var(--color-stage-edge);
-  box-shadow: 0 3px 10px rgb(0 0 0 / 0.14);
-  rotate: 5deg;
-  transition: rotate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), scale 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  filter: drop-shadow(0 1px 1px rgb(51 40 21 / 0.24)) drop-shadow(0 6px 10px rgb(51 40 21 / 0.12));
+  transition: transform 0.25s;
 }
-.pc-year > a:hover .pc-mini,
-.pc-year > a:focus-visible .pc-mini {
-  rotate: -7deg;
-  scale: 1.12;
+.pc-year > a:hover {
+  transform: translateY(-6px) rotate(-1deg);
+}
+/* ขอบฟันแสตมป์ เจาะรูตามแนวขอบด้วย mask */
+.pc-perf {
+  --r: 4.5px;
+  display: block;
+  padding: 12px 12px 6px;
+  background: var(--color-print);
+  color: var(--color-on-print);
+  mask:
+    radial-gradient(var(--r), #0000 96%, #000) calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)) round,
+    linear-gradient(#000 0 0) content-box;
+}
+.pc-year-photo {
+  display: block;
+  height: clamp(100px, 14.5vh, 180px);
+  overflow: hidden;
+  background: var(--color-stage-edge);
+}
+.pc-perf b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2vw, 34px);
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
+}
+.pc-year .th-year-color {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+/* จอเตี้ย: ย่อตราประทับกับหัวเรื่องให้อยู่ในการ์ด */
+@media (max-height: 780px) {
+  .pc-stamp {
+    width: 130px;
+  }
+  .pc-behind h1 {
+    font-size: 30px;
+  }
+  .pc-behind p {
+    padding: 2px 0;
+  }
+  .pc-shelf {
+    padding-top: 18px;
+  }
 }
 
 /* หน้าปี: โปสการ์ดพับสามแถบ แถบละสี่เดือน ความสูงการ์ดพอดีจอที่ 1440x900 ขึ้นไป จอเตี้ยเลื่อนลงได้ */
@@ -325,8 +358,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pc-shots .th-cover,
-  .pc-card,
-  .pc-mini {
+  .pc-front,
+  .pc-year > a {
     transition: none;
   }
 }

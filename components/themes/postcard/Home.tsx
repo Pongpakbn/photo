@@ -12,21 +12,23 @@ import type { HomeProps, MemoryPhoto, PairPhoto } from '@/lib/themes'
 import { useYearWindow } from '@/lib/use-year-window'
 import Stamp from './Stamp'
 
-const YEARS_PER_PAGE = 4
+const YEARS_PER_PAGE = 5
 
 export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColors, onPickYearColor, backupPanel, themePicker }: HomeProps) {
-  const { containerRef, onKeyDown, ...list } = useYearWindow(years, YEARS_PER_PAGE, 'y')
+  const { containerRef, onKeyDown, ...list } = useYearWindow(years, YEARS_PER_PAGE)
 
   return (
     <main className="th-page">
       <ThemeHeader actions={themePicker} add="/add" />
-      <div className={memory || isEmpty ? 'pc-home' : 'pc-home pc-home-solo'}>
-        {memory && <Card {...memory} pair={pair} />}
-        {isEmpty && <EmptyBook />}
-        <section aria-labelledby="pc-years">
-          <h2 id="pc-years" className="pc-tag">
-            เลือกปี
-          </h2>
+      <div className="pc-home">
+        {memory && <Today {...memory} pair={pair} />}
+        <section aria-labelledby="pc-years" className="pc-shelf">
+          {isEmpty && <EmptyBook />}
+          <div className="th-section">
+            <h2 id="pc-years">เลือกปี</h2>
+            <small>{isEmpty ? 'ยังว่างอยู่' : `${years.length} ปี`}</small>
+            <YearArrows window={list} />
+          </div>
           <div ref={containerRef} onKeyDown={onKeyDown} className="pc-years">
             {list.shown.map(({ year, places }) => {
               const cover = yearCoverPhoto(places)
@@ -35,17 +37,17 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
               return (
                 <div key={year} className="pc-year">
                   <Link href={`/${year}`} data-year-link={year} aria-label={`เปิดเล่มปี ${year} มี ${places.length} สถานที่`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
-                    <span className="pc-mini">{url && <img src={url} alt="" className="th-cover" />}</span>
-                    <b>{year}</b>
-                    <Icon name="arrow" />
+                    <span className="pc-perf">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
+                      <span className="pc-year-photo">{url && <img src={url} alt="" className="th-cover" />}</span>
+                      <b>{year}</b>
+                    </span>
                   </Link>
-                  {color && <YearColorButton year={year} color={color} onPick={(next) => onPickYearColor(year, next)} isCompact />}
+                  {color && <YearColorButton year={year} color={color} onPick={(next) => onPickYearColor(year, next)} />}
                 </div>
               )
             })}
           </div>
-          <YearArrows window={list} isVertical />
         </section>
       </div>
       <div className="th-backup">{backupPanel}</div>
@@ -53,54 +55,67 @@ export default function Home({ years, isEmpty, thumbUrls, memory, pair, yearColo
   )
 }
 
-// โปสการ์ดของวันนี้ แบบคู่ใช้การ์ดใบเดียวกันใส่คู่เวลา สองคำบรรยายอยู่บนขอบกระดาษ
-function Card({ pair, ...memory }: MemoryPhoto & { pair?: PairPhoto }) {
+// โปสการ์ดสองใบซ้อนกัน ใบหน้าเป็นรูป (หรือคู่เวลา) ใบหลังมีตราประทับกับคำบรรยาย
+function Today({ pair, ...memory }: MemoryPhoto & { pair?: PairPhoto }) {
   const { place, photo, label, url } = memory
   const sides = pair && pairSides(memory, pair)
 
   return (
-    <section aria-labelledby="pc-today" className="pc-memory">
-      <h1 id="pc-today">วันนี้ในสมุด</h1>
-      <div className="pc-card">
+    <section aria-labelledby="pc-today" className="pc-today">
+      <div className="pc-front">
         {sides ? (
-          <div className="pc-picture">
+          <>
             <TimePair left={sides[0]} right={sides[1]} />
-          </div>
+            <div className="pc-sides">
+              {sides.map((side) => (
+                <Link key={side.photo.id} href={side.href}>
+                  <i aria-hidden className="th-dot" style={{ '--c': side.place.color } as CSSProperties} />
+                  <span>
+                    {side.place.name}
+                    <small>
+                      {side.time} · {side.date}
+                    </small>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </>
         ) : (
-          <Link href={photoHref(place, photo.id)} className="pc-picture" aria-label={memoryName(memory)}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
-            <img src={url} alt="" className="th-cover" />
-          </Link>
-        )}
-        {sides && (
-          <div className="pc-sides">
-            {sides.map((side) => (
-              <Link key={side.photo.id} href={side.href}>
-                <i aria-hidden className="th-dot" style={{ '--c': side.place.color } as CSSProperties} />
+          <>
+            <Link href={photoHref(place, photo.id)} className="pc-picture" aria-label={memoryName(memory)}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL */}
+              <img src={url} alt="" className="th-cover" />
+            </Link>
+            <p className="pc-sides">
+              <span>
+                <i aria-hidden className="th-dot" style={{ '--c': place.color } as CSSProperties} />
                 <span>
-                  {side.place.name}
-                  <small>
-                    {side.time} · {side.date}
-                  </small>
+                  {place.name}
+                  <small>{photoDate(photo, place)}</small>
                 </span>
-              </Link>
-            ))}
-          </div>
+              </span>
+            </p>
+          </>
         )}
-        <Stamp name={place.name} date={photoDate(photo, place)} />
       </div>
-      {sides ? (
-        <p className="pc-line">
-          {label} · {pairGapText(pair.minutes)}
-        </p>
-      ) : (
-        <Link href={photoHref(place, photo.id)} className="pc-line">
-          <span>
+      <div className="pc-behind">
+        <Stamp name={place.name} date={photoDate(photo, place)} />
+        <div>
+          <h1 id="pc-today">วันนี้ในสมุด</h1>
+          <p>
             {label} · {place.name}
-          </span>
-          <Icon name="arrow" />
-        </Link>
-      )}
+          </p>
+          {sides && (
+            <p>
+              <b>{pairGapText(pair.minutes)}</b>
+            </p>
+          )}
+          <Link href={photoHref(place, photo.id)} className="th-button">
+            พลิกการ์ดดู
+            <Icon name="arrow" />
+          </Link>
+        </div>
+      </div>
     </section>
   )
 }
