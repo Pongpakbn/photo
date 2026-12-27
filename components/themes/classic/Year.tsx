@@ -14,6 +14,7 @@ import type { PlaceWithPhotos } from '@/lib/store'
 import { MONTH_NAMES } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
 import { usePagesPerView } from '@/lib/use-pages-per-view'
+import { BOOK_HREF } from '@/lib/routes'
 
 const MONTHS_PER_SPREAD = 4
 const SPREAD_LABELS = ['ม.ค.–เม.ย.', 'พ.ค.–ส.ค.', 'ก.ย.–ธ.ค.']
@@ -178,7 +179,7 @@ function YearBoard({ year, color, places, onPlay }: Omit<YearProps, 'thumbUrls'>
           animate={{ opacity: isOpen ? 0 : 1 }}
           transition={{ duration: 0.15 }}
         >
-          <Link href="/" className="text-link">
+          <Link href={BOOK_HREF} className="text-link">
             <span aria-hidden>‹</span> กลับไปชั้นสมุด
           </Link>
           <h1 className="order-first w-full text-center font-display text-[40px] leading-[1.3] md:order-none md:w-auto" style={{ color: asTextColor(color) }}>{year}</h1>

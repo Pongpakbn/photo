@@ -1,0 +1,53 @@
+'use client'
+
+import Link from 'next/link'
+import type { ReactNode } from 'react'
+import HomeHeader from '@/components/HomeHeader'
+import HomeSpace from '@/components/HomeSpace'
+import { useThemeState } from '@/components/ThemeProvider'
+import { BOOK_HREF } from '@/lib/routes'
+import { THEMES } from '@/lib/themes'
+
+// หน้าแรกบนจอกว้าง: เห็นหน้าตาทุกแบบเป็นตาราง เพิ่มกี่แบบก็เรียงต่อไปได้ กดโลโก้จากที่ไหนก็กลับมาที่นี่
+export default function Gallery({ backupPanel }: { backupPanel: ReactNode }) {
+  const { chosenId, select } = useThemeState()
+
+  return (
+    <>
+      <HomeHeader />
+      <main className="mx-auto flex min-h-dvh max-w-[1440px] flex-col gap-8 px-[5%] pb-10">
+        <HomeSpace />
+        <section aria-labelledby="gallery-title" className="flex flex-col gap-5">
+          <div className="text-center">
+            <h1 id="gallery-title" className="font-display text-[28px]">
+              เลือกหน้าตาที่จะเปิดดู
+            </h1>
+            <p className="text-muted">รูปชุดเดียวกันทุกแบบ เพิ่มครั้งเดียวดูได้หมด</p>
+          </div>
+          <ul className="grid grid-cols-2 gap-6 xl:grid-cols-4">
+            {THEMES.map((theme) => (
+              <li key={theme.id}>
+                {/* หน้าสมุดรอจนธีมที่กดโหลดเสร็จ โหลดไม่สำเร็จก็ใช้ตัวเดิมและบอกผู้ใช้ */}
+                <Link
+                  href={BOOK_HREF}
+                  onClick={() => select(theme.id)}
+                  // คลิกกลางเปิดแท็บใหม่ไม่เรียก onClick ต้องจำที่เลือกไว้ให้แท็บนั้นด้วย
+                  onAuxClick={(event) => event.button === 1 && select(theme.id)}
+                  className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-3 text-center font-medium shadow-button transition-transform hover:-translate-y-1 focus-visible:outline-3 focus-visible:outline-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- ภาพตัวอย่างคงที่ ไม่ต้องย่อ */}
+                  <img src={theme.preview} alt="" width={640} height={400} className="h-auto w-full rounded-lg border border-line" />
+                  <span className="text-[18px]">
+                    {theme.name}
+                    {theme.id === chosenId && <span className="ml-2 text-[14px] font-normal text-muted">ใช้ล่าสุด</span>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div className="mt-auto">{backupPanel}</div>
+      </main>
+    </>
+  )
+}

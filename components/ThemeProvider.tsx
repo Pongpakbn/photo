@@ -8,7 +8,7 @@ type ThemeState = {
   theme?: ThemeComponents // ยังไม่มีคือยังไม่รู้ธีมหรือกำลังโหลด หน้าต้องว่างไว้ก่อน
   chosenId: ThemeId
   shownId?: ThemeId // ตัวที่เห็นอยู่จริง ต่างจาก chosenId เมื่อใช้ธีมสำรอง
-  isWide: boolean
+  isWide?: boolean // ยังไม่มีคือยังไม่รู้ความกว้างจอ
   pendingId?: ThemeId
   select: (id: ThemeId) => void
 }
@@ -129,7 +129,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
         theme: shown?.theme,
         chosenId: chosenId ?? DEFAULT_THEME_ID,
         shownId: shown?.id,
-        isWide: isWide ?? false,
+        isWide: isWide ?? undefined,
         pendingId,
         select,
       }}

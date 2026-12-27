@@ -22,6 +22,7 @@ import { useAutoFill } from '@/lib/use-auto-fill'
 import { useDraftPhotos, type DraftPhoto } from '@/lib/use-draft-photos'
 import { LEAVE_QUESTION, useLeaveGuard } from '@/lib/use-leave-guard'
 import { usePhotoUrls } from '@/lib/use-photo-urls'
+import { BOOK_HREF } from '@/lib/routes'
 
 const FIRST_YEAR = 1990
 const FIELD = 'h-[50px] w-full rounded-md border border-field bg-surface px-3'
@@ -84,7 +85,7 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
       ? `/${queryYear ?? today.getFullYear()}?m=${queryMonth}`
       : queryYear
         ? `/${queryYear}`
-        : '/'
+        : BOOK_HREF
 
   function edit<T>(setValue: (value: T) => void, value: T) {
     setValue(value)

@@ -4,7 +4,6 @@ import Link from 'next/link'
 import Icon from '@/components/Icon'
 import Logo from '@/components/Logo'
 import SearchButton from '@/components/SearchButton'
-import ThemeSwitcher from '@/components/ThemeSwitcher'
 
 // ขนาดและฟอนต์กำหนดตายตัว ไม่ตามธีม สลับหน้าตาแล้วทุกอย่างอยู่ที่เดิม เปลี่ยนแค่สี
 const BUTTON = 'inline-flex min-h-12 items-center gap-2 whitespace-nowrap rounded-xl px-4 font-medium focus-visible:outline-3 focus-visible:outline-ink'
@@ -16,7 +15,6 @@ export default function HomeHeader() {
       <Link href="/" className="inline-flex min-h-11 flex-none items-center">
         <Logo />
       </Link>
-      <ThemeSwitcher />
       <div className="flex flex-none items-center gap-3">
         <SearchButton className={`${BUTTON} border border-line bg-paper`} />
         <Link href="/add" className={`${BUTTON} bg-primary text-on-primary`}>

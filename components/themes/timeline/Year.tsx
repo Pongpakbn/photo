@@ -13,6 +13,7 @@ import { MONTH_NAMES, shortDate } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
+import { BOOK_HREF } from '@/lib/routes'
 
 const firstDay = (place: PlaceWithPhotos) => {
   const takenAt = earliestTakenAt(place.photos)
@@ -27,7 +28,7 @@ export default function Year({ year, color, places, thumbUrls, onPlay, allYears 
   return (
     <main className="th-page">
       <ThemeHeader
-        back={isComparing ? { href: `/${year}?m=${compare}`, label: String(year) } : { href: '/', label: 'เลือกปี' }}
+        back={isComparing ? { href: `/${year}?m=${compare}`, label: String(year) } : { href: BOOK_HREF, label: 'เลือกปี' }}
         actions={onPlay && <SlideshowButton className="th-button" onClick={onPlay} />}
         add={`/add?year=${year}`}
       />

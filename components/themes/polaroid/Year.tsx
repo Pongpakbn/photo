@@ -11,6 +11,7 @@ import { useFocusMonth } from '@/lib/use-focus-month'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
 import Wall from './Wall'
 import { Hanger, Wire } from './Wire'
+import { BOOK_HREF } from '@/lib/routes'
 
 const ROPES = [MONTHS.slice(0, 4), MONTHS.slice(4, 8), MONTHS.slice(8)]
 const PRINT = 0.55 // ส่วนของช่องที่เป็นรูป ที่เหลือเป็นชื่อ ตรงกับคอลัมน์ของ .pl-months .pl-hanger
@@ -21,7 +22,7 @@ export default function Year({ year, color, places, thumbUrls, onPlay }: YearPro
   useFocusMonth(year)
 
   return (
-    <Wall back={{ href: '/', label: 'เลือกปี' }} actions={onPlay && <SlideshowButton className="pl-button" onClick={onPlay} />} add={`/add?year=${year}`}>
+    <Wall back={{ href: BOOK_HREF, label: 'เลือกปี' }} actions={onPlay && <SlideshowButton className="pl-button" onClick={onPlay} />} add={`/add?year=${year}`}>
       <YearTitle year={year} color={color} classes={TITLE} />
       {ROPES.map((months) => (
         <Wire key={months[0]} className="pl-months">

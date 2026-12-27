@@ -3,6 +3,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import BackupPanel from '@/components/BackupPanel'
+import Gallery from '@/components/Gallery'
 import HomeHeader from '@/components/HomeHeader'
 import { useThemeState } from '@/components/ThemeProvider'
 import { localDate, pickMemory } from '@/lib/memory'
@@ -10,9 +11,9 @@ import { getViewCounts, getYearColor, listYears, setYearColor } from '@/lib/stor
 import { pickPair } from '@/lib/time-pair'
 import { usePhotoUrlCache } from '@/lib/use-photo-urls'
 
-// ชั้นโหลดข้อมูลของหน้าแรก หน้าตาอยู่ที่ Home ของธีม
-export default function Shelf() {
-  const { theme } = useThemeState()
+// ชั้นโหลดข้อมูลของหน้าสมุด หน้าตาอยู่ที่ Home ของธีม ส่วน gallery คือหน้าแรกของแอป จอกว้างแสดงหน้ารวมเทมเพลต
+export default function Shelf({ gallery = false }: { gallery?: boolean }) {
+  const { theme, isWide, pendingId } = useThemeState()
   // จำวันไว้ตั้งแต่เปิดหน้า รูปจะได้ไม่เปลี่ยนกลางคันตอนข้ามเที่ยงคืน
   const [today] = useState(() => localDate(new Date()))
   const years = useLiveQuery(listYears)
@@ -35,8 +36,14 @@ export default function Shelf() {
   const { urls: memoryUrls } = usePhotoUrlCache(wanted, 'full')
   const { urls: thumbUrls } = usePhotoUrlCache(theme && years ? theme.homeThumbIds(years) : undefined, 'thumb')
   // แถบหัวอยู่นอกธีม ระหว่างโหลดหน้าตาใหม่จึงไม่หายและไม่ขยับ
-  if (!years) return <main className="min-h-dvh" />
-  if (!theme || !memoryUrls || !thumbUrls)
+  if (!years || (gallery && isWide === undefined)) return <main className="min-h-dvh" />
+  const placeCount = years.reduce((sum, item) => sum + item.places.length, 0)
+  const photoCount = years.reduce((sum, item) => sum + item.places.reduce((total, place) => total + place.photos.length, 0), 0)
+  const backupPanel = <BackupPanel years={years.map((item) => item.year)} placeCount={placeCount} photoCount={photoCount} />
+  // จอเล็กมีหน้าตาเดียว จึงเข้าสมุดเลย
+  if (gallery && isWide) return <Gallery backupPanel={backupPanel} />
+  // รอธีมที่เพิ่งกดเลือกให้เสร็จก่อน จะได้ไม่เห็นหน้าตาเก่าแวบหนึ่ง
+  if (!theme || pendingId || !memoryUrls || !thumbUrls)
     return (
       <>
         <HomeHeader />
@@ -47,9 +54,6 @@ export default function Shelf() {
   const memory = picked && memoryUrl ? { ...picked, url: memoryUrl } : undefined
   const pairUrl = match && memoryUrls[match.photo.id]
   const pair = memory && match && pairUrl ? { ...match, url: pairUrl } : undefined
-
-  const placeCount = years.reduce((sum, item) => sum + item.places.length, 0)
-  const photoCount = years.reduce((sum, item) => sum + item.places.reduce((total, place) => total + place.photos.length, 0), 0)
 
   return (
     <>
@@ -62,7 +66,7 @@ export default function Shelf() {
       pair={pair}
       yearColors={yearColors ?? {}}
       onPickYearColor={setYearColor}
-      backupPanel={<BackupPanel years={years.map((item) => item.year)} placeCount={placeCount} photoCount={photoCount} />}
+      backupPanel={backupPanel}
       />
     </>
   )

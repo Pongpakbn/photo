@@ -1,6 +1,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import { ask, type Question } from '@/lib/ask'
+import { BOOK_HREF } from '@/lib/routes'
 
 // ปิดแท็บหรือรีเฟรช เบราว์เซอร์บังคับใช้กล่องของตัวเอง กล่องนี้ใช้ได้เฉพาะตอนไปหน้าอื่นในแอป
 export const LEAVE_QUESTION: Question = {
@@ -40,7 +41,7 @@ export function useLeaveGuard(isDirty: boolean) {
       if (!(await ask(LEAVE_QUESTION)) || removeGuard.current !== remove) return
       remove()
       // เปิดหน้านี้เป็นหน้าแรกของแท็บ ไม่มีที่ให้ถอย ไปหน้าแรกแทน
-      const timer = window.setTimeout(() => router.replace('/'), 300)
+      const timer = window.setTimeout(() => router.replace(BOOK_HREF), 300)
       for (const type of ['popstate', 'pagehide']) window.addEventListener(type, () => clearTimeout(timer), { once: true })
       window.history.go(-2)
     }

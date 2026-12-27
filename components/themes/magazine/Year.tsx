@@ -13,6 +13,7 @@ import { MONTH_NAMES } from '@/lib/thai-date'
 import type { YearProps } from '@/lib/themes'
 import { useFocusMonth } from '@/lib/use-focus-month'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
+import { BOOK_HREF } from '@/lib/routes'
 
 const LINKS = { list: 'mz-places', link: 'mz-place', dot: 'th-dot', more: 'th-button th-more' }
 
@@ -22,7 +23,7 @@ export default function Year({ year, color, places, thumbUrls, onPlay }: YearPro
   return (
     <main className="th-page">
       <ThemeHeader
-        back={{ href: '/', label: 'เลือกปี' }}
+        back={{ href: BOOK_HREF, label: 'เลือกปี' }}
         actions={onPlay && <SlideshowButton className="th-button" onClick={onPlay} />}
         add={`/add?year=${year}`}
       />
