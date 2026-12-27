@@ -65,3 +65,27 @@ export function usePhotoUrlCache(photoIds: string[] | undefined, size: 'full' | 
 
   return { urls: loaded?.urls, isCurrent: loaded !== undefined && loaded.key === key }
 }
+
+// รูปเต็มของใบที่แสดงใหญ่ใบเดียว รูปที่ยังไม่บันทึกส่ง blob มา รูปที่บันทึกแล้วอ่านจากฐานข้อมูล
+// คืน undefined ระหว่างรอ และคืน object URL เมื่อเปลี่ยนใบ
+export function useFullPhotoUrl(photoId: string | undefined, blob?: Blob): string | undefined {
+  const [loaded, setLoaded] = useState<{ id: string; url: string }>()
+
+  useEffect(() => {
+    if (!photoId) return
+    let isCancelled = false
+    let url: string | undefined
+    Promise.resolve(blob ?? getPhotoBlobs([photoId], 'full').then((blobs) => blobs[photoId])).then((full) => {
+      if (isCancelled || !full) return
+      url = URL.createObjectURL(full)
+      setLoaded({ id: photoId, url })
+    })
+    return () => {
+      isCancelled = true
+      if (url) URL.revokeObjectURL(url)
+      setLoaded(undefined) // URL ที่คืนแล้วห้ามถูกใช้อีกตอนสลับกลับมาใบเดิมเร็วๆ
+    }
+  }, [photoId, blob])
+
+  return loaded && loaded.id === photoId ? loaded.url : undefined
+}

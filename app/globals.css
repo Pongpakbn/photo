@@ -75,6 +75,11 @@
   font-family: var(--font-sans);
 }
 
+/* หน้าเพิ่มและแก้ไขมีแถบปุ่มติดขอบล่าง ช่องที่โฟกัสต้องเลื่อนมาอยู่เหนือแถบ */
+html:has(.add-page) {
+  scroll-padding-bottom: 128px;
+}
+
 /* ปุ่มรูป (data-photo-id) มีคำบรรยายอยู่ข้างใน ใช้ฟอนต์ของธีม
    อยู่ใน layer components กับ :where คลาสที่ตั้งฟอนต์เองจึงชนะ ทั้งของธีมและ utility */
 @layer components {

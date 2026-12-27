@@ -6,9 +6,7 @@ import ColorPicker from '@/components/ColorPicker'
 import { MonthPicker, YearPicker } from '@/components/DatePicker'
 import Icon from '@/components/Icon'
 import Logo from '@/components/Logo'
-import PhotoBack from '@/components/PhotoBack'
-import PhotoDetail from '@/components/PhotoDetail'
-import PhotoGrid from '@/components/PhotoGrid'
+import PlacePhotos from '@/components/PlacePhotos'
 import { ask } from '@/lib/ask'
 import type { YearMonth } from '@/lib/auto-fill'
 import { MAX_NAME_LETTERS, MAX_NAME_UNITS } from '@/lib/backup-format'
@@ -42,12 +40,10 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
   const [typedPin, setTypedPin] = useState<string>()
   const [isPinLeft, setIsPinLeft] = useState(false) // ออกจากช่องแล้ว ระหว่างพิมพ์ครั้งแรกยังไม่เตือน
   const [coverPhotoId, setCoverPhotoId] = useState(place?.coverPhotoId)
-  const [selectedId, setSelectedId] = useState<string>()
   const [pickedDate, setPickedDate] = useState<YearMonth>()
   const [isDirty, setIsDirty] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
-  const fileInput = useRef<HTMLInputElement>(null)
   const nameInput = useRef<HTMLInputElement>(null)
   const monthGroup = useRef<HTMLDivElement>(null)
   const pinInput = useRef<HTMLInputElement>(null)
@@ -58,10 +54,7 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
   const leaveTo = useLeaveGuard(isDirty)
 
   const photos: DraftPhoto[] = sortPhotos(draft.photos).map((photo) => ({ ...photo, url: photo.url ?? savedUrls?.[photo.id] }))
-  const selectedIndex = photos.findIndex((photo) => photo.id === selectedId)
-  const selected = photos[selectedIndex]
   const cover = photos.find((photo) => photo.id === coverPhotoId) ?? photos[0]
-  const shown = selected ?? cover // รูปบนการ์ดตัวอย่างทั้งด้านหน้าและด้านหลัง
 
   const today = new Date()
   const fill = useAutoFill({ saved: place, queryYear, queryMonth, typedName, typedPin, pickedDate, photos, coverPhotoId, today })
@@ -123,11 +116,9 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
     editPhotos((current) => movePhoto(current, fromId, toId))
   }
 
-  function removeSelected() {
-    editPhotos((current) => current.filter((photo) => photo.id !== selectedId))
-    if (selectedId === coverPhotoId) setCoverPhotoId(undefined)
-    setSelectedId(undefined)
-    fileInput.current?.focus()
+  function removePhoto(id: string) {
+    editPhotos((current) => current.filter((photo) => photo.id !== id))
+    if (id === coverPhotoId) setCoverPhotoId(undefined)
   }
 
   async function save(event: FormEvent) {
@@ -193,7 +184,7 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
   return (
     // รับไฟล์ที่ลากมาวางได้ทั้งหน้า ไม่อย่างนั้นวางพลาดแล้วเบราว์เซอร์จะเปิดรูปทับหน้านี้
     <main
-      className="add-page min-h-dvh bg-page px-[5%] text-[17px] text-ink"
+      className="add-page flex min-h-dvh flex-col bg-page px-[5%] text-[17px] text-ink"
       onClickCapture={confirmLeave}
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
@@ -208,88 +199,31 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
           กลับ
         </Link>
       </header>
-      <div className="flex flex-col gap-10 py-10 lg:flex-row lg:gap-[7%]">
-        {/* จอเตี้ยเลื่อนตามฟอร์ม ไม่ค้างไว้ ไม่อย่างนั้นเห็นการ์ดด้านหลังไม่ครบ */}
-        <div className="mx-auto flex w-full max-w-[360px] flex-col gap-5 lg:mx-0 lg:w-[34%] lg:self-start [@media(min-width:1024px)_and_(min-height:860px)]:sticky [@media(min-width:1024px)_and_(min-height:860px)]:top-6">
-          <div aria-hidden className="photo-print p-3 pb-0">
-            <div className="aspect-[5/4] bg-stage-edge">
-              {shown?.url && (
-                // eslint-disable-next-line @next/next/no-img-element -- รูปจริงเป็น blob: URL
-                <img src={shown.url} alt="" className="h-full w-full object-cover" />
-              )}
-            </div>
-            <div className="flex min-h-[76px] items-center gap-3 px-1 py-3">
-              <span className="h-3.5 w-3.5 flex-none rounded-full" style={{ backgroundColor: color }} />
-              <span className="min-w-0 flex-1 text-[22px] leading-[1.4] font-semibold wrap-anywhere">{name || 'ชื่อที่'}</span>
-              <span className="flex-none text-[15px] text-on-print-muted">{coverDate(photos.map((photo) => photo.takenAt), year, month)}</span>
-            </div>
-          </div>
+      <form onSubmit={save} className="flex flex-1 flex-col">
+        {/* ซ้ายคือเรื่องของรูป ขวาคือเรื่องของสถานที่ */}
+        <div className="flex flex-col gap-8 py-6 lg:flex-row lg:items-start lg:gap-[4%]">
+          <PlacePhotos
+            photos={photos}
+            coverId={cover?.id}
+            name={name}
+            color={color}
+            dateLabel={coverDate(photos.map((photo) => photo.takenAt), year, month)}
+            isNew={!place}
+            progress={draft.progress}
+            skipped={draft.skipped}
+            onAddFiles={addFiles}
+            onChange={changePhoto}
+            onChangeNote={changeNote}
+            onMove={move}
+            onUseAsCover={(id) => edit(setCoverPhotoId, id)}
+            onRemove={removePhoto}
+            onSortByDate={() => editPhotos((current) => current.map((photo) => ({ ...photo, order: undefined })))}
+          />
 
-          <section aria-labelledby="note-title" className="flex flex-col gap-2">
-            <h2 id="note-title" className="font-medium">
-              {photos.length > 1 ? `หลังรูปที่ ${photos.indexOf(shown) + 1} จาก ${photos.length}` : 'หลังรูป'}
-            </h2>
-            <div className="photo-print h-[280px]">
-              {shown ? (
-                <PhotoBack placeName={trimmedName} takenAt={shown.takenAt} text={shown.note ?? ''} onChange={(note) => changeNote(shown.id, note)} />
-              ) : (
-                <p className="flex h-full items-center justify-center p-6 text-center text-on-print-muted">เพิ่มรูปแล้วเขียนโน้ตหลังรูปได้ตรงนี้</p>
-              )}
-            </div>
-            {photos.length > 1 && <p className="text-[15px] text-muted">กดรูปในช่องรูปเพื่อเปลี่ยนใบ</p>}
-          </section>
-        </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-5">
+            <h1 className="text-[36px] leading-[1.3] font-semibold">{place ? 'แก้ไขสถานที่' : 'เพิ่มสถานที่'}</h1>
 
-        <form onSubmit={save} className="flex min-w-0 flex-1 flex-col gap-6">
-          <h1 className="text-[36px] leading-[1.3] font-semibold">{place ? 'แก้ไขสถานที่' : 'เพิ่มสถานที่'}</h1>
-
-          <section className="flex flex-col gap-3" aria-label="รูป">
-            <h2 className="font-medium">รูป</h2>
-            <PhotoGrid photos={photos} selectedId={selectedId} coverId={cover?.id} onSelect={setSelectedId} onMove={move} />
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex min-h-12 cursor-pointer items-center rounded-button border-2 border-dashed font-ui border-field px-5 font-medium focus-within:outline-3 focus-within:outline-ink">
-                เพิ่มรูป
-                <input
-                  ref={fileInput}
-                  type="file"
-                  multiple
-                  accept="image/*,.heic,.heif"
-                  className="sr-only"
-                  onChange={(event) => {
-                    addFiles(event.target.files)
-                    event.target.value = '' // เลือกไฟล์เดิมซ้ำได้
-                  }}
-                />
-              </label>
-              <span className="text-[15px] text-muted">
-                {!place && photos.length === 0 ? 'หรือลากไฟล์มาวาง แอปจะเติมชื่อเมือง เดือน และตำแหน่งจากรูปให้' : 'หรือลากไฟล์มาวาง'}
-              </span>
-              {photos.some((photo) => photo.order !== undefined) && (
-                <button type="button" className="min-h-11 underline" onClick={() => editPhotos((current) => current.map((photo) => ({ ...photo, order: undefined })))}>
-                  เรียงตามวันที่
-                </button>
-              )}
-            </div>
-            <div aria-live="polite">
-              {isPreparing && <p>กำลังเตรียมรูปที่ {draft.progress.done + 1} จาก {draft.progress.total}</p>}
-              {draft.skipped.length > 0 && <p className="text-danger">เปิดไฟล์เหล่านี้ไม่ได้ จึงข้ามไป: {draft.skipped.join(', ')}</p>}
-            </div>
-            <p className="text-[15px] text-muted">เก็บรูปต้นฉบับไว้ในเครื่องด้วย สมุดเก็บเฉพาะรูปที่ย่อแล้ว</p>
-            {selected && (
-              <PhotoDetail
-                photo={selected}
-                isCover={selected.id === cover?.id}
-                previousId={photos[selectedIndex - 1]?.id}
-                nextId={photos[selectedIndex + 1]?.id}
-                onChange={(changes) => changePhoto(selected.id, changes)}
-                onMove={(toId) => move(selected.id, toId)}
-                onUseAsCover={() => edit(setCoverPhotoId, selected.id)}
-                onRemove={removeSelected}
-              />
-            )}
-          </section>
-
-          <div className="flex max-w-[420px] flex-col gap-2">
+          <div className="flex flex-col gap-2">
             <label className="flex flex-col gap-1.5 font-medium">
               ไปที่ไหนมา
               <input
@@ -355,11 +289,6 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
             )}
           </div>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 font-medium">สีปก</legend>
-            <ColorPicker value={color} onChange={(picked) => edit(setColor, picked)} />
-          </fieldset>
-
           <label className="flex flex-col gap-1.5 font-medium">
             เล่าสั้นๆ
             <textarea
@@ -368,9 +297,16 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
               value={story}
               placeholder="วันนั้นเกิดอะไรขึ้นบ้าง"
               onChange={(event) => edit(setStory, event.target.value)}
+              // เบราว์เซอร์เลื่อนแค่ให้เห็นเคอร์เซอร์ ช่องหลายบรรทัดจึงอาจโดนแถบปุ่มบังครึ่งล่าง
+              onFocus={(event) => event.currentTarget.scrollIntoView({ block: 'nearest' })}
               className="resize-y rounded-md border border-field bg-surface px-3 py-3 font-normal leading-[1.6]"
             />
           </label>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 font-medium">สีประจำที่</legend>
+            <ColorPicker value={color} onChange={(picked) => edit(setColor, picked)} />
+          </fieldset>
 
           <div className="flex flex-col gap-2">
             <label className="flex max-w-[420px] flex-col gap-1.5 font-medium">
@@ -422,10 +358,14 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
             </div>
           </div>
 
-          {errorMessage && <p role="alert" className="font-medium text-danger">{errorMessage}</p>}
+          </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-6">
-            <button type="submit" disabled={!canSave} className="min-h-[50px] rounded-button bg-primary px-8 font-semibold text-on-primary focus-visible:outline-ink disabled:opacity-40">
+        {/* ติดขอบล่างของจอ ปุ่มบันทึกจึงเห็นตลอด ระยะเผื่อตอนโฟกัสอยู่ใน globals.css */}
+        <div className="sticky bottom-0 z-10 mt-auto flex flex-col gap-2 border-t border-line bg-page py-3 lg:pl-[59%]">
+          {errorMessage && <p role="alert" className="font-medium text-danger">{errorMessage}</p>}
+          <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-6">
+            <button type="submit" disabled={!canSave} className="min-h-[50px] rounded-button bg-primary px-6 font-semibold text-on-primary focus-visible:outline-ink disabled:opacity-40 sm:px-8">
               วางลงในเล่ม
             </button>
             <Link href={backHref} className="inline-flex min-h-[50px] items-center font-ui underline">ยกเลิก</Link>
@@ -435,8 +375,8 @@ export default function PlaceForm({ place, queryYear, queryMonth }: PlaceFormPro
               </button>
             )}
           </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </main>
   )
 }

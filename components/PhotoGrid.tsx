@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import type { DraftPhoto } from '@/lib/use-draft-photos'
 
 type PhotoGridProps = {
@@ -7,9 +7,10 @@ type PhotoGridProps = {
   coverId?: string
   onSelect: (id: string) => void
   onMove: (fromId: string, toId: string) => void
+  children?: ReactNode // ช่องต่อท้ายแถว เช่นปุ่มเพิ่มรูป
 }
 
-export default function PhotoGrid({ photos, selectedId, coverId, onSelect, onMove }: PhotoGridProps) {
+export default function PhotoGrid({ photos, selectedId, coverId, onSelect, onMove, children }: PhotoGridProps) {
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const stopDrag = useRef<(() => void) | null>(null)
 
@@ -75,6 +76,7 @@ export default function PhotoGrid({ photos, selectedId, coverId, onSelect, onMov
           </li>
         )
       })}
+      {children && <li>{children}</li>}
     </ul>
   )
 }
