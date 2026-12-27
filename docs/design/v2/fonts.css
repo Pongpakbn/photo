@@ -1,0 +1,10 @@
+/* ฟอนต์ของต้นแบบ ใช้ชุดเดียวกับแอป ต้อง npm install ก่อนเปิด */
+@import '../../../node_modules/@fontsource/ibm-plex-sans-thai/400.css';
+@import '../../../node_modules/@fontsource/ibm-plex-sans-thai/500.css';
+@import '../../../node_modules/@fontsource/ibm-plex-sans-thai/600.css';
+@import '../../../node_modules/@fontsource/chonburi/400.css';
+@import '../../../node_modules/@fontsource/noto-serif-thai/400.css';
+@import '../../../node_modules/@fontsource/noto-serif-thai/700.css';
+@import '../../../node_modules/@fontsource/anuphan/400.css';
+@import '../../../node_modules/@fontsource/anuphan/600.css';
+@import '../../../node_modules/@fontsource/playpen-sans-thai/500.css';
