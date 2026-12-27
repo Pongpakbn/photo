@@ -79,8 +79,8 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls
                         frameStyle={{ height: row.height }}
                       >
                         <span className="tl-caption">
-                          {time && <time>{time} น.</time>}
-                          {photo.caption ?? <span className="sr-only">รูปที่ {numberOf.get(photo.id)}</span>}
+                          {time && <time>{time} น.</time>}{' '}
+                          {photo.caption || <span className="sr-only">รูปที่ {numberOf.get(photo.id)}</span>}
                         </span>
                       </PhotoTile>
                     )

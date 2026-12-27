@@ -8,7 +8,7 @@ import {
 import { ease, SPREAD_MOVE, STAGGER } from '@/lib/slideshow-spread'
 import type { StageProps } from '@/lib/themes'
 import { clockTime } from '@/lib/thai-date'
-import { showEnd, useStageFrame } from '@/lib/use-stage-frame'
+import { hideBack, showEnd, useStageFrame } from '@/lib/use-stage-frame'
 
 function LeafWords({ top, big, bottom }: LeafText) {
   return (
@@ -48,6 +48,7 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
         element.ariaHidden = opacity ? null : 'true'
         const flip = element.firstElementChild as HTMLElement
         flip.style.transform = turn ? `perspective(1800px) rotateY(${turn}deg)` : ''
+        hideBack(flip, turn)
       }
       const { w, h } = leafSize(now)
       for (const index of wanted.leaves) {

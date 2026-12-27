@@ -14,7 +14,6 @@
     "@fontsource/bai-jamjuree": "^6.0.0",
     "@fontsource/chonburi": "^5.3.1",
     "@fontsource/ibm-plex-sans-thai": "^5.3.1",
-    "@fontsource/noto-serif-thai": "^6.0.0",
     "@fontsource/playpen-sans-thai": "^6.0.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",

@@ -6,11 +6,11 @@ import type { Slide } from '@/lib/slideshow'
 import {
   buildScrapbook, endBoxes, mountPose, mountSize, namePose, paperHeight, sheetBox, sheetPose, shownPages, slotBoxes, type AlbumPage, type ScrapbookScene,
 } from '@/lib/slideshow-scrapbook'
-import type { Box, View } from '@/lib/slideshow-spread'
+import { ratioOf, type Box, type View } from '@/lib/slideshow-spread'
 import { countLetters } from '@/lib/thai-date'
 import type { StageProps } from '@/lib/themes'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
-import { showEnd, useStageFrame } from '@/lib/use-stage-frame'
+import { hideBack, showEnd, useStageFrame } from '@/lib/use-stage-frame'
 import { tiltOf } from './layout'
 
 const NAME_SCALE = 0.42 // ชื่อบนหัวแผ่นเทียบกับตอนเปิด
@@ -32,10 +32,14 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
     draw(time) {
       const { shown: wanted, view: now } = sync(time)
       const { h } = sheetBox(now)
+      const current = scene.pages.findIndex((page) => time < page.turnAt)
       for (const at of wanted) {
         const element = sheets.current.get(at)
         const page = scene.pages[at]
-        if (!element || !page) continue // แผ่นจบอยู่นิ่ง
+        if (!element) continue
+        // โปรแกรมอ่านหน้าจออ่านเฉพาะแผ่นบนสุด
+        element.ariaHidden = at === (current < 0 ? scene.pages.length : current) ? null : 'true'
+        if (!page) continue // แผ่นจบอยู่นิ่ง
         const { opacity, x, angle, shade } = sheetPose(page, time, now)
         element.style.opacity = String(opacity)
         element.style.translate = `${x}px 0`
@@ -64,6 +68,7 @@ export default function SlideshowStage({ slides, urls, onNeedThumbs, ref }: Stag
           caption.style.opacity = String(pose.caption)
           const flip = sheet.firstElementChild as HTMLElement
           flip.style.transform = pose.turn ? `perspective(1800px) rotateY(${pose.turn}deg)` : ''
+          hideBack(flip, pose.turn)
           const corners = sheet.lastElementChild as HTMLElement
           corners.style.opacity = String(pose.corners * Math.max(0, 1 - pose.turn / 20)) // ถอดมุมก่อนพลิกดูโน้ต
         }
@@ -172,7 +177,7 @@ function EndSheet({ scene, slides, urls, boxes, ref }: EndSheetProps) {
         return group.map((index, depth) => {
           const slide = slides[index]
           if (!slide || !box) return null
-          const ratio = slide.width / slide.height
+          const ratio = ratioOf(slide)
           const w = isPiles ? Math.min(box.w, box.h * ratio) * 0.88 : box.w
           const url = urls[slide.photoId]
           const h = isPiles ? w / ratio : box.h

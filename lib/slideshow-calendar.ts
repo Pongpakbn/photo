@@ -2,7 +2,7 @@
 // เป็น pure function ทุกท่าคำนวณจากเวลา ขนาดเป็น px ของจอที่ส่งเข้ามา
 import { startsChapter, type Slide } from './slideshow'
 import {
-  clamp, ease, lerp, noteTime, noteTurn, printSize, readTime, spreadBoxes, spreadPhotos, SPREAD_MOVE, STAGGER,
+  clamp, ease, END_READY, lerp, noteTime, noteTurn, printSize, readTime, spreadBoxes, spreadPhotos, SPREAD_MOVE, STAGGER,
   type Box, type PrintSize, type Spread, type View,
 } from './slideshow-spread'
 import { jitter } from './slideshow-table'
@@ -67,7 +67,7 @@ export function buildCalendar(slides: Slide[]): CalendarScene {
 
   // กดข้ามไปลงตอนของเข้าที่แล้ว รูปแรกของวันเข้าที่ตั้งแต่ก่อนฉีก
   for (const segment of segments) {
-    if (segment.kind === 'end') segment.go = segment.at + SPREAD_MOVE + STAGGER * (spread.groups.length + 1)
+    if (segment.kind === 'end') segment.go = segment.at + Math.max(END_READY, SPREAD_MOVE + STAGGER * (spread.groups.length + 1))
     else if (segment.kind === 'title') segment.go = segment.at + DROP_AT + DROP
     else if (photos[segment.slide!].enterAt >= segment.at) segment.go = segment.at + SLIDE
   }
@@ -151,13 +151,18 @@ export function leafPose(scene: CalendarScene, leaf: number, time: number, view:
   }
 }
 
+const END_BATCH = 2 // รูปที่ใส่เพิ่มต่อครั้งก่อนถึงตอนจบ
+const END_STEP = 0.3 // วินาทีระหว่างครั้ง
+
 // รูปที่ต้องมีใน DOM: ใบที่เห็น ใบถัดไป และใบของภาพรวมตั้งแต่ก่อนถึงหนึ่งช่วง
 export function shownPhotos(scene: CalendarScene, time: number): number[] {
   const { photos, timeline, endSegment, spread } = scene
   const segment = segmentAt(timeline, time)
   const near = photos.flatMap((photo, index) => (photo.segment >= segment - 1 && photo.segment <= segment + 2) || (time >= photo.enterAt && time < photo.exitAt + SLIDE) ? [index] : [])
-  if (segment < endSegment - 1) return near
-  return [...new Set([...near, ...spread.groups.flat()])].sort((a, b) => a - b)
+  // รูปของภาพรวมทยอยเข้ามาก่อนถึงตอนจบ ใส่พร้อมกันหมดแล้วเฟรมค้าง ครบก่อนสามจังหวะเผื่อรูปย่อโหลด
+  const early = Math.ceil((time - timeline.segments[endSegment].at) / END_STEP) + Math.ceil(spread.groups.flat().length / END_BATCH) + 3
+  const waiting = segment === endSegment ? spread.groups.flat() : spread.groups.flat().slice(0, Math.max(0, early) * END_BATCH)
+  return [...new Set([...near, ...waiting])].sort((a, b) => a - b)
 }
 
 export function shownLeaves({ leaves, timeline }: CalendarScene, time: number): number[] {
@@ -176,16 +181,14 @@ export function leafText(slide: Slide): LeafText {
 
 // ช่วงวันของรูปที่ฉาย ใช้บนใบเล็กในภาพรวม
 export function datesText(slides: Slide[]): LeafText {
-  const dates = slides.flatMap((slide) => slide.takenAt?.slice(0, 10) ?? []).sort()
-  const [first, last] = [dates[0], dates.at(-1)]
-  if (!first || !last) {
-    const months = [...new Set(slides.map((slide) => slide.month))].sort((a, b) => a - b)
-    const big = months.length > 1 ? `${MONTH_ABBRS[months[0] - 1]} – ${MONTH_ABBRS[months.at(-1)! - 1]}` : MONTH_ABBRS[months[0] - 1]
-    return { top: '', big, bottom: String(slides[0].year) }
-  }
-  const day = (date: string) => Number(date.slice(8))
-  const month = (date: string) => Number(date.slice(5, 7)) - 1
-  const years = first.slice(0, 4) === last.slice(0, 4) ? last.slice(0, 4) : `${first.slice(0, 4)} – ${last.slice(0, 4)}`
-  if (first.slice(0, 7) !== last.slice(0, 7)) return { top: '', big: `${MONTH_ABBRS[month(first)]} – ${MONTH_ABBRS[month(last)]}`, bottom: years }
-  return { top: MONTH_NAMES[month(first)], big: first === last ? String(day(first)) : `${day(first)}–${day(last)}`, bottom: years }
+  // รูปที่ไม่มีวันถ่ายนับเดือนของสถานที่
+  const months = slides.map((slide) => slide.takenAt?.slice(0, 7) || `${slide.year}-${String(slide.month).padStart(2, '0')}`).sort()
+  const [from, to] = [months[0], months.at(-1)!]
+  const [fromMonth, toMonth] = [Number(from.slice(5)) - 1, Number(to.slice(5)) - 1]
+  const years = from.slice(0, 4) === to.slice(0, 4) ? to.slice(0, 4) : `${from.slice(0, 4)} – ${to.slice(0, 4)}`
+  if (from !== to) return { top: '', big: `${MONTH_ABBRS[fromMonth]} – ${MONTH_ABBRS[toMonth]}`, bottom: years }
+  const days = slides.flatMap((slide) => (slide.takenAt ? [Number(slide.takenAt.slice(8, 10))] : [])).sort((a, b) => a - b)
+  if (days.length === 0) return { top: '', big: MONTH_ABBRS[fromMonth], bottom: years }
+  const [first, last] = [days[0], days.at(-1)!]
+  return { top: MONTH_NAMES[fromMonth], big: first === last ? String(first) : `${first}–${last}`, bottom: years }
 }

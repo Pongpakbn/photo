@@ -2,7 +2,7 @@
 // เป็น pure function ทุกท่าคำนวณจากเวลา ขนาดเป็น px ของจอ ตำแหน่งรูปนับจากมุมซ้ายบนของแผ่น
 import type { Slide } from './slideshow'
 import {
-  clamp, ease, lerp, noteTime, noteTurn, placeNumbers, printSize, ratioOf, readTime, spreadBoxes, spreadPhotos,
+  clamp, ease, END_READY, lerp, noteTime, noteTurn, placeNumbers, printSize, ratioOf, readTime, spreadBoxes, spreadPhotos,
   type Box, type PrintSize, type Spread, type View,
 } from './slideshow-spread'
 import { jitter } from './slideshow-table'
@@ -13,6 +13,7 @@ export const TURN = 1.2 // วินาทีที่พลิกหนึ่�
 export const LAND = 0.68 // วินาทีที่รูปใช้ลงบนแผ่น
 const CORNERS_AT = 0.58 // มุมกระดาษเสียบเข้าตอนรูปใกล้แตะแผ่น
 const CORNERS = 0.16
+const CAPTION = 0.25 // คำบรรยายจางเข้าหลังรูปลงแล้ว
 const SHRINK = 0.6 // วินาทีที่รูปย่อเข้าช่องของตัวเอง
 const FULL_HOLD = 1 // แผ่นที่เต็มแล้วค้างให้ดูก่อนพลิก
 const NAME_MOVE = 0.6
@@ -73,10 +74,10 @@ export function buildScrapbook(slides: Slide[]): ScrapbookScene {
     return { page, segment, landAt: at + wait, shrinkAt: tail ? at + duration - tail : Infinity }
   })
 
-  // กดข้ามไปลงตอนแผ่นพลิกเสร็จ หรือรูปเสียบมุมเสร็จแล้ว
+  // กดข้ามไปลงตอนแผ่นพลิกเสร็จ หรือรูปเสียบมุมและคำบรรยายขึ้นแล้ว
   for (const segment of segments) {
-    if (segment.kind === 'photo') segment.go = photos[segment.slide!].landAt + CORNERS_AT + CORNERS
-    else if (segment.at > 0) segment.go = segment.at + TURN
+    if (segment.kind === 'photo') segment.go = photos[segment.slide!].landAt + LAND + CAPTION
+    else if (segment.at > 0) segment.go = segment.at + (segment.kind === 'end' ? END_READY : TURN)
   }
   return { pages, photos, timeline, endSegment, spread: spreadPhotos(slides) }
 }
@@ -153,7 +154,7 @@ export function mountPose(scene: ScrapbookScene, slides: Slide[], index: number,
     opacity: since >= 0 ? 1 : 0,
     turn: slides[index].note && since >= 0 && time < end ? noteTurn(since, end - landAt) : 0,
     corners: clamp((since - CORNERS_AT) / CORNERS),
-    caption: clamp((since - LAND) / 0.25) * (1 - clamp((time - shrinkAt) / (SHRINK * 0.4))),
+    caption: clamp((since - LAND) / CAPTION) * (1 - clamp((time - shrinkAt) / (SHRINK * 0.4))),
   }
 }
 

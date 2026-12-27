@@ -250,6 +250,7 @@
   inset: 0 -6px auto;
   height: 11px;
   border-radius: 2px;
+  pointer-events: none; /* ทับพื้นที่กดของชื่อเดือน */
   background: linear-gradient(#a39f97, #fafafa 14%, #d1d0ce 34%, #e6e5e2 74%, #a5a29b);
   box-shadow: 0 2px 3px rgb(39 23 1 / 0.26);
 }
@@ -440,7 +441,7 @@
 .tl-caption {
   display: block;
   min-height: 30px;
-  padding-top: 4px;
+  padding: 4px 20px 0 0; /* เว้นมุมพับของรูปที่มีโน้ต */
   font-size: 14px;
   overflow-wrap: anywhere;
 }

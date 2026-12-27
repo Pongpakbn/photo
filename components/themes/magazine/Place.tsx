@@ -59,7 +59,7 @@ export default function Place({ place, photos, thumbUrls, onNeedThumbs, fullUrls
         <span className="mz-caption">
           <em className="mz-number">{String(numberOf.get(photo.id)).padStart(2, '0')}</em>
           <span>
-            {photo.caption}
+            {photo.caption}{' '}
             {when && <small>{when}</small>}
           </span>
         </span>

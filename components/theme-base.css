@@ -183,11 +183,6 @@
   background: var(--color-desk);
   border-bottom: 1px solid var(--color-line);
 }
-.th-day {
-  font-size: 18px;
-  line-height: 1.6;
-}
-
 /* รูปในหน้าสถานที่ ห้ามตัดขอบ */
 .th-tile {
   position: relative;
@@ -319,6 +314,12 @@
   font-size: 16px;
   line-height: 1.7;
 }
+.th-note b {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .th-note small {
   flex: none;
   color: var(--color-on-print-muted);
@@ -392,9 +393,10 @@
 .th-show-summary b {
   display: block;
   font-family: "Chonburi", serif;
-  font-size: clamp(28px, 5vh, 52px);
+  font-size: min(clamp(28px, 5vh, 52px), var(--fit));
   font-weight: 400;
   line-height: 1.45;
+  white-space: nowrap;
 }
 .th-show-label {
   position: absolute;

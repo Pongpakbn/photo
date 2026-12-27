@@ -2,14 +2,14 @@
 // เป็น pure function ทุกท่าคำนวณจากเวลา ขนาดเป็น px ตำแหน่งในหน้าคู่นับจากมุมซ้ายบนของเล่ม
 import type { Slide } from './slideshow'
 import {
-  clamp, ease, placeNumbers, ratioOf, readTime, spreadBoxes, spreadPhotos, type Box, type Spread, type View,
+  clamp, ease, END_READY, placeNumbers, ratioOf, readTime, spreadBoxes, spreadPhotos, type Box, type Spread, type View,
 } from './slideshow-spread'
 import { toTimeline, type Segment, type Timeline } from './slideshow-timeline'
 
 export const TURN = 0.72 // วินาทีที่พลิกหนึ่งหน้า
 const WIDE = 1.2 // กว้างกว่านี้กินทั้งหน้าคู่
 const HEAD = 0.16 // ส่วนบนของหน้าท้ายเล่มที่เป็นหัวเรื่อง
-export const FOOT = 30 // ที่ของเลขภาพหรือชื่อที่ใต้รูปในหน้าท้ายเล่ม
+const FOOT = 30 // ที่ของเลขภาพหรือชื่อที่ใต้รูปในหน้าท้ายเล่ม
 
 export type MagazinePage = {
   kind: 'cover' | 'chapter' | 'photo' | 'end'
@@ -52,7 +52,7 @@ export function buildMagazine(slides: Slide[]): MagazineScene {
 
   const timeline = toTimeline(parts)
   // กดข้ามไปลงตอนหน้าพลิกเสร็จแล้ว
-  for (const segment of timeline.segments) if (segment.at > 0) segment.go = segment.at + TURN
+  for (const segment of timeline.segments) if (segment.at > 0) segment.go = segment.at + (segment.kind === 'end' ? END_READY : TURN)
   return { pages, timeline, spread: spreadPhotos(slides) }
 }
 
@@ -75,7 +75,8 @@ export function photoBox(slide: Slide, { isWide }: MagazinePage, { w, h }: { w: 
 
 // ภาพท้ายเล่ม: แบ่งสองหน้าเท่ากัน ไม่มีรูปคร่อมสัน ใบเดียวอยู่หน้าขวา หลายที่ใช้รูปเดียวต่อที่
 export function endBoxes({ spread }: MagazineScene, slides: Slide[], { w, h }: { w: number; h: number }): Box[] {
-  const ratios = spread.groups.map(([index]) => ratioOf(slides[index]))
+  // ชื่อที่อยู่ใต้รูป ช่องจึงไม่แคบกว่าจัตุรัส
+  const ratios = spread.groups.map(([index]) => (spread.isPiles ? Math.max(1.1, ratioOf(slides[index])) : ratioOf(slides[index])))
   const half = Math.floor(ratios.length / 2)
   const area = (x: number): Box => ({ x, y: h * (HEAD + (1 - HEAD) / 2) - h * 0.01, w: w * 0.43, h: h * (1 - HEAD) - h * 0.05 })
   const gap = w * 0.012

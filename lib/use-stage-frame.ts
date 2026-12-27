@@ -1,7 +1,7 @@
 // ของที่ฉากฉายรูปหลายธีมใช้เหมือนกัน: ชิ้นที่ต้องมีใน DOM กับขนาดจอ เปลี่ยนเฉพาะเมื่อจำเป็น
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
-import { clamp, type View } from './slideshow-spread'
+import { clamp, END_READY, type View } from './slideshow-spread'
 
 const viewNow = (): View => ({ width: window.innerWidth, height: window.innerHeight })
 
@@ -29,6 +29,13 @@ export function useStageFrame<T>(shownAt: (time: number) => T) {
 // ข้อความตอนจบขึ้นหลังรูปเริ่มแผ่ since คือวินาทีตั้งแต่เข้าช่วงจบ
 export function showEnd(element: HTMLElement | null, since: number) {
   if (!element) return
-  element.style.opacity = String(clamp((since - 0.9) / 0.6))
+  element.style.opacity = String(clamp((since - END_READY) / 0.6 + 1))
   element.style.visibility = since > 0 ? '' : 'hidden' // โปรแกรมอ่านหน้าจอไม่อ่านสรุปก่อนจบ
+}
+
+// โปรแกรมอ่านหน้าจออ่านเฉพาะด้านที่หันมา ลูกของ flip คือหน้ารูปกับหลังรูป (มีเมื่อมีโน้ต)
+export function hideBack(flip: Element, turn: number) {
+  const [front, back] = flip.children
+  front.ariaHidden = turn > 90 ? 'true' : null
+  if (back) back.ariaHidden = turn > 90 ? null : 'true'
 }

@@ -4,7 +4,7 @@ import SlideEnd from '@/components/SlideEnd'
 import SlideNote from '@/components/SlideNote'
 import type { Slide } from '@/lib/slideshow'
 import { bookBox, buildMagazine, endBoxes, leafPose, photoBox, shownPages, type MagazinePage, type MagazineScene } from '@/lib/slideshow-magazine'
-import type { Box } from '@/lib/slideshow-spread'
+import { ratioOf, type Box } from '@/lib/slideshow-spread'
 import { countLetters } from '@/lib/thai-date'
 import type { StageProps } from '@/lib/themes'
 import type { PhotoUrls } from '@/lib/use-photo-urls'
@@ -197,7 +197,7 @@ function Contacts({ scene, side, slides, urls, book, boxes }: Omit<HalfProps, 'p
         if (!slide || !box || (box.x < book.w / 2 ? 'left' : 'right') !== side) return null
         return (
           <div key={index}>
-            <Photo slide={slide} url={urls[slide.photoId]} box={box} />
+            <Photo slide={slide} url={urls[slide.photoId]} box={{ ...box, w: Math.min(box.w, box.h * ratioOf(slide)) }} />
             {!isPiles && (
               <span className="mz-show-number" style={{ left: box.x - box.w / 2, top: box.y + box.h / 2 }}>
                 <Number value={index} />

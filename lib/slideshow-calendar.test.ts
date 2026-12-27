@@ -150,4 +150,8 @@ describe('ช่วงวันบนใบท้าย', () => {
   it('ไม่มีวันถ่ายเลยใช้เดือนของสถานที่', () => {
     expect(datesText([slide(0, { takenAt: undefined }), slide(1, { takenAt: undefined, month: 7 })])).toEqual({ top: '', big: 'เม.ย. – ก.ค.', bottom: '2026' })
   })
+
+  it('มีวันถ่ายบางรูป นับเดือนของสถานที่ที่ไม่มีวันถ่ายด้วย', () => {
+    expect(datesText([slide(0, { takenAt: '2026-05-10T09:00:00', month: 5 }), slide(1, { takenAt: undefined, month: 12 })])).toEqual({ top: '', big: 'พ.ค. – ธ.ค.', bottom: '2026' })
+  })
 })

@@ -5,6 +5,7 @@ import { countLetters } from './thai-date'
 export const SPREAD_LIMIT = 24 // แผ่ทีละใบได้ไม่เกินเท่านี้ เกินแล้วหลายที่แผ่เป็นกอง ที่เดียวเลือกกระจาย
 export const PILE_TOP = 3 // ใบต่อกองในภาพรวมแบบกอง
 export const SPREAD_MOVE = 1.2 // วินาทีที่แต่ละช่องใช้บินเข้าที่
+export const END_READY = 1.5 // ข้อความตอนจบขึ้นครบหลังเข้าช่วงจบเท่านี้ (ดู showEnd)
 export const STAGGER = 0.03 // ช่องถัดไปเริ่มช้ากว่ากันเท่านี้
 
 export const clamp = (x: number) => Math.min(1, Math.max(0, x))
