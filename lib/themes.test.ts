@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ALL_THEME_IDS, DEFAULT_THEME_ID, readStoredTheme, storeTheme, THEME_IDS, themeScript, toThemeId } from './theme-choice'
+import { DEFAULT_THEME_ID, readStoredTheme, storeTheme, THEME_IDS, themeScript, toThemeId } from './theme-choice'
 import { themeInfo, THEMES } from './themes'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -12,7 +12,7 @@ describe('การเลือกธีม', () => {
     expect(toThemeId('film')).toBe('film')
   })
 
-  it('ธีมที่ซ่อนไว้ไม่อยู่ในรายการ ค่าที่เคยเลือกไว้กลับไปใช้ธีมตั้งต้น', () => {
+  it('ธีมที่ถอดออกแล้วไม่อยู่ในรายการ ค่าที่เคยเลือกไว้กลับไปใช้ธีมตั้งต้น', () => {
     expect(THEME_IDS).toEqual(['polaroid', 'film', 'postcard', 'scrapbook', 'magazine'])
     expect(toThemeId('minimal')).toBe(DEFAULT_THEME_ID)
     expect(toThemeId('classic')).toBe(DEFAULT_THEME_ID)
@@ -25,7 +25,7 @@ describe('การเลือกธีม', () => {
     }
     vi.stubGlobal('localStorage', { getItem: fail, setItem: fail })
     expect(readStoredTheme()).toBe(DEFAULT_THEME_ID)
-    expect(() => storeTheme('classic')).not.toThrow()
+    expect(() => storeTheme('film')).not.toThrow()
   })
 
   it.each([...THEME_IDS, 'classic', 'ไม่มีธีมนี้', null])('สคริปต์ก่อนวาดหน้าเลือกธีมตรงกับที่แอปใช้ ทุกขนาดจอ: เก็บไว้ %s', (stored) => {
@@ -41,9 +41,9 @@ describe('การเลือกธีม', () => {
     for (const theme of THEMES) expect(theme.name && theme.preview && theme.load).toBeTruthy()
   })
 
-  it('ธีมตั้งต้นอยู่ในรายการเลือก ธีมที่ซ่อนไว้ยังโหลดได้', () => {
+  it('ธีมตั้งต้นอยู่ในรายการเลือก และทุกธีมมีตัวโหลด', () => {
     expect(THEME_IDS).toContain(DEFAULT_THEME_ID)
-    for (const id of ALL_THEME_IDS) expect(themeInfo(id).load).toBeTruthy()
+    for (const id of THEME_IDS) expect(themeInfo(id).load).toBeTruthy()
   })
 })
 
@@ -58,16 +58,16 @@ function variablesOf(id: string): string[] {
 const BUTTON = ['--color-primary', '--color-on-primary', '--radius-button', '--font-ui']
 
 describe('ไฟล์ของธีม', () => {
-  it('ทุกธีมนอกจากเล่มเดิมตั้งตัวแปรครบชุดเดียวกัน', () => {
+  it('ทุกธีมตั้งตัวแปรครบชุดเดียวกัน', () => {
     const wanted = variablesOf('polaroid')
     expect(wanted.length).toBeGreaterThan(20)
-    for (const id of ALL_THEME_IDS.filter((id) => id !== 'classic')) {
+    for (const id of THEME_IDS) {
       expect({ id, variables: variablesOf(id).filter((name) => !BUTTON.includes(name)) }).toEqual({ id, variables: wanted })
     }
   })
 
   it('สีและมุมปุ่มเป็นของส่วนกลาง ทุกธีมใช้ค่าเดียวกัน', () => {
-    for (const id of ALL_THEME_IDS) {
+    for (const id of THEME_IDS) {
       const changed = variablesOf(id).filter((name) => BUTTON.includes(name))
       expect({ id, changed }).toEqual({ id, changed: [] })
     }

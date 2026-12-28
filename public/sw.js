@@ -8,7 +8,7 @@ const ACTIVE_CACHES = [ASSET_CACHE, PAGE_CACHE, RSC_CACHE]
 const PRECACHE_PAGES = ['/', '/book', '/add']
 // ภาพตัวอย่างธีมกับไอคอนชื่อไฟล์เดิมเสมอ เปลี่ยนภาพใหม่แล้วต้องแก้วันที่ตรงนี้ เบราว์เซอร์จึงติดตั้งไฟล์นี้ใหม่และเก็บภาพใหม่ทับของเก่า: 2026-12-27 นิตยสารเงารอยพับจาง
 // cities.json (tools/build-cities.mjs) สร้างใหม่แล้วแก้วันที่นี้เหมือนกัน: 2026-12-27
-const PRECACHE_ASSETS = ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/themes/classic.webp', '/themes/polaroid.webp', '/themes/film.webp', '/themes/postcard.webp', '/themes/scrapbook.webp', '/themes/magazine.webp', '/themes/minimal.webp', '/cities.json']
+const PRECACHE_ASSETS = ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/themes/polaroid.webp', '/themes/film.webp', '/themes/postcard.webp', '/themes/scrapbook.webp', '/themes/magazine.webp', '/cities.json']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
