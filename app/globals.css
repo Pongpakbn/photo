@@ -19,7 +19,7 @@
   --font-display: "Chonburi", serif;
 }
 
-/* สีและเงาที่ส่วนกลางใช้ ธีมเปลี่ยนค่าทั้งชุดนี้กับชุดด้านบนผ่าน [data-theme="..."] ค่าที่เห็นคือของ "เล่มเดิม"
+/* สีและเงาที่ส่วนกลางใช้ ธีมเปลี่ยนค่าทั้งชุดนี้กับชุดด้านบนผ่าน [data-theme="..."] ค่าที่เห็นเป็นค่าตั้งต้น
    static: บางตัวถูกเรียกจาก style ในคอมโพเนนต์เท่านั้น ต้องออกมาใน CSS เสมอ */
 @theme static {
   --color-surface: #ffffff; /* ช่องกรอก การ์ด กรอบรูปย่อ */
@@ -120,7 +120,7 @@ html:has(.add-page) {
   }
 }
 
-/* หน้าดูรูป: กรอบรอบรูป ระยะรอบกรอบ และจุดสีประจำสถานที่ ค่าที่เห็นคือ "เล่มเดิม" (ไม่มีกรอบ) */
+/* หน้าดูรูป: กรอบรอบรูป ระยะรอบกรอบ และจุดสีประจำสถานที่ ค่าตั้งต้นคือไม่มีกรอบ */
 :root {
   --shadow-viewer: 0 0 #0000;
   --viewer-gutter: 0.75rem 0;
@@ -490,40 +490,6 @@ html:has(.add-page) {
   --color-on-print-muted: #54554e;
   --color-stage: #f3f0e6;
   --color-stage-edge: #e7e3d6;
-  --color-stage-shadow: rgb(51 40 21 / 0.25);
-  --color-page-shade: rgb(51 40 21 / 0.18);
-  --shadow-button: 0 1px 2px rgb(30 27 23 / 0.06);
-  --shadow-print: 0 6px 25px rgb(51 40 21 / 0.09);
-  --shadow-viewer: 0 6px 25px rgb(51 40 21 / 0.18);
-  --viewer-gutter: 22px 18px;
-  --viewer-dot: inline-block;
-  --viewer-solid: 98%;
-  --font-sans: "IBM Plex Sans Thai", sans-serif;
-  --font-display: "Chonburi", serif;
-}
-
-[data-theme="minimal"] {
-  --color-desk: var(--color-page);
-  --color-ink: #212320;
-  --color-muted: #64655f;
-  --color-line: #cccfc7;
-  --color-field: #8c8c7e;
-  --color-paper: #ffffff;
-  --color-surface: #ffffff;
-  --color-danger: #a3301d;
-  --color-on-print-danger: #a3301d;
-  --color-notice: #fbeabf;
-  --color-accent: #212320;
-  --color-on-ink: #ffffff;
-  --color-mark: #ffdf8a;
-  --color-scrim: rgb(35 38 32 / 0.53);
-  --color-viewer: var(--color-page);
-  --color-on-viewer: #212320;
-  --color-print: #ffffff;
-  --color-on-print: #272a24;
-  --color-on-print-muted: #646559;
-  --color-stage: #f4f3ee;
-  --color-stage-edge: #e8e7e0;
   --color-stage-shadow: rgb(51 40 21 / 0.25);
   --color-page-shade: rgb(51 40 21 / 0.18);
   --shadow-button: 0 1px 2px rgb(30 27 23 / 0.06);

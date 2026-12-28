@@ -120,19 +120,8 @@ const INFO: Record<ThemeId, Omit<ThemeInfo, 'id'>> = {
     preview: '/themes/magazine.webp',
     load: () => import('../components/themes/magazine'),
   },
-  minimal: {
-    name: 'มินิมอล',
-    preview: '/themes/minimal.webp',
-    load: () => import('../components/themes/minimal'),
-  },
-  classic: {
-    name: 'เล่มเดิม',
-    preview: '/themes/classic.webp',
-    load: () => import('../components/themes/classic'),
-  },
 }
 
-// ใช้โหลดได้ทุกธีมรวมที่ซ่อนไว้
 export const themeInfo = (id: ThemeId): ThemeInfo => ({ id, ...INFO[id] })
 
 // รายการให้เลือก
